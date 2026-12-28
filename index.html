@@ -1057,5 +1057,20 @@
 
     init();
   </script>
+<script>
+// حفظ الصفحة والبيانات للعمل السريع مع ضعف أو انقطاع الإنترنت
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const sw = `
+    const C = 'ad-cache-v1';
+    self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./']))); });
+    self.addEventListener('fetch', e => {
+      if (e.request.url.includes('data.json')) return;
+      e.respondWith(fetch(e.request).then(r => { caches.open(C).then(c => c.put(e.request, r.clone())); return r; }).catch(() => caches.match(e.request).then(m => m || caches.match('./'))));
+    });
+  `;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
+}
+</script>
+  
 </body>
 </html>
