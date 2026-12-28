@@ -543,5 +543,19 @@
 
     rSlider(); rstT(); rGrid(); saveCart();
   </script>
+  <div id="output">جاري التحميل...</div>
+
+<script>
+  fetch('data.json')
+    .then(response => response.json())
+    .then(data => {
+      // هنا أصبحت بيانات ملف الجيسون جاهزة داخل المتغير data
+      document.getElementById('output').innerText = JSON.stringify(data);
+    })
+    .catch(error => {
+      console.error('خطأ في قراءة الملف:', error);
+    });
+</script>
+  
 </body>
 </html>
