@@ -45,6 +45,1002 @@
   },
   "products": [
     {
+      "id": 1798574509427,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A05] Samsung - Galaxy A05\n📱 المتوافقات: Galaxy A05\n⚠️ ملاحظة: قالب خاص (كاميرات عمودية بدون إطار بارز)؛ يختلف في مواضع الأزرار والكاميرا عن A06 و A07.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509428,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A06] Samsung - Galaxy A06 / A07\n📱 المتوافقات: Galaxy A06, Galaxy A07 (4G/5G)\n⚠️ ملاحظة: تطابق تام بالأبعاد وفتحة الكاميرا الخلفية المزدوجة؛ يختلف عن A05 (أعرض وأسمك قليلاً).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509429,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M05] Samsung - Galaxy M05 / F05\n📱 المتوافقات: Galaxy M05, Galaxy F05\n⚠️ ملاحظة: تطابق تام بين M05 و F05 (تصميم ظهر جلدي بحواف مختلفة قليلاً عن A05).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509430,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A02] Samsung - Galaxy A02 / M02\n📱 المتوافقات: Galaxy A02, Galaxy M02\n⚠️ ملاحظة: قالب كاميرا عمودي مزدوج؛ لا يركب على A02s أو A03s (ثلاث كاميرات).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509431,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A02S] Samsung - Galaxy A02s / A03s\n📱 المتوافقات: Galaxy A02s, Galaxy A03s\n⚠️ ملاحظة: تطابق تام في قالب الكاميرا الثلاثية الطولية؛ يختلف عن A03 العادي (مربع كاميرا مزدوج).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509432,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A03] Samsung - Galaxy A03\n📱 المتوافقات: Galaxy A03\n⚠️ ملاحظة: مربع كاميرا عريض (كاميرا مزدوجة + فلاش)؛ لا يركب على A03s أو A04.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509433,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A04] Samsung - Galaxy A04 / A04e\n📱 المتوافقات: Galaxy A04, Galaxy A04e\n⚠️ ملاحظة: تطابق تام (كاميرات منفصلة بدون إطار)؛ لا يركب على A04s (ثلاث كاميرات).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509434,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A04S] Samsung - Galaxy A04s / A13 5G\n📱 المتوافقات: Galaxy A04s, Galaxy A13 5G\n⚠️ ملاحظة: تطابق تام في الأبعاد وفتحة الكاميرا الثلاثية والبصمة الجانبية.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509435,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A12] Samsung - Galaxy A12 / M12 / F12\n📱 المتوافقات: Galaxy A12, Galaxy M12, Galaxy F12\n⚠️ ملاحظة: تطابق تام في مربع الكاميرا الرباعي؛ لا يركب على A13 4G أو A13 5G.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509436,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A13-4G] Samsung - Galaxy A13 (4G) / A23\n📱 المتوافقات: Galaxy A13 (4G), Galaxy A23 (4G/5G)\n⚠️ ملاحظة: تطابق في الأبعاد وموضع الكاميرات الخلفية (كاميرا A23 بارزة قليلاً أكثر لكن الكفر يركب).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509437,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A14] Samsung - Galaxy A14 (4G/5G)\n📱 المتوافقات: Galaxy A14 (4G), Galaxy A14 (5G)\n⚠️ ملاحظة: قالب خاص (أطول وأعرض من A13 4G وبثلاث كاميرات منفصلة)؛ لا يطابق A13.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509438,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M13] Samsung - Galaxy M13 / M23 / F23\n📱 المتوافقات: Galaxy M13, Galaxy M23, Galaxy M33, Galaxy F23\n⚠️ ملاحظة: تطابق في سلسلة M/F ذات الظهر المنحني من الأطراف؛ تختلف عن A13/A14.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509439,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A15] Samsung - Galaxy A15 (4G/5G)\n📱 المتوافقات: Galaxy A15 (4G), Galaxy A15 (5G)\n⚠️ ملاحظة: قالب بحواف مسطحة وبروز أزرار (Key Island)؛ يختلف في فتحة الفلاش والكاميرات عن A24 و A25.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509440,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A24] Samsung - Galaxy A24 (4G)\n📱 المتوافقات: Galaxy A24 (4G)\n⚠️ ملاحظة: قالب خاص (أطول قليلاً من A15 وبدون بروز الأزرار الجانبي).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509441,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A25] Samsung - Galaxy A25 (5G)\n📱 المتوافقات: Galaxy A25 (5G)\n⚠️ ملاحظة: قالب ببروز أزرار (Key Island)؛ أطول من A15 بنحو 1.6 ملم فلا يتطابق معه.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509442,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M15] Samsung - Galaxy M15 / F15\n📱 المتوافقات: Galaxy M15, Galaxy F15\n⚠️ ملاحظة: بطارية 6000mAh تجعله أسمك (9.3 ملم) من A15 (8.4 ملم)؛ كفر A15 لا يركب عليه.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509443,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M34] Samsung - Galaxy M34 (5G) / F34\n📱 المتوافقات: Galaxy M34 (5G), Galaxy F34\n⚠️ ملاحظة: بطارية 6000mAh وظهر منحني؛ يختلف عن A25.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509444,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A16] Samsung - Galaxy A16 (4G/5G)\n📱 المتوافقات: Galaxy A16 (4G), Galaxy A16 (5G)\n⚠️ ملاحظة: قالب نحيف 7.9 ملم (أطول من A15 بنحو 4.3 ملم)؛ لا يركب على A15 أو A17.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509445,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A17] Samsung - Galaxy A17 / A18 / A26\n📱 المتوافقات: Galaxy A17 (4G/5G), Galaxy A18, Galaxy A26 (5G)\n⚠️ ملاحظة: تطابق في إطار الكاميرا الموحد الجديد للسلسلة؛ قد يختلف موضع المايك بنصف ملم بين A17 و A26.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509446,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M16] Samsung - Galaxy M16 / F16 / M36 / F36\n📱 المتوافقات: Galaxy M16, Galaxy F16, Galaxy M17, Galaxy F17, Galaxy M36, Galaxy F36\n⚠️ ملاحظة: تطابق في تصميم جزيرة الكاميرا لسلسلة M/F الحديثة.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509447,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A34] Samsung - Galaxy A34 (5G)\n📱 المتوافقات: Galaxy A34 (5G)\n⚠️ ملاحظة: قالب خاص (6.6 إنش بحواف دائرية)؛ لا يطابق A54 أو A35.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509448,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A35] Samsung - Galaxy A35 (5G) / A55 (5G)\n📱 المتوافقات: Galaxy A35 (5G), Galaxy A55 (5G)\n⚠️ ملاحظة: تطابق تام في الأبعاد الخارجية وبروز الأزرار (Key Island) وفتحات الكاميرا.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509449,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M35] Samsung - Galaxy M35 (5G)\n📱 المتوافقات: Galaxy M35 (5G)\n⚠️ ملاحظة: أسمك من A35/A55 (9.1 ملم بسبب بطارية 6000mAh)؛ كفر A55 لا يغلق عليه.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509450,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A36] Samsung - Galaxy A36 / A37 / A56\n📱 المتوافقات: Galaxy A36 (5G), Galaxy A37 (5G), Galaxy A56 (5G)\n⚠️ ملاحظة: تطابق في تصميم الكاميرات داخل إطار كبسولي موحد؛ A56 أعرض بنحو 0.3 ملم (يركب في الكفرات المرنة).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509451,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M56] Samsung - Galaxy M56 / F56\n📱 المتوافقات: Galaxy M56 (5G), Galaxy F56 (5G)\n⚠️ ملاحظة: تطابق تام بين M56 و F56؛ يختلف عن A56 في بروز الكاميرات.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509452,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-S24FE] Samsung - Galaxy S24 FE / S25 FE\n📱 المتوافقات: Galaxy S24 FE, Galaxy S25 FE\n⚠️ ملاحظة: قالب فئة FE (كاميرات منفصلة بحلقات معدنية وأبعاد 162×77.3 ملم)؛ يختلف عن سلسلة A.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509453,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A50] Samsung - Galaxy A50 / A50s / A30s\n📱 المتوافقات: Galaxy A50, Galaxy A50s, Galaxy A30s\n⚠️ ملاحظة: تطابق تام (بدون فتحة بصمة خلفية لأن البصمة مدمجة بالشاشة)؛ كفر A50 يركب على A30 والعكس يغطي البصمة.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509454,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A30] Samsung - Galaxy A30 / A20\n📱 المتوافقات: Galaxy A30, Galaxy A20\n⚠️ ملاحظة: تطابق تام مع وجود فتحة البصمة الخلفية في المنتصف.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509455,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M30] Samsung - Galaxy M30 / M30s / M21 / M31 / F41\n📱 المتوافقات: Galaxy M30, Galaxy M30s, Galaxy M21, Galaxy M31, Galaxy F41\n⚠️ ملاحظة: سلسلة M/F أسمك من A50 (بطارية 6000mAh) وتحتوي بصمة خلفية؛ كفرات A50 لا تركب عليها.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509456,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A51] Samsung - Galaxy A51 (4G/5G)\n📱 المتوافقات: Galaxy A51 (4G), Galaxy A51 (5G)\n⚠️ ملاحظة: قالب مستطيل كاميرات رفيع؛ لا يركب على A52 أو A53 (أعرض وأسمك).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509457,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A52] Samsung - Galaxy A52 / A52s / A53\n📱 المتوافقات: Galaxy A52 (4G/5G), Galaxy A52s (5G), Galaxy A53 (5G)\n⚠️ ملاحظة: تطابق تام في الأبعاد ومربع الكاميرا؛ في بعض الكفرات الضيقة فتحة سماعة الرأس العلوية في A52 غير موجودة في A53.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509458,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M31S] Samsung - Galaxy M31s\n📱 المتوافقات: Galaxy M31s\n⚠️ ملاحظة: أسمك من A51 (9.3 ملم) وبصمة جانبية؛ لا يطابق A51.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509459,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-S20FE] Samsung - Galaxy S20 FE (4G/5G)\n📱 المتوافقات: Galaxy S20 FE (4G), Galaxy S20 FE (5G)\n⚠️ ملاحظة: قالب خاص (مربع كاميرات بثلاث عدسات كبيرة)؛ يختلف كلياً عن A51 و A52.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509460,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A72] Samsung - Galaxy A72\n📱 المتوافقات: Galaxy A72\n⚠️ ملاحظة: أطول وأعرض من A71 (165×77.4 ملم) وبروز كاميرا مختلف؛ لا يركب على A71.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509461,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-A71] Samsung - Galaxy A71 (4G/5G)\n📱 المتوافقات: Galaxy A71 (4G), Galaxy A71 (5G)\n⚠️ ملاحظة: قالب نحيف 7.7 ملم بمربع كاميرا أصغر من A72.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509462,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-M51] Samsung - Galaxy M51 / M62 / F62\n📱 المتوافقات: Galaxy M51, Galaxy M62, Galaxy F62\n⚠️ ملاحظة: بطارية 7000mAh تجعله بسماكة 9.5 ملم وبصمة جانبية؛ قالب خاص لا يطابق A71/A72.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509463,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-N10L] Samsung - Galaxy Note 10 Lite\n📱 المتوافقات: Galaxy Note 10 Lite\n⚠️ ملاحظة: قالب خاص مع فتحة قلم S-Pen السفلية؛ لا يطابق S10 Lite (مربع كاميرا أعرض وبدون قلم).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509464,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-S10L] Samsung - Galaxy S10 Lite\n📱 المتوافقات: Galaxy S10 Lite\n⚠️ ملاحظة: قالب خاص بمربع كاميرا عريض وبدون فتحة قلم.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509465,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-S24U] Samsung - Galaxy S24 Ultra\n📱 المتوافقات: Galaxy S24 Ultra\n⚠️ ملاحظة: زوايا حادة 90 درجة وموضع ميكروفونات علوي مزدوج؛ لا يطابق S23 Ultra أو S25 Ultra.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509466,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-S25U] Samsung - Galaxy S25 Ultra\n📱 المتوافقات: Galaxy S25 Ultra\n⚠️ ملاحظة: زوايا دائرية وحواف مسطحة تماماً وحلقات كاميرا أسمك؛ لا يطابق S24 Ultra أو S26 Ultra.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509467,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-SAM-S26U] Samsung - Galaxy S26 Ultra / S27 Ultra\n📱 المتوافقات: Galaxy S26 Ultra, Galaxy S27 Ultra\n⚠️ ملاحظة: جزيرة كاميرات بيضاوية موحدة جديدة (تختلف عن العدسات المنفصلة في S25 Ultra)؛ S27 Ultra قيد الإطلاق.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509468,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-13T] Xiaomi - Xiaomi 13T / 13T Pro\n📱 المتوافقات: Xiaomi 13T, Xiaomi 13T Pro, Redmi K60 Ultra\n⚠️ ملاحظة: تطابق تام في مربع الكاميرا والأبعاد (162.2×75.7 ملم)؛ لا يركب على 14T.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509469,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-14T] Xiaomi - Xiaomi 14T / 14T Pro\n📱 المتوافقات: Xiaomi 14T, Xiaomi 14T Pro, Redmi K70 Ultra\n⚠️ ملاحظة: تطابق تام بين 14T و 14T Pro؛ يختلف عن 13T في بروز وحجم عدسات الكاميرا.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509470,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-POC-X8P] Xiaomi - POCO X8 Pro / Redmi Turbo 5\n📱 المتوافقات: POCO X8 Pro (5G), Redmi Turbo 5\n⚠️ ملاحظة: قالب خاص (6.59 إنش وكاميرات مزدوجة طولية)؛ أصغر من X7 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509471,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-POC-X7P] Xiaomi - POCO X7 Pro (5G)\n📱 المتوافقات: POCO X7 Pro (5G)\n⚠️ ملاحظة: وحدة كاميرا مزدوجة طولية بشكل كبسولة؛ يختلف كلياً عن مربع كاميرات X6 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509472,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-POC-X6P] Xiaomi - POCO X6 Pro (5G) / Redmi K70E\n📱 المتوافقات: POCO X6 Pro (5G), Redmi K70E\n⚠️ ملاحظة: مربع كاميرات عريض يغطي الثلث العلوي؛ يختلف عن POCO F6 و X7 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509473,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-POC-F6] Xiaomi - POCO F6 / Redmi Turbo 3\n📱 المتوافقات: POCO F6, Redmi Turbo 3\n⚠️ ملاحظة: عدستان كبيرتان بارزتان مع حلقة فلاش دائرية؛ لا يركب على F6 Pro أو X6 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509474,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-POC-F6P] Xiaomi - POCO F6 Pro / Redmi K70\n📱 المتوافقات: POCO F6 Pro, Redmi K70, Redmi K70 Pro\n⚠️ ملاحظة: مستطيل كاميرات عريض بارز بالعرض؛ قالب خاص.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509475,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN15P] Xiaomi - Redmi Note 15 Pro / Pro+ / POCO M8 Pro\n📱 المتوافقات: Redmi Note 15 Pro 5G, Redmi Note 15 Pro+ 5G, POCO M8 Pro 5G\n⚠️ ملاحظة: تطابق في إطار الكاميرا المركزي المربع بزوايا دائرية؛ Note 15 Pro+ أسمك بنحو 0.3 ملم (يركب في الكفر المرن).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509476,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN14] Xiaomi - Redmi Note 14 (4G) / Note 14s\n📱 المتوافقات: Redmi Note 14 (4G), Redmi Note 14s\n⚠️ ملاحظة: تطابق تام؛ يختلف في شكل جزيرة الكاميرا وموضع الفلاش عن Note 13.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509477,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN13-4G] Xiaomi - Redmi Note 13 (4G)\n📱 المتوافقات: Redmi Note 13 (4G)\n⚠️ ملاحظة: كاميرات بدون إطار بارز (عدسات منفصلة)؛ يختلف عن Note 13 5G (يملك إطار مربع).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509478,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN13-5G] Xiaomi - Redmi Note 13 (5G)\n📱 المتوافقات: Redmi Note 13 (5G)\n⚠️ ملاحظة: إطار كاميرا مربع بارز وحواف مسطحة؛ لا يركب على Note 13 4G أو Note 13 Pro 4G.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509479,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN13P4] Xiaomi - Redmi Note 13 Pro (4G) / POCO M6 Pro (4G)\n📱 المتوافقات: Redmi Note 13 Pro (4G), POCO M6 Pro (4G)\n⚠️ ملاحظة: تطابق تام؛ يختلف في توزيع العدسات والفلاش عن Note 13 Pro 5G.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509480,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN13P5] Xiaomi - Redmi Note 13 Pro (5G) / POCO X6 (5G)\n📱 المتوافقات: Redmi Note 13 Pro (5G), POCO X6 (5G)\n⚠️ ملاحظة: تطابق تام في الأبعاد (161.2×74.2 ملم) ومربع الكاميرا؛ لا يركب على POCO F5.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509481,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-POC-F5] Xiaomi - POCO F5 / Redmi Note 12 Turbo\n📱 المتوافقات: POCO F5, Redmi Note 12 Turbo\n⚠️ ملاحظة: تطابق تام (كاميرات بدون إطار مربع)؛ لا يركب على Note 13 Pro 5G.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509482,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN12P] Xiaomi - Redmi Note 12 Pro (5G) / Pro+ / Speed / POCO X5 Pro\n📱 المتوافقات: Redmi Note 12 Pro (5G), Redmi Note 12 Pro+ (5G), Redmi Note 12 Pro Speed, POCO X5 Pro 5G\n⚠️ ملاحظة: تطابق تام في الأبعاد (162.9×76 ملم) وفتحة الكاميرا؛ Note 12 Pro+ أسمك بـ 1 ملم (يركب بالسيليكون).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509483,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN12P4] Xiaomi - Redmi Note 12 Pro (4G) / Note 10 Pro\n📱 المتوافقات: Redmi Note 12 Pro (4G), Redmi Note 10 Pro, Redmi Note 10 Pro Max\n⚠️ ملاحظة: تطابق تام (نفس القالب 164×76.1 ملم)؛ لا يركب على Note 12 Pro 5G أو Note 11 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509484,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN11P] Xiaomi - Redmi Note 11 Pro (4G/5G) / Pro+ / POCO X4 Pro\n📱 المتوافقات: Redmi Note 11 Pro (4G/5G), Redmi Note 11 Pro+ 5G, POCO X4 Pro 5G\n⚠️ ملاحظة: تطابق في الأبعاد (164.2×76.1 ملم)؛ فتحة كاميرا POCO X4 Pro أعرض بالعرض (كفر X4 Pro يركب على Note 11 Pro والعكس لا).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509485,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN12S] Xiaomi - Redmi Note 12s\n📱 المتوافقات: Redmi Note 12s\n⚠️ ملاحظة: أقصر من Note 11 (159.9 ملم) ومربع كاميرا مختلف؛ لا يركب على Note 11.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509486,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN11] Xiaomi - Redmi Note 11 (4G) / Note 11s (4G) / POCO M4 Pro (4G)\n📱 المتوافقات: Redmi Note 11 (4G), Redmi Note 11s (4G), POCO M4 Pro (4G)\n⚠️ ملاحظة: تطابق في الأبعاد؛ فتحة كاميرا POCO M4 Pro أعرض (كفر M4 Pro يركب على Note 11/11s والعكس لا).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509487,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN10-5G] Xiaomi - Redmi Note 10 5G / Note 10T / Note 11 SE / POCO M3 Pro\n📱 المتوافقات: Redmi Note 10 5G, Redmi Note 10T 5G, Redmi Note 11 SE, POCO M3 Pro 5G\n⚠️ ملاحظة: تطابق تام (161.8×75.3 ملم)؛ يختلف عن Redmi 10 5G / Note 11E في إطار الكاميرا.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509488,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-10-5G] Xiaomi - Redmi 10 (5G) / Note 11E / 11R / 11 Prime / POCO M4 5G\n📱 المتوافقات: Redmi 10 (5G), Redmi Note 11E, Redmi Note 11R, Redmi 11 Prime 5G, POCO M4 5G\n⚠️ ملاحظة: تطابق تام في الأبعاد (164×76.1 ملم) وإطار الكاميرا المزدوج.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509489,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-RN8P] Xiaomi - Redmi Note 8 Pro\n📱 المتوافقات: Redmi Note 8 Pro\n⚠️ ملاحظة: قالب خاص (كاميرات عمودية وسط الظهر مع البصمة الخلفية).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509490,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-15] Xiaomi - Redmi 15 (4G/5G) / Note 15R\n📱 المتوافقات: Redmi 15 (4G), Redmi 15 (5G), Redmi Note 15R\n⚠️ ملاحظة: قالب خاص عريض (6.9 إنش) بجزيرة كاميرا مستطيلة طولية.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509491,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-15C] Xiaomi - Redmi 15C / A7 Pro / POCO C81\n📱 المتوافقات: Redmi 15C (4G/5G), Redmi 15A 5G, Redmi A7 Pro (4G/5G), Redmi A7, Redmi 17 5G, POCO C81, POCO C81 Pro\n⚠️ ملاحظة: تطابق في القالب العريض الجديد 6.9 إنش؛ قد تختلف فتحة الفلاش بين فئة A7 و 15C.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509492,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-14C] Xiaomi - Redmi 14C / A5 / A4 5G / POCO C75 / C71 / M7\n📱 المتوافقات: Redmi 14C, Redmi 14R, Redmi A5 (Global), Redmi A4 5G, Redmi A3 Pro, POCO C75, POCO C71, POCO M7\n⚠️ ملاحظة: تطابق تام في القالب الدائري الكبير للكاميرات (6.88 إنش)؛ إصدار A5 EU الأوروبي يختلف كلياً.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509493,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-12] Xiaomi - Redmi 12 (4G/5G) / Redmi 13 / 13x / 14 / POCO M6\n📱 المتوافقات: Redmi 12 (4G/5G), Redmi 13 (4G/5G), Redmi 13x, Redmi 14 (4G), POCO M6 (4G/5G), POCO M6 Plus 5G\n⚠️ ملاحظة: تطابق تام في الأبعاد (168.6×76.3 ملم)؛ عدسات Redmi 13/M6 أكبر قليلاً (كفر Redmi 13 يركب على Redmi 12 والعكس ضيق على العدسات).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509494,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-13C] Xiaomi - Redmi 13C / 13R / POCO C65\n📱 المتوافقات: Redmi 13C (4G/5G), Redmi 13R, POCO C65\n⚠️ ملاحظة: تطابق تام في الأبعاد (168×78 ملم) ومربع الكاميرا؛ لا يركب على 14C أو 12C.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509495,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-10] Xiaomi - Redmi 10 (2021/2022) / Prime / Note 11 4G (China)\n📱 المتوافقات: Redmi 10 (2021), Redmi 10 (2022), Redmi 10 Prime, Redmi Note 11 4G (China)\n⚠️ ملاحظة: تطابق تام في إطار الكاميرا الرباعي الفضي وفتحة البصمة الجانبية.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509496,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-12C] Xiaomi - Redmi 12C / 11A / 10 (India)\n📱 المتوافقات: Redmi 12C, Redmi 11A, Redmi 10 (India)\n⚠️ ملاحظة: قالب مع بصمة خلفية مدمجة داخل مربع الكاميرا؛ لا يركب على A3 أو 10C.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509497,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-10C] Xiaomi - Redmi 10C\n📱 المتوافقات: Redmi 10C\n⚠️ ملاحظة: مربع كاميرا كبير جداً يضم البصمة الخلفية في الزاوية (169.6×76.6 ملم)؛ قالب خاص.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509498,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-A3] Xiaomi - Redmi A3 / A3x / POCO C61\n📱 المتوافقات: Redmi A3, Redmi A3x, POCO C61\n⚠️ ملاحظة: تطابق تام في دائرة الكاميرات الكبيرة بالمنتصف وحواف مسطحة؛ لا يركب على 12C.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509499,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-9A] Xiaomi - Redmi 9A / 9AT / 9i / 10A\n📱 المتوافقات: Redmi 9A, Redmi 9AT, Redmi 9i, Redmi 10A\n⚠️ ملاحظة: تطابق في الأبعاد (164.9×77 ملم)؛ كفر 10A (بفتحة بصمة خلفية) يركب على 9A والعكس يغطي بصمة 10A.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509500,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-9C] Xiaomi - Redmi 9C / POCO C3 / C31\n📱 المتوافقات: Redmi 9C, POCO C3, POCO C31\n⚠️ ملاحظة: مربع كاميرا في الزاوية اليسرى مع بصمة خلفية بالمنتصف؛ لا يركب على 9A.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509501,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-XIA-9] Xiaomi - Redmi 9\n📱 المتوافقات: Redmi 9\n⚠️ ملاحظة: كاميرات عمودية وسط الظهر مع البصمة أسفلها؛ قالب خاص لا يطابق 9A أو 9C.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509502,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-GT20P] Infinix - Infinix GT 20 Pro / GT 10 Pro\n📱 المتوافقات: Infinix GT 20 Pro (5G), Infinix GT 10 Pro\n⚠️ ملاحظة: قالب خاص بفتحات إضاءة Cyber Mecha الخلفية؛ لا يطابق Note 40.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509503,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-N40] Infinix - Infinix Note 40 (4G) / Note 40 Pro (4G)\n📱 المتوافقات: Infinix Note 40 (4G), Infinix Note 40 Pro (4G)\n⚠️ ملاحظة: مربع كاميرا موحد؛ Note 40 Pro منحني الأطراف (كفر Pro لا يثبت جيداً على Note 40 المسطح).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509504,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-N30VIP] Infinix - Infinix Note 30 VIP\n📱 المتوافقات: Infinix Note 30 VIP\n⚠️ ملاحظة: قالب خاص بمربع كاميرا أكبر وموضع شحن لاسلكي مختلف عن Note 40.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509505,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-GT30P] Infinix - Infinix GT 30 / GT 30 Pro\n📱 المتوافقات: Infinix GT 30, Infinix GT 30 Pro (5G)\n⚠️ ملاحظة: تصميم ظهر مضلع بإضاءة خلفية؛ يختلف عن GT 20 Pro و Hot 60 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509506,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT60P] Infinix - Infinix Hot 60 Pro / Note 60 Pro\n📱 المتوافقات: Infinix Hot 60 Pro, Infinix Note 60 Pro\n⚠️ ملاحظة: تصميم نحيف بكاميرات طولية؛ يختلف في سماكة الإطار عن Tecno Spark 40 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509507,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-TEC-SP40P] Infinix - Tecno Spark 40 Pro / Pova 7 Pro\n📱 المتوافقات: Tecno Spark 40 Pro, Tecno Pova 7 Pro\n⚠️ ملاحظة: قالب خاص بتصميم وحدة كاميرا تكنو؛ لا يطابق Infinix GT 30 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509508,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT40I] Infinix - Infinix Hot 40i / Smart 8 / Spark 20 / Pop 8\n📱 المتوافقات: Infinix Hot 40i, Infinix Smart 8, Infinix Smart 8 Pro, Infinix Smart 8 HD, Tecno Spark 20, Tecno Spark 20C, Tecno Pop 8, itel A70, itel P55\n⚠️ ملاحظة: تطابق تام في الأبعاد (163.6×75.6 ملم) ومربع الكاميرا؛ فتحات السماعة المزدوجة في Spark 20/Hot 40i قد تختلف قليلاً عن Smart 8.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509509,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT50I] Infinix - Infinix Hot 50i / Smart 9 / Spark 30C / Spark Go 1\n📱 المتوافقات: Infinix Hot 50i, Infinix Smart 9, Infinix Smart 9 HD, Tecno Spark Go 1 (2024), Tecno Spark 30C, Tecno Pop 9, itel A80, itel P65\n⚠️ ملاحظة: تطابق تام في الأبعاد (165.7×77.1 ملم) وإطار الكاميرا؛ لا يركب على Hot 50 5G (كاميرات عمودية وسط الظهر).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509510,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT50-5G] Infinix - Infinix Hot 50 5G\n📱 المتوافقات: Infinix Hot 50 5G\n⚠️ ملاحظة: إطار كاميرات عمودي في المنتصف وجسم أنحف (7.8 ملم)؛ يختلف كلياً عن Hot 50i.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509511,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT50-4G] Infinix - Infinix Hot 50 (4G) / Hot 50 Pro (4G)\n📱 المتوافقات: Infinix Hot 50 (4G), Infinix Hot 50 Pro (4G)\n⚠️ ملاحظة: تطابق تام في التصميم النحيف (7.7 ملم) والكاميرات الثلاثية الطولية؛ لا يركب على Hot 40.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509512,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT40] Infinix - Infinix Hot 40 / Hot 40 Pro / Spark 20 Pro\n📱 المتوافقات: Infinix Hot 40, Infinix Hot 40 Pro, Tecno Spark 20 Pro\n⚠️ ملاحظة: تطابق تام في الأبعاد (168.6×76.6 ملم) ومربع الكاميرا الثلاثي.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509513,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-N30] Infinix - Infinix Note 30 (4G) / Note 30 Pro\n📱 المتوافقات: Infinix Note 30 (4G), Infinix Note 30 Pro\n⚠️ ملاحظة: تطابق بين Note 30 و Note 30 Pro؛ يختلف عن Pova 6 Neo (أسمك 9.2 ملم وتصميم ظهر مختلف).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509514,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-POVA6N] Infinix - Tecno Pova 6 Neo\n📱 المتوافقات: Tecno Pova 6 Neo\n⚠️ ملاحظة: بطارية 7000mAh بسماكة 9.2 ملم وتصميم ظهر Mecha خاص؛ لا يطابق Note 30.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509516,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT60I] Infinix - Infinix Hot 60i (4G) / Smart 10 / Spark 40 / Spark Go 2\n📱 المتوافقات: Infinix Hot 60i (4G), Infinix Smart 10, Infinix Smart 10 Plus, Tecno Spark Go 2, Tecno Spark 40, Tecno Pop 10\n⚠️ ملاحظة: تطابق في القالب الموحد للسلسلة الجديدة (165.7×77 ملم)؛ يختلف عن Hot 50i في شكل إطار الكاميرات.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509517,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-INF-HOT70] Infinix - Infinix Hot 70 (4G) / Smart 20\n📱 المتوافقات: Infinix Hot 70 (4G), Infinix Smart 20\n⚠️ ملاحظة: تطابق تام في الأبعاد العريضة الجديدة (نسبة 19.5:9) وتصميم الكاميرات.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509518,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-18PM] Apple - iPhone 18 Pro Max\n📱 المتوافقات: iPhone 18 Pro Max\n⚠️ ملاحظة: قالب خاص (موضع أزرار الكاميرا وفتحة الفلاش/ليدار محدثة)؛ لا يطابق 17 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509519,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-17PM] Apple - iPhone 17 Pro Max\n📱 المتوافقات: iPhone 17 Pro Max\n⚠️ ملاحظة: وحدة كاميرا أفقية عريضة جديدة تمتد بعرض الظهر؛ لا يطابق 16 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509520,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-17P] Apple - iPhone 17 Pro / 18 Pro\n📱 المتوافقات: iPhone 17 Pro, iPhone 18 Pro\n⚠️ ملاحظة: إطار كاميرا أفقي عريض (6.3 إنش)؛ قد تختلف فتحة الفلاش قليلاً في 18 Pro؛ لا يطابق iPhone 17/18 العادي.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509521,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-17] Apple - iPhone 17 / iPhone 18\n📱 المتوافقات: iPhone 17, iPhone 18\n⚠️ ملاحظة: كاميرا مزدوجة طولية (6.3 إنش)؛ لا يطابق 16 Pro (3 كاميرات) أو 17 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509522,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-16PM] Apple - iPhone 16 Pro Max\n📱 المتوافقات: iPhone 16 Pro Max\n⚠️ ملاحظة: قالب خاص (6.9 إنش مع فتحة زر التحكم بالكاميرا Camera Control)؛ لا يطابق 15 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509523,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-16P] Apple - iPhone 16 Pro\n📱 المتوافقات: iPhone 16 Pro\n⚠️ ملاحظة: قالب خاص (6.3 إنش مع فتحة زر التحكم بالكاميرا Camera Control)؛ لا يطابق 15 Pro أو 17.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509524,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-16] Apple - iPhone 16\n📱 المتوافقات: iPhone 16\n⚠️ ملاحظة: كاميرا مزدوجة طولية مع زر Action وزر Camera Control؛ لا يطابق iPhone 15.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509525,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-16PL] Apple - iPhone 16 Plus\n📱 المتوافقات: iPhone 16 Plus\n⚠️ ملاحظة: كاميرا مزدوجة طولية مع زر Action وزر Camera Control (6.7 إنش)؛ لا يطابق 15 Plus.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509526,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-16E] Apple - iPhone 16e\n📱 المتوافقات: iPhone 16e\n⚠️ ملاحظة: كاميرا خلفية واحدة فقط مع زر Action؛ يختلف عن iPhone 14 و iPhone 13.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509527,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-15PM] Apple - iPhone 15 Pro Max\n📱 المتوافقات: iPhone 15 Pro Max\n⚠️ ملاحظة: حواف تيتانيوم دائرية وزر Action (بدل مفتاح الصامت)؛ لا يطابق 14 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509528,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-15P] Apple - iPhone 15 Pro\n📱 المتوافقات: iPhone 15 Pro\n⚠️ ملاحظة: حواف دائرية وزر Action (أصغر قليلاً من 14 Pro)؛ لا يطابق 14 Pro أو 15 العادي.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509529,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-15] Apple - iPhone 15\n📱 المتوافقات: iPhone 15\n⚠️ ملاحظة: حواف دائرية قليلاً ومفتاح صامت تقليدي؛ يختلف في سماكة الحواف ومربع الكاميرا عن iPhone 14/13.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509530,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-15PL] Apple - iPhone 15 Plus\n📱 المتوافقات: iPhone 15 Plus\n⚠️ ملاحظة: حواف دائرية قليلاً ومربع كاميرا مزدوج؛ لا يطابق 14 Plus أو 15 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509531,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-14PM] Apple - iPhone 14 Pro Max\n📱 المتوافقات: iPhone 14 Pro Max\n⚠️ ملاحظة: مربع كاميرا أضخم وأسمك من 13 Pro Max؛ لا يطابق 13 Pro Max أو 15 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509532,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-14P] Apple - iPhone 14 Pro\n📱 المتوافقات: iPhone 14 Pro\n⚠️ ملاحظة: مربع كاميرا كبير جداً وموضع أزرار منخفض قليلاً؛ لا يطابق 13 Pro أو 15 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509533,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-14PL] Apple - iPhone 14 Plus\n📱 المتوافقات: iPhone 14 Plus\n⚠️ ملاحظة: نفس أبعاد 13 Pro Max لكن بكاميرا مزدوجة (كفر 13 Pro Max يركب بوجود فراغ حول الكاميرا والعكس لا).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509534,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-14] Apple - iPhone 14\n📱 المتوافقات: iPhone 14\n⚠️ ملاحظة: أسمك من iPhone 13 بنحو 0.15 ملم؛ الكفرات المرنة لـ 14 تركب على 13 غالباً لكن الصلبة تختلف.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509535,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-13PM] Apple - iPhone 13 Pro Max\n📱 المتوافقات: iPhone 13 Pro Max\n⚠️ ملاحظة: مربع كاميرا أكبر وأزرار منخفضة عن 12 Pro Max؛ لا يطابق 12 Pro Max أو 14 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509536,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-13P] Apple - iPhone 13 Pro\n📱 المتوافقات: iPhone 13 Pro\n⚠️ ملاحظة: مربع كاميرا ثلاثي كبير؛ لا يطابق iPhone 13 العادي (مربع أصغر) ولا 12 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509537,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-13] Apple - iPhone 13\n📱 المتوافقات: iPhone 13\n⚠️ ملاحظة: موضع أزرار منخفض ومربع كاميرا مائل؛ لا يطابق iPhone 12.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509538,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-12PM] Apple - iPhone 12 Pro Max\n📱 المتوافقات: iPhone 12 Pro Max\n⚠️ ملاحظة: قالب خاص (مربع كاميرا أصغر وأزرار أعلى من 13 Pro Max).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509539,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-11P] Apple - iPhone 11 Pro\n📱 المتوافقات: iPhone 11 Pro\n⚠️ ملاحظة: مربع كاميرا ثلاثي؛ كفر 11 Pro يركب على X/XS بوجود فراغ حول الكاميرا، وكفر X/XS لا يركب على 11 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509540,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-X] Apple - iPhone X / XS\n📱 المتوافقات: iPhone X, iPhone XS\n⚠️ ملاحظة: كاميرا مزدوجة طولية؛ في iPhone XS فتحة السماعة السفلية غير متماثلة مقارنة بـ X.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509541,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-7] Apple - iPhone 7 / 8 / SE (2020) / SE (2022)\n📱 المتوافقات: iPhone 7, iPhone 8, iPhone SE (2020), iPhone SE (2022)\n⚠️ ملاحظة: تطابق تام؛ كفر 7/8 يركب على 6/6s بوجود فراغ بسيط حول الكاميرا، وكفر 6/6s لا يركب على 7/8 (كاميرا 7/8 أكبر).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574509542,
+      "section": "توافقيات الكفرات",
+      "name": "📦 [COV-APP-6] Apple - iPhone 6 / 6s\n📱 المتوافقات: iPhone 6, iPhone 6s\n⚠️ ملاحظة: تطابق تام بين 6 و 6s مع فتحة منفذ السماعات 3.5 ملم السفلية.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462978,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A06] Samsung - Galaxy A06 / A07\n📱 المتوافقات: Galaxy A05, Galaxy A06, Galaxy A07 (4G/5G), Galaxy M05, Galaxy F05",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462979,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A12] Samsung - Galaxy A12\n📱 المتوافقات: Galaxy A02, Galaxy A02s, Galaxy A03, Galaxy A03s, Galaxy A04, Galaxy A04s, Galaxy A13 5G, Galaxy M12, Galaxy F12",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462980,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A13] Samsung - Galaxy A13 (4G) / A14\n📱 المتوافقات: Galaxy A13 (4G), Galaxy A14 (4G/5G), Galaxy A23 (4G/5G), Galaxy M13, Galaxy M23, Galaxy M33, Galaxy F23\n⚠️ ملاحظة: لا تركب على A13 5G (تتبع لمجموعة A12).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462981,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A15] Samsung - Galaxy A15 (4G/5G)\n📱 المتوافقات: Galaxy A15 (4G/5G), Galaxy A24 (4G), Galaxy A25 (5G), Galaxy M15, Galaxy M34 (5G), Galaxy F15, Galaxy F34",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462982,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A16] Samsung - Galaxy A16 / A17 / A26\n📱 المتوافقات: Galaxy A16 (4G/5G), Galaxy A17 (4G/5G), Galaxy A18, Galaxy A26 (5G), Galaxy M16, Galaxy M17, Galaxy M36, Galaxy F16, Galaxy F17, Galaxy F36",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462983,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A34] Samsung - Galaxy A34 (5G)\n📱 المتوافقات: Galaxy A34 (5G)\n⚠️ ملاحظة: قالب خاص (6.6 إنش نوتش U)، لا يطابق A54 أو A14.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462984,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A36] Samsung - Galaxy A36 / A56\n📱 المتوافقات: Galaxy A36 (5G), Galaxy A37 (5G), Galaxy A56 (5G), Galaxy M56 (5G), Galaxy F56 (5G), Galaxy S24 FE, Galaxy S25 FE\n⚠️ ملاحظة: تطابق تام مع A37 5G؛ مع A56 5G تطابق في الشفاف فقط (حواف 3D تختلف بنصف ملم).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462985,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A50] Samsung - Galaxy A50\n📱 المتوافقات: Galaxy A50, Galaxy A50s, Galaxy A30, Galaxy A30s, Galaxy A20, Galaxy M30, Galaxy M30s, Galaxy M21, Galaxy M31, Galaxy F41\n⚠️ ملاحظة: لا تركب على A20s (شاشة أكبر 6.5 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462986,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A51] Samsung - Galaxy A51 / A52 / A53\n📱 المتوافقات: Galaxy A51 (4G/5G), Galaxy A52 (4G/5G), Galaxy A52s (5G), Galaxy A53 (5G), Galaxy M31s, Galaxy S20 FE (4G/5G)",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462987,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A55] Samsung - Galaxy A55 (5G)\n📱 المتوافقات: Galaxy A55 (5G), Galaxy A35 (5G), Galaxy M35 (5G)\n⚠️ ملاحظة: لا تركب على A54 (شاشة أصغر 6.4 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462988,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-A72] Samsung - Galaxy A72\n📱 المتوافقات: Galaxy A72, Galaxy A71 (4G/5G), Galaxy M51, Galaxy M62, Galaxy F62, Galaxy Note 10 Lite, Galaxy S10 Lite\n⚠️ ملاحظة: لا تركب على A70 (نوتش U يختلف عن ثقب A72) ولا A73 (أطول قليلاً).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462989,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-S24U] Samsung - Galaxy S24 Ultra\n📱 المتوافقات: Galaxy S24 Ultra\n⚠️ ملاحظة: قالب خاص (شاشة مسطحة بزوايا حادة 6.8 إنش)؛ لا تركب على S23 Ultra (منحني) ولا S25 Ultra (زوايا دائرية).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462990,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-S25U] Samsung - Galaxy S25 Ultra\n📱 المتوافقات: Galaxy S25 Ultra\n⚠️ ملاحظة: قالب خاص (6.86 إنش بزوايا دائرية)؛ لا تركب على S24 Ultra ولا S26 Ultra (أصغر قليلاً وزواياها أقل استدارة).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462991,
+      "section": "توافقيات الجامات",
+      "name": "📦 [SAM-S26U] Samsung - Galaxy S26 Ultra / S27 Ultra\n📱 المتوافقات: Galaxy S26 Ultra, Galaxy S27 Ultra\n⚠️ ملاحظة: تطابق في الشفاف (شاشة 6.89 إنش بزوايا دائرية)؛ S27 Ultra قيد الإطلاق الرسمي وقد تختلف حواف الـ 3D أو فتحة الكاميرا عند التوفر.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462992,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-13T] Xiaomi - Xiaomi 13T\n📱 المتوافقات: Xiaomi 13T, Xiaomi 13T Pro, Xiaomi 14T, Xiaomi 14T Pro, Redmi K60 Ultra, Redmi K70 Ultra\n⚠️ ملاحظة: تطابق تام في الشفاف؛ في الـ 3D قد تختلف فتحة الكاميرا العلوية بنصف ملم بين سلسلة 13T و 14T.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462993,
+      "section": "توافقيات الجامات",
+      "name": "📦 [POC-X8P] Xiaomi - POCO X8 Pro\n📱 المتوافقات: POCO X8 Pro (5G), Redmi Turbo 5\n⚠️ ملاحظة: قالب خاص (6.59 إنش مسطح)؛ لا تركب على POCO X7 Pro / X6 Pro (6.67 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462994,
+      "section": "توافقيات الجامات",
+      "name": "📦 [POC-X7P] Xiaomi - POCO X6 Pro / X7 Pro\n📱 المتوافقات: POCO X7 Pro (5G), POCO X6 Pro (5G), POCO F6, POCO F6 Pro, Redmi K70, Redmi K70E, Redmi Turbo 3\n⚠️ ملاحظة: تطابق تام في الشفاف (6.67 إنش مسطح)؛ حواف الـ 3D لـ X7 Pro أضيق بنصف ملم من X6 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462995,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN15P] Xiaomi - Redmi Note 15 Pro 5G\n📱 المتوافقات: Redmi Note 15 Pro 5G (Global), Redmi Note 15 Pro+ 5G (China), POCO M8 Pro 5G\n⚠️ ملاحظة: قالب خاص (6.83 إنش مسطح)؛ لا تركب على Redmi Note 15 5G العادي (منحني 6.77 إنش) ولا Note 14 Pro 5G.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462996,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN14] Xiaomi - Redmi Note 14 4G / Note 14s / Note 13\n📱 المتوافقات: Redmi Note 14 (4G), Redmi Note 14s, Redmi Note 13 (4G/5G), Redmi Note 13 Pro (4G), POCO M6 Pro (4G)\n⚠️ ملاحظة: Note 14 4G و Note 14s و Note 13 تطابق تام؛ مع Note 13 Pro (4G) تطابق في الشفاف فقط (فرق 0.5 ملم بالعرض).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462997,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN13P] Xiaomi - Redmi Note 13 Pro 5G\n📱 المتوافقات: Redmi Note 13 Pro (5G), POCO X6 (5G), Redmi Note 12 Turbo, POCO F5\n⚠️ ملاحظة: لا تركب على Note 13 Pro (4G) (أعرض قليلاً) ولا Note 13 Pro+ 5G (شاشة منحنية).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462998,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN12P] Xiaomi - Redmi Note 12 Pro / Pro+\n📱 المتوافقات: Redmi Note 12 Pro (5G), Redmi Note 12 Pro+ (5G), Redmi Note 12 Pro Speed, POCO X5 Pro 5G\n⚠️ ملاحظة: لا تركب على Redmi Note 12 Pro (4G) (أطول بنحو 1.3 ملم، يتبع لمجموعة Note 11 Pro).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574462999,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN12S] Xiaomi - Redmi Note 12s\n📱 المتوافقات: Redmi Note 12s, Redmi Note 11 (4G), Redmi Note 11s (4G), POCO M4 Pro (4G)\n⚠️ ملاحظة: شاشة 6.43 إنش صغيرة؛ لا تركب على Redmi Note 12 (4G/5G) العادي (6.67 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463000,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN11P] Xiaomi - Redmi Note 11 Pro\n📱 المتوافقات: Redmi Note 11 Pro (4G/5G), Redmi Note 11 Pro+ 5G, Redmi Note 12 Pro (4G), Redmi Note 10 Pro, Redmi Note 10 Pro Max, POCO X4 Pro 5G\n⚠️ ملاحظة: لا تركب على Redmi Note 11 العادي (6.43 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463001,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN11E] Xiaomi - Redmi Note 11E / 11R / 10 5G\n📱 المتوافقات: Redmi Note 11E, Redmi Note 11R, Redmi Note 11 SE, Redmi Note 10 5G, Redmi Note 10T 5G, Redmi 10 (5G), Redmi 11 Prime 5G, POCO M3 Pro 5G, POCO M4 5G\n⚠️ ملاحظة: تطابق في الشفاف بين Note 10 5G / 11 SE (ثقب) و Note 11E / 11R (نوتش قطرة ماء)؛ الـ 3D يختلف حسب الفتحة.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463002,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-RN8P] Xiaomi - Redmi Note 8 Pro\n📱 المتوافقات: Redmi Note 8 Pro\n⚠️ ملاحظة: قالب خاص (6.53 إنش بنوتش قطرة ماء وحواف شبه منحنية 2.5D)؛ لا يطابق Note 8 ولا Note 9 Pro.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463003,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-15] Xiaomi - Redmi 15 (4G/5G)\n📱 المتوافقات: Redmi 15 (4G), Redmi 15 (5G), Redmi Note 15R\n⚠️ ملاحظة: قالب عريض خاص (6.9 إنش بثقب)؛ لا تركب على Redmi 15C / POCO C81 (أطول وأضيق وبنوتش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463004,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-A7P] Xiaomi - Redmi A7 Pro / Redmi 15C / POCO C81\n📱 المتوافقات: Redmi A7 Pro (4G/5G), Redmi A7, Redmi 15C (4G/5G), Redmi 15A 5G, Redmi 17 5G, POCO C81, POCO C81 Pro\n⚠️ ملاحظة: تطابق تام (6.9 إنش بنوتش)؛ تطابق جزئي في الشفاف فقط مع Redmi A5 / 14C؛ لا تركب على Redmi 15.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463005,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-A5] Xiaomi - Redmi A5 / Redmi 14C / POCO C71\n📱 المتوافقات: Redmi A5 (Global), Redmi 14C, Redmi 14R, Redmi A4 5G, Redmi A3 Pro, POCO C71, POCO C75, POCO M7\n⚠️ ملاحظة: إصدار Redmi A5 (EU) الأوروبي يختلف في القياس الكامل.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463006,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-13] Xiaomi - Redmi 13 / Redmi 12 / Redmi 14\n📱 المتوافقات: Redmi 13 (4G/5G), Redmi 13x, Redmi 12 (4G/5G), Redmi 14 (4G), POCO M6 (4G/5G), POCO M6 Plus 5G\n⚠️ ملاحظة: تطابق تام (6.79 إنش بثقب)؛ في السوق المحلي يُشار أحياناً لـ Redmi 14 كبديل لـ Redmi 14R (المطابق لـ 14C).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463007,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-13C] Xiaomi - Redmi 13C\n📱 المتوافقات: Redmi 13C (4G/5G), Redmi 13R, POCO C65\n⚠️ ملاحظة: قالب خاص (6.74 إنش بنوتش U)؛ لا تركب على Redmi 14C (أكبر 6.88 إنش) ولا Redmi 12C.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463008,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-10] Xiaomi - Redmi 10\n📱 المتوافقات: Redmi 10 (2021), Redmi 10 (2022), Redmi 10 Prime, Redmi Note 11 4G (China)\n⚠️ ملاحظة: شاشة 6.5 إنش بثقب؛ لا تركب على Redmi 10C ولا Redmi 10A (نوتش قطرة ماء).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463009,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-A3] Xiaomi - Redmi A3 / Redmi 12C\n📱 المتوافقات: Redmi A3, Redmi A3x, Redmi 12C, Redmi 11A, Redmi 10C, Redmi 10 (India), POCO C61\n⚠️ ملاحظة: لا تركب على Redmi A3 Pro (يتبع لمجموعة A5 / 14C).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463010,
+      "section": "توافقيات الجامات",
+      "name": "📦 [XIA-9] Xiaomi - Redmi 9 / 9A / 10A\n📱 المتوافقات: Redmi 9, Redmi 9A, Redmi 9AT, Redmi 9i, Redmi 9C, Redmi 10A, POCO C3, POCO C31\n⚠️ ملاحظة: تطابق تام في الشفاف (6.53 إنش نوتش U)؛ في الـ 3D إطار Redmi 9 أنحف قليلاً من 9A / 10A.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463011,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-GT20P] Infinix - Infinix GT 20 Pro\n📱 المتوافقات: Infinix GT 20 Pro (5G), Infinix GT 10 Pro, Infinix Note 30 VIP, Infinix Note 40 (4G), Infinix Note 40 Pro (4G)\n⚠️ ملاحظة: الشاشة شبه منحنية الحواف (2.5D)؛ الجامة المسطحة تترك هواءً خفيفاً على الأطراف إلا إذا كانت غوريلا 3D أو جيلاتين.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463012,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-GT30P] Infinix - Infinix GT 30 Pro\n📱 المتوافقات: Infinix GT 30 Pro (5G), Infinix GT 30, Infinix Hot 60 Pro, Infinix Note 60 Pro, Tecno Spark 40 Pro, Tecno Pova 7 Pro\n⚠️ ملاحظة: تختلف أبعادها عن GT 20 Pro (أقصر بنحو 0.5 ملم وأعرض قليلاً)؛ تطابق تام مع GT 30 وجزئي في الشفاف مع باقي القائمة.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463013,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-HOT40I] Infinix - Infinix Hot 40i\n📱 المتوافقات: Infinix Hot 40i, Infinix Smart 8, Infinix Smart 8 Pro, Infinix Smart 8 HD, Tecno Spark 20, Tecno Spark 20C, Tecno Pop 8, itel A70, itel P55\n⚠️ ملاحظة: لا تركب على Hot 50i (شاشة أكبر 6.7 إنش) ولا Hot 30i (نوتش قطرة ماء).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463014,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-HOT50I] Infinix - Infinix Hot 50i\n📱 المتوافقات: Infinix Hot 50i, Infinix Hot 50 5G, Infinix Smart 9, Infinix Smart 9 HD, Tecno Spark Go 1 (2024), Tecno Spark 30C, Tecno Pop 9, itel A80, itel P65\n⚠️ ملاحظة: لا تركب على Hot 50 (4G) العادي (شاشة أكبر 6.78 إنش) ولا Hot 40i (أصغر 6.56 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463015,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-HOT50P] Infinix - Infinix Hot 50 Pro (4G)\n📱 المتوافقات: Infinix Hot 50 Pro (4G), Infinix Hot 50 (4G), Infinix Hot 40, Infinix Hot 40 Pro, Infinix Note 30 (4G), Infinix Note 30 Pro, Tecno Spark 20 Pro, Tecno Pova 6 Neo\n⚠️ ملاحظة: لا تركب على Hot 50 Pro+ (شاشة منحنية 3D Curved) ولا Hot 50 5G (يتبع لمجموعة Hot 50i).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463016,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-HOT60I] Infinix - Infinix Hot 60i (4G)\n📱 المتوافقات: Infinix Hot 60i (4G), Infinix Smart 10, Infinix Smart 10 Plus, Tecno Spark Go 2, Tecno Spark 40, Tecno Pop 10\n⚠️ ملاحظة: لا تركب على Hot 60i 5G (شاشة أكبر 6.75 إنش وأطول بنحو 1.6 ملم).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463017,
+      "section": "توافقيات الجامات",
+      "name": "📦 [INF-HOT70] Infinix - Infinix Hot 70 (4G)\n📱 المتوافقات: Infinix Hot 70 (4G), Infinix Smart 20\n⚠️ ملاحظة: لا تركب على Hot 50 / Hot 60 (أبعاد الشاشة أعرض بنحو 2.6 ملم: 6.78 إنش بنسبة 19.5:9).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463018,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-17PM] Apple - iPhone 17 Pro Max / 18 Pro Max\n📱 المتوافقات: iPhone 17 Pro Max, iPhone 18 Pro Max\n⚠️ ملاحظة: تطابق تام في الشفاف فقط؛ 18 Pro Max يملك دايناميك آيلاند أصغر وحساسات تحت الشاشة، لذا جامات البرايفسي والمطفي ذات الفتحات لا تطابق.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463019,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-17P] Apple - iPhone 17 Pro / 18 Pro / 18\n📱 المتوافقات: iPhone 17 Pro, iPhone 18 Pro, iPhone 18\n⚠️ ملاحظة: تطابق تام بين 17 Pro و 18 Pro في الشفاف فقط (اختلاف فتحات البرايفسي والمطفي)؛ iPhone 18 العادي قيد الإطلاق بنفس قالب 6.3 إنش.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463020,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-16PM] Apple - iPhone 16 Pro Max\n📱 المتوافقات: iPhone 16 Pro Max\n⚠️ ملاحظة: أصغر بنحو 0.4 ملم من 17 Pro Max / 18 Pro Max (تطابق جزئي في الشفاف العادي فقط، حواف الـ 3D لا تطابق).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463021,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-16P] Apple - iPhone 16 Pro / 17\n📱 المتوافقات: iPhone 16 Pro, iPhone 17\n⚠️ ملاحظة: تطابق تام بالأبعاد (6.3 إنش)؛ تتطابق جزئياً في الشفاف فقط مع 17 Pro / 18 Pro (فرق 0.4 ملم).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463022,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-15] Apple - iPhone 15 / 15 Pro / 16\n📱 المتوافقات: iPhone 16, iPhone 15, iPhone 15 Pro, iPhone 14 Pro\n⚠️ ملاحظة: تطابق تام في الشفاف؛ حواف الـ 3D السوداء لـ 14 Pro / 15 تغطي جزءاً بسيطاً جداً من أطراف شاشة 15 Pro / 16.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463023,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-15PM] Apple - iPhone 14 Pro Max / 15 Pro Max\n📱 المتوافقات: iPhone 15 Pro Max, iPhone 14 Pro Max, iPhone 16 Plus, iPhone 15 Plus\n⚠️ ملاحظة: تطابق تام في الشفاف؛ حواف الـ 3D السوداء لـ 14 Pro Max / 15 Plus أسمك بنحو 0.3 ملم من 15 Pro Max / 16 Plus.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463024,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-13] Apple - iPhone 13 / 14\n📱 المتوافقات: iPhone 14, iPhone 13, iPhone 13 Pro, iPhone 16e\n⚠️ ملاحظة: لا تركب على iPhone 12 / 12 Pro (نوتش أعرض) ولا iPhone 15 (دايناميك آيلاند).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463025,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-13PM] Apple - iPhone 13 Pro Max\n📱 المتوافقات: iPhone 13 Pro Max, iPhone 14 Plus\n⚠️ ملاحظة: لا تركب على iPhone 12 Pro Max (نوتش أعرض) ولا iPhone 14 Pro Max (دايناميك آيلاند).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463026,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-12PM] Apple - iPhone 12 Pro Max\n📱 المتوافقات: iPhone 12 Pro Max\n⚠️ ملاحظة: قالب خاص (نوتش عريض)، لا يطابق 13 Pro Max.",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463027,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-11P] Apple - iPhone 11 Pro\n📱 المتوافقات: iPhone 11 Pro, iPhone XS, iPhone X\n⚠️ ملاحظة: لا تركب على iPhone 11 العادي (6.1 إنش) ولا iPhone 11 Pro Max (6.5 إنش).",
+      "isCompat": true
+    },
+    {
+      "id": 1798574463028,
+      "section": "توافقيات الجامات",
+      "name": "📦 [APP-6] Apple - iPhone 6 / 7 / 8\n📱 المتوافقات: iPhone 6, iPhone 6s, iPhone 7, iPhone 8, iPhone SE (2020), iPhone SE (2022)\n⚠️ ملاحظة: تطابق تام في الشفاف؛ في الـ 3D الكامل فتحة السماعة العلوية في 7 / 8 أعرض قليلاً من 6 / 6s.",
+      "isCompat": true
+    },
+    {
       "id": 1798573532921,
       "section": "شواحن auris",
       "name": "Ch85",
@@ -1124,7 +2120,7 @@
       "section": "جام 3D",
       "name": "TECNO Spark Go 1",
       "price": 0,
-      "stockStatus": "متوفر",
+      "stockStatus": "نفذت",
       "isJam3D": true,
       "custom": {}
     },
@@ -1151,7 +2147,7 @@
       "section": "جام 3D",
       "name": "HONOR X6c",
       "price": 0,
-      "stockStatus": "متوفر",
+      "stockStatus": "نفذت",
       "isJam3D": true,
       "custom": {}
     },
