@@ -648,6 +648,578 @@
   }
 </style>
 
+
+<style id="invoice-item-del-last-price-style">
+  .inv-item-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 5px 8px;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .inv-item-del-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .inv-item-del-btn:active { transform: scale(0.92); }
+  .lp-box {
+    background: linear-gradient(145deg, #f8f6fa, #ffffff);
+    border: 1.5px solid var(--accent, #e86343);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .lp-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--primary, #2b1e38);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lp-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 480px) {
+    .lp-inputs { grid-template-columns: 1fr; }
+  }
+  .lp-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-right: 4px solid #16a34a;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .lp-price-badge {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 900;
+    font-size: 12.5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .lp-meta {
+    font-size: 10.5px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .cd-item-row-with-del {
+    grid-template-columns: 1fr 48px 86px 68px 26px !important;
+  }
+  @media (max-width: 480px) {
+    .cd-item-row-with-del {
+      grid-template-columns: 1fr 44px 76px 26px !important;
+    }
+  }
+</style>
+
+
+<style id="aladdin-launch-banner-style">
+  .launch-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 16px 18px 14px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #1f152b 0%, #3a2342 55%, #8f4738 100%);
+    border: 1.5px solid rgba(243, 213, 192, 0.35);
+    box-shadow: 0 10px 26px rgba(43, 30, 56, 0.22);
+    color: #ffffff;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .launch-banner::before {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232, 99, 67, 0.38), transparent 70%);
+    top: -55px;
+    right: -35px;
+    pointer-events: none;
+  }
+  .launch-banner::after {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(243, 213, 192, 0.22), transparent 70%);
+    bottom: -48px;
+    left: -25px;
+    pointer-events: none;
+  }
+  .launch-stage {
+    position: relative;
+    z-index: 2;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .launch-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    padding: 0 6px;
+  }
+  .launch-slide.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .launch-date-pill {
+    display: inline-block;
+    background: rgba(232, 99, 67, 0.26);
+    border: 1px solid rgba(243, 213, 192, 0.55);
+    color: #ffe3d3;
+    font-size: 12.5px;
+    font-weight: 900;
+    padding: 2px 12px;
+    border-radius: 99px;
+    letter-spacing: 0.3px;
+  }
+  .launch-text-main {
+    font-family: "Cairo", "Tajawal", "Segoe UI", Tahoma, sans-serif;
+    font-size: 15.5px;
+    font-weight: 900;
+    line-height: 1.65;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+  }
+  .launch-text-main.accent {
+    background: linear-gradient(90deg, #ffffff 0%, #ffd5bf 55%, #ffffff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 17px;
+  }
+  .launch-text-sub {
+    font-family: "Cairo", "Tajawal", "Segoe UI", Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: #f3d5c0;
+  }
+  .launch-dots {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .launch-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.32);
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .launch-dot.active {
+    width: 24px;
+    background: #e86343;
+  }
+</style>
+
+
+<style id="final-mobile-logo-and-pills-style">
+  /* توسيط الكتابات بدقة على شاشة الموبايل داخل شاشة البداية */
+  #adSplashScreen .splash-center {
+    align-items: center !important;
+    text-align: center !important;
+  }
+  #adSplashScreen .splash-slider {
+    width: 100% !important;
+    text-align: center !important;
+  }
+  #adSplashScreen .splash-slide {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 18px 16px !important;
+    box-sizing: border-box !important;
+  }
+  #adSplashScreen .launch-date-pill,
+  #adSplashScreen .launch-text-main,
+  #adSplashScreen .launch-text-sub {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #adSplashScreen .launch-date-pill {
+    width: auto !important;
+  }
+
+  /* الشعار الذهبي الجديد في شاشة البداية والهيدر */
+  .splash-logo-inner {
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #0d1526 !important;
+  }
+  .logo-ad {
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #0d1526 !important;
+    border: 2px solid #d4af37 !important;
+  }
+  .brand-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+
+  /* أزرار الأقسام: صغيرة، متجانبة أفقياً، داخلها اسم القسم فقط بدون رموز */
+  .sections-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .sec-card {
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 9px 18px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid var(--sec-accent, var(--accent, #e86343)) !important;
+    border-top: 1.5px solid var(--sec-accent, var(--accent, #e86343)) !important;
+    border-bottom: 2.5px solid var(--sec-accent, var(--accent, #e86343)) !important;
+    background: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(43, 30, 56, 0.07) !important;
+    text-align: center !important;
+    gap: 0 !important;
+  }
+  .sec-card:hover {
+    transform: translateY(-1px);
+  }
+  .sec-card-icon,
+  .sec-card-count {
+    display: none !important;
+  }
+  .sec-card-info {
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  .sec-card-title {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    color: var(--sec-accent, var(--primary, #2b1e38)) !important;
+  }
+  .sec-card .del-btn {
+    top: -7px !important;
+    left: -7px !important;
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 11px !important;
+  }
+</style>
+
+
+<style id="splash-fullbg-and-header-center-style">
+  /* شاشة البداية: خلفية كاملة لعرض العروض + شريط النسبة المئوية فقط بالأسفل */
+  #adSplashScreen {
+    justify-content: flex-end !important;
+    padding: 20px 18px 28px !important;
+    background: #140d1d !important;
+  }
+  #splashBgLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .splash-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 0.8s ease, transform 3.2s ease;
+  }
+  .splash-bg-img.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .splash-bg-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(to top, rgba(16, 10, 24, 0.88) 0%, rgba(16, 10, 24, 0.25) 38%, rgba(16, 10, 24, 0.12) 100%);
+    pointer-events: none;
+  }
+  #adSplashScreen .splash-center {
+    display: none !important;
+  }
+  #adSplashScreen .splash-progress-box {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    max-width: 420px;
+    background: rgba(20, 13, 29, 0.58);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
+  /* الهيدر العلوي: بدون كتابة "شركة علاء الدين" مع تقريب وتوسيط الشعار وزر الواتساب وإنستغرام والسلة */
+  header {
+    justify-content: center !important;
+    gap: 14px !important;
+    padding: 10px 14px !important;
+  }
+  header .brand-title,
+  header .brand-sub {
+    display: none !important;
+  }
+  header .brand {
+    gap: 0 !important;
+  }
+  header .header-actions {
+    gap: 10px !important;
+    justify-content: center !important;
+  }
+</style>
+
+
+<style id="jam-3d-section-style">
+  .jam3d-admin-bar {
+    display: none;
+    background: #f0fdf4;
+    border: 1.5px solid #16a34a;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  body.admin-mode .jam3d-admin-bar {
+    display: block;
+  }
+  .jam3d-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .jam3d-row {
+    display: grid;
+    grid-template-columns: 1fr 62px 92px;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #ece6ef;
+    border-right: 4px solid var(--accent, #e86343);
+    border-radius: 13px;
+    padding: 9px 11px;
+    box-shadow: 0 3px 9px rgba(43, 30, 56, 0.05);
+  }
+  .jam3d-row.is-out {
+    border-right-color: #dc2626;
+    background: #fef2f2;
+    opacity: 0.9;
+  }
+  .jam3d-name-wrap {
+    min-width: 0;
+  }
+  .jam3d-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--primary, #2b1e38);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .jam3d-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted, #7c6f85);
+    font-weight: 700;
+  }
+  .jam3d-badge-out {
+    background: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 1px 8px;
+    border-radius: 99px;
+  }
+  .jam3d-badge-ok {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .jam3d-qty {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 4px !important;
+    text-align: center;
+    font-weight: 800;
+    border-radius: 99px !important;
+    border: 1.5px solid #dfd7e5 !important;
+    background: #fff;
+  }
+  .jam3d-btn {
+    border: none;
+    border-radius: 99px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--accent, #e86343);
+    color: #fff;
+    white-space: nowrap;
+  }
+  .jam3d-btn:disabled {
+    background: #94a3b8 !important;
+    color: #fff !important;
+    cursor: not-allowed !important;
+    opacity: 0.78;
+  }
+  .jam3d-row-admin {
+    display: none;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #e2e8f0;
+    flex-wrap: wrap;
+  }
+  body.admin-mode .jam3d-row-admin {
+    display: flex;
+  }
+  .jam3d-stock-input {
+    width: 96px !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    border-radius: 99px !important;
+    text-align: center;
+  }
+  .jam3d-mini-btn {
+    border: none;
+    border-radius: 99px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  @media (max-width: 420px) {
+    .jam3d-row {
+      grid-template-columns: 1fr 54px 82px;
+      gap: 6px;
+      padding: 8px 9px;
+    }
+    .jam3d-name { font-size: 12.5px; }
+    .jam3d-btn { font-size: 11px; padding: 6px 8px; }
+  }
+</style>
+
+
+<style id="jam3d-banner-and-multi-style">
+  .list-sec-banner-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 1.5px solid #ece6ef;
+    background: #140d1d;
+    box-shadow: 0 5px 15px rgba(43, 30, 56, 0.08);
+  }
+  .list-sec-banner-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+  }
+  .list-sec-banner-del {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  }
+  body.admin-mode .list-sec-banner-del {
+    display: inline-block;
+  }
+</style>
+
 </head>
 <body>
 <style id="ad-splash-style">
@@ -874,37 +1446,39 @@
 </style>
 
 <div id="adSplashScreen" role="status" aria-live="polite">
+  <div id="splashBgLayer"></div>
+  <div class="splash-bg-scrim"></div>
   <div class="splash-orb splash-orb-1"></div>
   <div class="splash-orb splash-orb-2"></div>
 
   <div class="splash-center">
     <div class="splash-logo-wrap">
       <div class="splash-logo-ring">
-        <div class="splash-logo-inner">AD</div>
+        <div class="splash-logo-inner"><img class="brand-logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCADcANwDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAwECBQYABAgHCf/EAEoQAAEDAgMCCgYIBAQDCQAAAAEAAgMEEQUGIRIxBxMiQVFhcXKBkggUFTJCkSMkNFJTgqGxQ2LB0TOU0uGEouIWGEZUVXSywtP/xAAbAQADAAMBAQAAAAAAAAAAAAAAAQIDBQYEB//EADcRAAIBAwIDBAcGBwEAAAAAAAABAgMEERIxBSFBE1FxsQYUMpHB0fAVIjNCUoEWJFNhoeHxQ//aAAwDAQACEQMRAD8A43DU8BKAnNbzranhbMDbp4bdKB4Ac61pa8N5MQv/ADHcgSTZuBiXjIm+9IweKhZJnynlPJ6uZDsjOCtBPiog/Gj8yeKmnH8aPzKv7kiNQ9BYxU0/40fmThU0348fmVbWI1C0IsvrVMP48fmS+t0348fmVZDSU7ZRqDs0WT1un/Hj8yz1um/Hj8yrex2pdhGoWhd5Y/W6b8ePzLPW6f8AHj8wVc2FmwjUGhd5Y/W6f8ePzJDVU340fmVcLU23UjUPsyyGqp/x4/Mmmpp/xo/Mq6sRqDQT7qin5po/MmcfCf4rPMoNYjUPQTvJcOS4O7DdMLVCAkG407FsxVssdgTtt6HIyJwN8tuhEIkU8dQLsNnc7TvSkXQTsALdEwghHI5kMiyWBphWtuiAaX3ALA3mC1a+bZaImnU6u7ExJZZr1VSZTst0jH6rXSpFJlSwIl5ktliBiLALpzW3RA2yAbwMDE4NARA0kbk4Mt1lBOQYb1J2wUTZS7CBZBBizZ60fZWbCeAyA2etZslH2U3Z6kYACWnoSFqNspC3qSDJrlqaWkI5b0JpHSgrIFIiOZdMIsgYllhSpEAK0lrg4GxHOFJ09QKhtjYSDeOnrUWnRvMbw5u8JpktZJYtumEIoIewPbuIuksCmYgjAoaaTjZXv6T+imZORDI7nDT+ygkMyQQqxIlUlmJ7W33pGhFaOZAnyMATw3pWBqI1tkEiBuqfspQLp4angTY0DoShpRAEo7FWCcg9hZsdSLsrNlGABFiaWI9issjAANkphC2COpNLbowGQBahkaarYLehMIupwVk1yLdiaW3RyENw6EhoARYpEZzQUJwsgrcalSBKgZI4e/ajez7puPFbBGq0cNP1gjpaVJkaq1sYpLmNqB9Wm7pUErBUC1LN3CoBKRUDErRcrLXRGiykrIoCI0cyxosiNagnIrWp4asAuiAWVIlsQBPAula1SOEYNiGO10dDhdDU11bLcsp6aMySOsLmzRroAShtRWWLfkjQDUoZdXRvBPnsnTJeYP8AISf2UfjeS8wZYihlxrA8Rw2OdxbG6rp3RB5AuQCRqbKY16cniMk/3G4SXNor2xZZsqWoMAxTFI3SUOG1dVE12wXwQl4B32uOdbgyXmL/ANCxL/LO/siVelF4ckn4oFTm1lRZXdhIWKzDI2ZXbsv4oeylf/ZEbwe5rf7uWsXPZSP/ALKfWKP6170Psp/pfuKmW9SaWq6M4L87Se5lHHHdlDIf6Jk/BdneBhfJk7H2sG8+z5T+zUesUn+de9B2c+5lKITXNUhiGHVWFy8VXUtRSS/cqYnRu+TgFpubZZU0+aJ2NchDc2y2HNQ3BJoaYAhCe1bBCGRqpKTNfcsKe4JhQWbWGj60O6VLEKMwz7WO6VKuGugVRMUtzKn7JN3Cq7dWOqH1OfuFVtEh09h7BfVGAumNbYIrR+qkpjmi5RWtvomtCK0KiWxQLJ7QsAuUVrUyRWtXTfoy5XOH4JjGbpmFtVXE4ZQO3FsYsZ5B2nZZfqcuc8Iwqqx3FKLC6Fm3W1szIIW9LnGw8BvPUF35hGAUmWsGw7CaSzcPwqmbAxx+IN1e89bnbTj2rnvSK87GgqMd5+Rs+F0NdTtHtHzNV9ZVUtXAzjpjHvldxjuQ0mzTv6VqcJWTZs+ZCxbB27UtexvrdCXEkieMEho7zdpvirDhWGe06CaeZhHr4J2TvbHazR8te0qfytHJPSgSm1XRyGGU8+03c7xFj4riqNWVGpGpDdPJv6sYzi4y6nE3AJmxmXs5NoKzSixMBmy8e7KN2nSRcdtl2BT43loHlV1F4s/2XJHpG5JfkPhNqKrD2mCixU+0qRzNBHJtfSNHdk17HBdT8E2cMGzFkTCMUrZaWOeWPZeJACdpps4HTmII+S3vHKMayp31Laa5+P1y/Y1vD6jipW894+X15lnpsfyq0C+IUHk/6VJR5pyrGOTiFCT1MP8ApTHZjyxGPtdBfuf7LRqM15faDsVlH4N/2XPYNjjJuz5zwMD6Kvg/K0/2UdPnLDxqzEWN69pzf3Cj5s2YYb8VXRflJCjpszF9+IrHu7riUFKJuYhj0WLwPimfS4jTOFjHUMZUMI7HArx7OHAtkbMjZH01E7L+IO1E+HawE/zQONrd0hX6pxSKV+1U0lLUO+86IMeOx7bO/VR0xhrDs0MzhMd1NUvF3dTJNAT1Osesr0W91Wt3qpTaJnQp1FiccnIWeuDLHMgzNdWsjqsNkdsw4jSkuheeg87Hfyut1XVKc1duSMM0dTRVFO2WCYGKopp2Xa4c7XNK5w4VODB+UJvaWGskfgkzrFruU6lcdzSedp5j4HmJ7DhXG1ctUa/KXR9H/s0d7w10V2lPmvI8tcEJw0Ww4ILguhaNYgB1CGdEcjWyE8KS0bWF61g7pUyQofCfto7pU0RqrjsYqm4yrH1OfuFVtguVZav7JP3Cq4xKRVPYIOZFaExo1RWqUMe0Io3IbUVouQrIYRo3IzWobRqjMY6RzWRtL5HkNa0b3E6AfNG24j3f0YMnHFc0VWYZo7w4awxQE7uNcOU78rTbteuqcXovWTSYVH/iVzvpLfDC3V58dG+KjeBDITcoZDw6ne0Cpmbxkjulx1J8TfwAVmyyG4jiWI427WF59VpL/hNOrh3nXPyXzXil361dSqdNl4L6ydVaUuxpKPXr4kmxlNQyU0Ej2sfOSyJh+IgXIHgFpVEzcHx6OpbpTYgBBL0NkFzG7x1b8lz9w38M3sDhRy1RUkzfVaCS9S4bmhx2b+bXsZ1r2mavgx3D2gv2Iqtgs8H/AAzvDvyuAPgvNUt6lKEZyXKWxljOM20nzW5T/SIyY3PeQ6qanj28VwS9dTgDlPYB9KwdrNe1gXCT43W5EjwzfyXEBfQxuOStax8rQKmMlk0Z3bY0cOw6+BXFXCllRmTs54lh1M0+zpT61RnphkuQPym7fyrqfRq7UoytZ9Oa+Jp+LUHFqtHwY7DuA/hCxWhpq+jwGtmo6mNs0UoqYwHscLg6vvuRncAXCU7/AMOVxP8A7mL/APRdBZagjxvLGX5ad4kjZh1NES03F2xgEfNWLDMCNPXUsxbpHKx58HAryVfSGvCcoaI8m+/5nphwqnKKlqfM4er8KrsJrqqhrOOhq6WR0M0Tnm7HtNnNNjzEIEb6unftw1dRG4bnMlc0/oVbM/Sioz7mqQbn4pVOHjK5VwhdjTjGcFJrdGgnJxk1nYtOA8L+bculsb672nRjfT1/0gt1P95vzXuOR894Nn2M+qOdSYjG28uHzuBcBzuY742/qOcLmBzAdEyCoqcLq4a2hnfBVQOD45WGzmO6Vq7/AIJQuYtwWmXevie614jUpPEnlHdJp5amJpttVUQs17v4jfuOP7Hm7FsyYBR5iwiamqImyU1SxzHMkHgWkfoVVeBbPMfCBgQdMGsxKm5E8Y3bQ5x1HePlzL0qGP2fjkcLtIMQBLegStGvzH6hcFVpzo1HCXJo6WM41IqUeaZwJwhZOnyNmeswmYPMTTt073b3xk6eI1B7OtVNwXZ3pSZAGIZSizFBF9Zwx21IQNTGbB39D+VcZuGi+hcJvHd2ynL2lyfj/s5i8oKjVcVs+aAOCE8aIx50M7lsDzJmxhI+ut7pU2RcqEwj7cO6VOlXHYie4Kr+xz9wquRqx1f2OfuFVyPcEpDp7MM3nRGobOdFakhhGorN6G1EYrJDNC9X4Acivzpnulc9h9Sw4iaR1tNr4fkAXeAXlIIa0k7gu7vR/wAmDIuR6eSpj2MUxAesT3GrS4Ahvg3ZHaCtNxy89XtXFe1Lkvie3h9HtKqb2XP5HquY671bDY8Nojxc9YRSw7P8NtuU78rAfGyhsy49S5RytU1DHNhgooCGdDbDQ+Fr+C1XVnrWJVGION4ob0tP4G8jvE2b+UrwL0lc87GE02XqeT6atdeUA7oxa/zNh81w9pbyua0aK6v/AKdBWmqNNzfQ5wx3FZs0YxX4rU3L6qQuAdvazc0eAsuoeBbOrsayZHS1Eu3V0B4iS51IA0PiLeIK5YibstsrlwW5jOXM2xRyP2aPELU77nQOvyHfPT8y7jjHD41bPTTXOHNft09xoOH3ThcZm/a3Or8Vq9psdc039Y+im6pWjQ/mZbxaV5Lw04N7bynDiUcZNZg7ySRvdTvPKH5XWd2Er0/DGOqW1FK/dVsAZfc2QasPz5PY4pI8MZiNDJHLEHRzscx0bucEWLT+oXD2dy7atGtHo/8Ap0deiq1OVN9Ty/0X81RyV82VK12shMlMXHcCdR4O/wDkurqzLzafD6qQABzIXuHaGkr58QyVPBZwiQ1Ra93suqDiBoZYDv8AEsPzC76kzC2voo+KlEsdZC10bxuka9vJcO0G62fHbeMKyuKfs1Fn9+vzPBw+rKUOylvHkfO7MZc/M+Nud7xrZifOVFuCm83QGmzhmGE748QqGnwkcoV3Ou7t/wAKHgvI5ut+JLxBOGqG4XCI7cEw86yko9B4Cs0SZW4QqJm1amr/AKKRvMSLkH5bQ8V3FmyhczBfX4f8ShkZUsI6ARf9F86ctvdFmnAns94VsIHi8D+q+lmJyNfk6oY7e6h17dhcN6S0VG4jNdV5HRcKqN0nF9GJnPCKbMOT8Tw9zQ6Ksp3NHY5tv2cvli+J8D5IZP8AEicWO7QbH9QvqLhVaZ8Ew1rjdz6eMHygL5rZ1pm0ec8yU8fuRYlUtHYJXLP6MVHqqQ6cviY+KRSUX4leKEdxRnILuddYahGxhP24d1ynSNVB4V9uHdKnVkjsRP2gNX9jn7hVdZuCsVXpRz9wqtsSnuOnsw7edFYgt3lGYpQwrSitQmordFZJ6VwIZJGec/0NPPHtYXh4NfWkjTi2EbLT3nlrey67RxTFJY4tinI9YlcI4hzbbjYeA3+C8i4CctjJfB3FXzs2cUzM4Vj7jlMpW3ELfzcp/iFdZsUh25ZnzMEkQ4uNpcL7ThyneDdO1y+fccu/WLppbR5L4nTcOt+yo5e75kpVV8VNCyCB14YGCNhPxW5+0m58Vxnn2XF80ZwxHEjh2Imm2+KgvSyf4bdAfd5zc+K6fdjJhma+GoEcjDcOa8AgrbGYsSqR9JjdQ4dBqT/defh1/wCo1HV0antvgzXdo7iChqwjjv2XiAAvQVg7ad/9lrVdHUQtDpYJodeS57HN16rhdoxTiYjjsQD+/Nf+qqfCvlulzDk2ojpZYZK6nPHwta8FxcBuHaLjxC6Ch6TdpVjCpTwm8Zzt/g1VTg+iLlGWWv7G9wT5jbnPLdNUuI9bhHFzgbw9uhPjofFeiUtPsYpLC4WbUDj4+9uePnZ3iVylwCZs/wCzmc2UEzrUeJckg8zwP6i/iAuxscopIaKLEKZu3LQvE4A+Nm5w8Wkrn+K2fqt1KC2fNeD+Rs7O47aipPfZnOPpKZLNNJR5hhj5BHEzWHMTofBx/wCZT/AHnY4xlOgwuqlvXZcqo4Bc6vpHvvGfyu2m9ll7nnTJ9LnrJNZSNAljng42Ej4hs307R+tlwtlTGKng9z9Hx7iyOKY0lWOZ0ZI5XgQ1w7Fs7P8An+HztX7dPnH6969x4638vdRrdJcmamfniXhBza8bnYtVEdnGuVccpfNUxqM2Y/MbXlr536dcjiodx1XZ2/4UPBeRz9X25eIx3MmHnTnHVMcbBZRIs3Bng78d4RMtUTG3BrWSv6mR8tx+TV3nmLEhBl6sYDrxHFtHWQG/1XOPozZNdTx1+c6yPZbI11Dh4cPe1HGyDq0DAe8vacWrPWqiCmveNruOk7B7o8T+y4D0huVVutEfyrH79TpuF0XCjqfXmWXCZeJfh1OTyY+LaeoNAv8AsvnDj+IjFswYxXg6VdZPOOx0jiP3XcGdM1jLOSczY3t7MlJRPjgud88o4uMDru6/guC4m8XG1u+wsth6M0mlUq9+Eebi0ucYCO3obudEdvQnHRdSahGzhX24d0qcO9QWEG9cO65Tp3rJHYie4Ks+yT9wqts3qxVRvRz9wquA2spkVT2Dt3hEagjcit11SQ2GYdVbODnKZzxnTCcEcS2lmk4yrkH8OnYNqR3lFh1kKpA2XRXARlw4XlrEMfkbarxg+qwE7207Dd5HeeLdjF4eKXfqttKot3yXi/rJns6Hb1lHp1PZMXxUVtW40sQbHyY6eFg0awANYweAAS+v1lFOzD6GV1ovo3cW0Eyyk8t27XlEgdQC1MMYYakz21gG03vnRvy1PgFr5lx9vB/k7Gs0nZ9apI/V6Brvjq5btjPXsjaee6vnVOEqs1CO7OrnKNOLk9kWlkGYHi8kNaOs0/8A0rbgpa7+MyUD+eO39FwezOebXNG1mjHHdZxCbX/mSHNOZn+9mLGHdtdL/qXR/wAM1H/6L3Gn+2I/pO/2UlLpxxgB/nsFuRYXgUoPGPoWuIsHbbAWnpC+eJx3HpPexrE3dtXIf/ssGMY0LH2tiH+Zf/dH8L1P6i9wPjEf0su3CplubI2d6kUj2hjpPWqWWM3aDtXNiOhw+RC7Y4HMz0+echYdXGxeYuLmZ0HcQeyxHgvnjNWVlaG+t1c9QW32eOkc/Zv0XK6F9EvO/svHsSyvUS2jrmGppgT8bRy2jtFnflcvbxmwnKyjKTzOnu+9fXP3nmsbmKryjFYUvM6lyxVnCJK7L8juVQv4ynJ+KB5uPkbjxC5K9JrIowbMseOUsVqKv5Mlho12pb/UeAXT+aJTR1tFjUQO1Su4ue3xQu0Py0PgoHhHy7TZ4y1V4RK9rHTD6OYi/FnQh3gQD4LmeG3nqlzGr02fh9czbXVDt6Tj1+JwW55LnOc4ucd5JuShkr3wejDO0cvOFEP+Bk/1J0Xo0UzHg1edYhGN4gw15d4XeAu4+3LBL8T/AA/kc99nXL/J5HPxNl6fwVcDVbn5zcWxR0mHZRhd9LWEWfVEfwoAfecdxdub1nRexYJwRZAyuWVDqGqzBXM1a/FnBsDT08QzR35iQrXVYxV4pUxQ8qaW3FwwQsADGj4WMGjWjqsFqL/0ji4uFqufe/gj323CZZUq23cbM1dT0MFPSUNMymoaVjaempYRpGwaNYBzn9yVpVMzoC5jnA1BN5SDcA8zR1N3dt1k0keHXIkZNiBuNuM3ZT9IafifzF24c3SvO+EDP0GRsI43kSYnUAikpz8R++R91vP07lytKlOvUUILMmb2Uo04apckihekFnb1l9DlGlkuymeKyvIO+Ui0bD3WkntcOheHnQIk9RPW1U9XVSumqZ3mSSR5uXuJuSfFCcV9HsbWNpQjSXTz6nJ3FZ1qjmxjtAUJ5siOOqC8r1GJG1hH20d1ynioHCR9cb3Sptx1Vx2Mc9wVSfqk4/kKrl1YKk/VJu4VXkpFU9grDeyK08y12GxRgbqSmiUwbCajH8WosMpQePq5WxNP3b73eAufBdrYXhkGF4bS0kTdijooGxRjoY0fud/aVypwT5pwDJ+N1GK41x7pWx8XTsihL7bXvOJ5tAB4leyz+kNk6oYIiK9sZcC4imJuBrbeuU49C5uaqp04Nxj/AG6s3XDZUqUHKUkmz12goXcSC5vKedsjrP8AYWC569I/OBxDHcPyjSvvR4K3jqmx0fVSDW/dZYdrirv/AN5vKcVPNxNNXPnawmJpgIDnAaAnmBNguX6muqcUrqqvrZDJV1UrppXn4nONyfmVPAuGVIV3Wrxa07Z7w4ndwdNU6bzkI3QIrStYORGldiaA2AdxS3Qg5KCmIKCtzBscq8r47huN0BtV4fO2eMfesdWnqIuD2rQDgsfZzd6mcVOLi9mEW4vKPoq3FqPHsEosSpHiXDcVpWVEJOt2PG49YNwesKsRz4jTRNpzHDIyPkte6Uglo3XFuhc+cFvDvQZQySct45HVPNHVOloZYmbYbDILvjPY8bQ7xVml9IrKsn/nh/wzl86ueE3NOrKEINpPk8HV0L2lKmpSkkz1eWsqfiFK3tld/pWlLI999qpo2fmef2avKX8PWUpTypq9o6qRx/qlbw4ZFteWtxY/yx4fr+rgsP2bd/0n7jN63Q/Wj00SUbNZ6mec/cp4+LHmdc/JqX1meoDqTD6biY5dHRU4Lny99x5Tuzd1Lx/EfSHypRg+zMuYviUnMa2oZTR+IZtO/ULz3NXDxnHNFNLQU81PgeFSCzqXCmGIvHQ+Ukvd8wOpey34Fd1X95aV/f5GCpxKhBfdeWev594TcHyCyWjD4sSzABYUML7xwHpmeNB3Rr2LmTGsaxDMuKT4nilQ6ermOrjoGjma0bg0cwC0WQ2Tj0BdXw/hdKzX3ecn1+tjSXV7UuHz27jChuO9OcUJx5lsmeVDSUJxuU9xsglIpI3sJNqwd0qaJ1UHhf2sd0qaJVrYxz3AVBvSzD+QqBU5Ob08vdKg7pSKgYisKCnA2Ulhy0FYIQmtddEDkEPKHsiaEdp0QA5PDlSJaDg2Tw5ADk66YjYDk8OC1g+ycHhUI2dorNrqQA9Lt9aAFfGH8yGadqftJC5JgMMDUziGhELk0lLCGM4toS2AWFyGXJAK49CG46LCbBDc7pQUkK51kIlKTfVDe7mUlJCONympEqCjcwz7WO6VKuNyojDr+sjulSpKuJinuM95rmncRZQRFjY7wptpUbWxcXOSPdfqEmODNZYlSKTIKDZGa4WQUoNkCfM2AelPDrIDXIgKMksNtJwcghwKcHWVZFgMHJ10HaSg9aeRYC3S360Pa61m0elAYCbSS6HtHpWbXWgMDy5JtJhKaXIyGBxKaXJpKaXdCWRmOd0oZKwlMc5TkpIxzkM6pVgQUJZKsSIA3sNb9JI/oFlIE2QKOLiYBf3ncop5OqoxSeWNafmkmiE8ZbucNQUxpRA6+oQLYiXAtcQRYjeCkUnPTNqBcWEg5+lR0kbo3bLgQUmjInkasSJdyRRl7JwfqmJQgMBg5ODyte5CcHIJ0mwHJwd1oAd1pdpAsB7lZdBDku11p5DAXaKza60Ha61lwjIYCF3Wk2uhDLk0vSHgIXdKY56YXFNKBpDi66asSIGKsWBIUAYVtUdPxz9tw5Dd/WVlPRul5T7tj6ecqQsGNDGizRzJpESl0QrnXQy7oWOPMEy6ZGBoKcDYoTTqn7kDYZp6ErmtlFngEdaEDYojdUEgHYcw+48t6jqEJ2HS8xYfFb4KI0owilJkYMMqDzM8yd7LqOhnmUoN6e1xTwg1siBhNSeZnmS+yan7rPMpoFOub2RpQtbIP2TU9DPMsGEVXQzzKdSjcnpQa5EH7JqxzM8yT2VVdDPMpwkrNoo0IXaSIP2TV9DPMsOE1Z5meZTpJskBuUaUHaSIP2RVdDPMkOFVPQzzKe3JpKNKHrZB+yarnDPMk9lVI5meZTl7ppOqWlBrZCHC6joZ5kns2foZ5lMEkphOiNKHrZGtwx/xyNHZqjx0cMVjbaPS5HcTqmEpYQamKXXQ3O6FjzZMKCUYSmFwCxx3oaWSz//Z" alt="شعار شركة علاء الدين"></div>
       </div>
     </div>
     <div class="splash-brand">شركة علاء الدين</div>
 
-    <div class="splash-slider">
+    <div class="splash-slider" style="margin-bottom:14px;">
       <div class="splash-slides-track" id="splashSlidesTrack">
-        <div class="splash-slide">
-          <div class="splash-slide-icon">🔥</div>
-          <div class="splash-slide-title">أحدث العروض والمنتجات</div>
-          <div class="splash-slide-desc">تصفح كل جديد من العروض والأسعار المحدثة بواجهة سريعة وأنيقة</div>
+        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:8px;padding:18px 16px;">
+          <span class="launch-date-pill">اعتبارا من 1/1/2026</span>
+          <div class="launch-text-main accent" style="font-size:17.5px;">سيتم اطلاق تطبيق شركة علاء الدين</div>
         </div>
-        <div class="splash-slide">
-          <div class="splash-slide-icon">📱</div>
-          <div class="splash-slide-title">توافقيات الجامات والكفرات</div>
-          <div class="splash-slide-desc">ابحث فوراً باسم أي مادة أو كود واكتشف كل التوافقيات بثوانٍ</div>
+        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:8px;padding:18px 16px;">
+          <div class="launch-text-main" style="font-size:15.5px;">واجهة سلسلة تحتوي جميع اصناف الشركة موزعة على اقسام لسهولة التصفح</div>
         </div>
-        <div class="splash-slide">
-          <div class="splash-slide-icon">💬</div>
-          <div class="splash-slide-title">طلب سريع عبر واتساب</div>
-          <div class="splash-slide-desc">أضف منتجاتك للسلة وأرسل طلبيتك مرتّبة مباشرة على واتساب</div>
+        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:8px;padding:18px 16px;">
+          <div class="launch-text-main" style="font-size:15.5px;">قسم خدمي يسهل عليك بحث توافق جامات الشاشات والكفرات</div>
+        </div>
+        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:6px;padding:16px 14px;">
+          <div class="launch-text-main" style="font-size:14px;">امكانية التسوق من داخل التطبيق واختيار الاعداد وجمعها بسلة واحدة وارسالها واتساب</div>
+          <div class="launch-text-sub" style="font-size:12.5px;">بالاضافة لشاشة تحتوي على عروضنا المستمرة ،،تصلك باشعار فور نزولها</div>
         </div>
       </div>
       <div class="splash-dots" id="splashDots">
         <span class="splash-dot active"></span>
+        <span class="splash-dot"></span>
         <span class="splash-dot"></span>
         <span class="splash-dot"></span>
       </div>
@@ -927,141 +1501,94 @@
   const splash = document.getElementById('adSplashScreen');
   if (!splash) return;
 
-  const track = document.getElementById('splashSlidesTrack');
-  let dots = Array.from(document.querySelectorAll('#splashDots .splash-dot'));
+  const bgLayer = document.getElementById('splashBgLayer');
   const fill = document.getElementById('splashProgressFill');
   const pctText = document.getElementById('splashPercentText');
   const statusText = document.getElementById('splashStatusText');
 
-  function escapeSplashHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
-  function shuffleArray(arr) {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  }
-
-  function buildRandomSplashSlides() {
-    try {
-      const raw = localStorage.getItem('ad_store_v6');
-      if (!raw) return false;
-      const data = JSON.parse(raw);
-      const productsWithImg = (data.products || []).filter(p => p && p.image);
-      const pool = productsWithImg.length
-        ? productsWithImg.map(p => ({ image: p.image, title: p.name || 'منتج مميز', tag: p.section || 'من المتجر' }))
-        : (data.slides || []).filter(s => s && s.image).map(s => ({ image: s.image, title: s.title || 'عرض جديد', tag: s.tag || 'جديد' }));
-
-      if (!pool.length) return false;
-      const picked = shuffleArray(pool).slice(0, 3);
-      track.innerHTML = picked.map(item => `
-        <div class="splash-slide has-photo">
-          <img class="splash-slide-photo" src="${item.image}" alt="${escapeSplashHtml(item.title)}">
-          <span class="splash-slide-badge">${escapeSplashHtml(item.tag)}</span>
-          <div class="splash-slide-overlay">
-            <div class="splash-slide-title">${escapeSplashHtml(item.title)}</div>
-          </div>
-        </div>
-      `).join('');
-
-      const dotsWrap = document.getElementById('splashDots');
-      dotsWrap.innerHTML = picked.map((_, i) => `<span class="splash-dot${i === 0 ? ' active' : ''}"></span>`).join('');
-      dots = Array.from(dotsWrap.querySelectorAll('.splash-dot'));
-      totalSlides = picked.length;
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  let totalSlides = dots.length || 3;
-  let current = 0;
-  let pct = 0;
-  let done = false;
-
-  // منع التمرير خلف شاشة البداية
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
 
-  function setSlide(idx) {
-    current = idx % Math.max(1, totalSlides);
-    track.style.transform = `translateX(${current * 100}%)`;
-    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  let bgImgs = [];
+  let bgIdx = 0;
+  let bgTimer = null;
+  let pct = 0;
+  let done = false;
+
+  function applyOfferBackgrounds(urls) {
+    if (!bgLayer || !urls || !urls.length) return;
+    const unique = [...new Set(urls.filter(Boolean))];
+    if (!unique.length) return;
+    bgLayer.innerHTML = unique.map((src, i) =>
+      `<img class="splash-bg-img${i === 0 ? ' active' : ''}" src="${src}" alt="عرض">`
+    ).join('');
+    bgImgs = Array.from(bgLayer.querySelectorAll('.splash-bg-img'));
+    bgIdx = 0;
+    clearInterval(bgTimer);
+    if (bgImgs.length > 1) {
+      const interval = Math.max(1500, Math.floor(9600 / bgImgs.length));
+      bgTimer = setInterval(() => {
+        bgImgs[bgIdx].classList.remove('active');
+        bgIdx = (bgIdx + 1) % bgImgs.length;
+        bgImgs[bgIdx].classList.add('active');
+      }, interval);
+    }
+  }
+
+  function extractOfferImages(data) {
+    if (!data) return [];
+    const slides = (data.slides || data.slider || []).filter(s => s && s.image).map(s => s.image);
+    if (slides.length) return slides;
+    return (data.products || data.items || []).filter(p => p && p.image).map(p => p.image).slice(0, 6);
+  }
+
+  // قراءة صور العروض من التخزين المحلي فوراً
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem('ad_store_v6');
+    if (raw) {
+      const imgs = extractOfferImages(JSON.parse(raw));
+      if (imgs.length) {
+        applyOfferBackgrounds(imgs);
+        loaded = true;
+      }
+    }
+  } catch (e) {}
+
+  // تحديث أو جلب صور العروض من data.json إن توفرت
+  if (!loaded) {
+    fetch('data.json?v=' + Date.now())
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (done || !d) return;
+        const imgs = extractOfferImages(d);
+        if (imgs.length) applyOfferBackgrounds(imgs);
+      })
+      .catch(() => {});
   }
 
   function finishSplash() {
     if (done) return;
     done = true;
     clearInterval(progressTimer);
-    clearInterval(slideTimer);
+    clearInterval(bgTimer);
     fill.style.width = '100%';
     pctText.textContent = '100%';
-    statusText.textContent = 'أهلاً بك في شركة علاء الدين';
+    statusText.textContent = 'جاهز';
     setTimeout(() => {
       splash.classList.add('splash-hide');
       document.body.style.overflow = prevOverflow;
-      setTimeout(() => splash.remove(), 600);
-    }, 220);
+      setTimeout(() => splash.remove(), 550);
+    }, 180);
   }
 
-  // اختيار صور عشوائية من المنتجات مباشرة (وإذا توفرت من data.json لأول مرة)
-  let splashPhotosLoaded = buildRandomSplashSlides();
-  if (!splashPhotosLoaded) {
-    fetch('data.json?v=' + Date.now())
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (!d || done || splashPhotosLoaded) return;
-        const prods = (d.products || []).filter(p => p && p.image);
-        const pool = prods.length
-          ? prods.map(p => ({ image: p.image, title: p.name || 'منتج مميز', tag: p.section || 'من المتجر' }))
-          : (d.slides || []).filter(s => s && s.image).map(s => ({ image: s.image, title: s.title || 'عرض جديد', tag: s.tag || 'جديد' }));
-        if (!pool.length) return;
-        const picked = shuffleArray(pool).slice(0, 3);
-        track.innerHTML = picked.map(item => `
-          <div class="splash-slide has-photo">
-            <img class="splash-slide-photo" src="${item.image}" alt="${escapeSplashHtml(item.title)}">
-            <span class="splash-slide-badge">${escapeSplashHtml(item.tag)}</span>
-            <div class="splash-slide-overlay">
-              <div class="splash-slide-title">${escapeSplashHtml(item.title)}</div>
-            </div>
-          </div>
-        `).join('');
-        const dotsWrap = document.getElementById('splashDots');
-        dotsWrap.innerHTML = picked.map((_, i) => `<span class="splash-dot${i === 0 ? ' active' : ''}"></span>`).join('');
-        dots = Array.from(dotsWrap.querySelectorAll('.splash-dot'));
-        totalSlides = picked.length;
-        setSlide(0);
-        splashPhotosLoaded = true;
-      })
-      .catch(() => {});
-  }
-
-  // تحريك السلايد تلقائياً كل 2.5 ثانية ليرى المستخدم الشرائح الثلاث بوضوح خلال الـ 10 ثوانٍ
-  const slideTimer = setInterval(() => {
-    setSlide(current + 1);
-  }, 2500);
-
-  // شريط النسبة المئوية من 0% إلى 100% خلال ~10 ثوانٍ بسلاسة
+  // شريط النسبة المئوية من 0% إلى 100% خلال 10 ثوانٍ (1% كل 100 ملي ثانية)
   const progressTimer = setInterval(() => {
     pct = Math.min(100, pct + 1);
     fill.style.width = pct + '%';
     pctText.textContent = pct + '%';
-
-    if (pct < 35) {
-      statusText.textContent = 'جاري تحميل المتجر...';
-    } else if (pct < 70) {
-      statusText.textContent = 'جاري تجهيز الأقسام والمنتجات...';
-    } else if (pct < 98) {
-      statusText.textContent = 'اللمسات الأخيرة...';
-    } else {
-      finishSplash();
-    }
+    statusText.textContent = pct < 100 ? 'جاري التحميل...' : 'جاهز';
+    if (pct >= 100) finishSplash();
   }, 100);
 })();
 </script>
@@ -1069,9 +1596,8 @@
 
   <header>
     <div class="brand" onclick="handleBrandTap()">
-      <div class="logo-ad">AD</div>
+      <div class="logo-ad"><img class="brand-logo-img" src="data:image/jpeg;base64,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" alt="شعار شركة علاء الدين"></div>
       <div>
-        <div class="brand-title">شركة علاء الدين</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1235,6 +1761,7 @@
           </div>
         </div>
       </div>
+
     </div>
 
     <div class="hero-box">
@@ -1288,8 +1815,8 @@
               <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على أيقونة السلة أعلى الشاشة">
                 <rect width="220" height="112" fill="#f6f4f7"/>
                 <rect x="14" y="28" width="192" height="56" rx="14" fill="#2b1e38"/>
-                <circle cx="174" cy="56" r="16" fill="#ffffff"/>
-                <text x="174" y="61" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#2b1e38">AD</text>
+                <circle cx="174" cy="56" r="16" fill="#0d1526" stroke="#d4af37" stroke-width="1.5"/>
+                <text x="174" y="61" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#e5c158">AD</text>
                 <rect x="108" y="49" width="44" height="8" rx="4" fill="#ffffff" opacity="0.85"/>
                 <rect x="118" y="61" width="34" height="5" rx="2.5" fill="#e2c7b8" opacity="0.7"/>
                 <circle cx="52" cy="56" r="18" fill="#ffffff" opacity="0.14" stroke="#f8b496" stroke-width="1.5"/>
@@ -1400,7 +1927,7 @@
   <script>
     const PASS = '125125';
     const STORAGE_KEY = 'ad_store_v6';
-    const DEFAULT_SECS = ['توافقيات الجامات', 'توافقيات الكفرات'];
+    const DEFAULT_SECS = ['توافقيات الجامات', 'توافقيات الكفرات', 'جام 3D'];
     let isAdmin = false;
     let currentSection = null;
     let slideIndex = 0;
@@ -3946,11 +4473,7 @@ function launchWhatsApp(num) {
         return `
           <div class="sec-card" style="--sec-accent:${st.color};--sec-icon-bg:${bg};" onclick="openSection('${safeSec}')">
             <button class="del-btn" onclick="deleteSection('${safeSec}', event)">✕</button>
-            <div class="sec-card-icon">${st.icon}</div>
-            <div class="sec-card-info">
-              <div class="sec-card-title">${sec}</div>
-              <span class="sec-card-count">${count} عنصر</span>
-            </div>
+            <div class="sec-card-title">${sec}</div>
           </div>
         `;
       }).join('');
@@ -4372,6 +4895,617 @@ function launchWhatsApp(num) {
       statusBox.textContent = '❌ تعذّر الجلب: ' + err.message;
     }
   };
+})();
+</script>
+
+
+<script id="invoice-item-del-last-price-script">
+(function setupInvoiceItemDeleteAndLastPrice() {
+  const GS_URL = 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function recalcTotal(inv) {
+    const t = (inv.items || []).reduce((s, it) => s + (parseFloat(it.price) || 0) * (parseFloat(it.qty) || 0), 0);
+    inv.total = Math.round(t * 100) / 100;
+    return inv.total;
+  }
+
+  function syncItemsToSheets(inv) {
+    try {
+      const key = sessionStorage.getItem('ad_gs_admin_key') || '';
+      if (!key || !inv) return;
+      fetch(GS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update_items',
+          id: inv.id,
+          total: inv.total,
+          items: inv.items || [],
+          key
+        })
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  // 1. حذف بند واحد من فاتورة الزبون عند مراجعتها أو داخل داتا الزبائن
+  window.deleteInvoiceItem = function (invId, itemIdx) {
+    if (!isAdmin) return;
+    const inv = (appData.invoices || []).find(i => i.id === invId);
+    if (!inv || !Array.isArray(inv.items) || !inv.items[itemIdx]) return;
+    const item = inv.items[itemIdx];
+
+    const doRemove = () => {
+      inv.items.splice(itemIdx, 1);
+      recalcTotal(inv);
+      saveLocal();
+      syncItemsToSheets(inv);
+      if (typeof renderInvoices === 'function') renderInvoices();
+      const t = document.getElementById('adSaveToast');
+      if (t) {
+        t.textContent = `✓ تم حذف "${item.name}" وتحديث إجمالي الفاتورة`;
+        t.classList.add('show');
+        clearTimeout(t._delItemTimer);
+        t._delItemTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+    };
+
+    const msg = inv.items.length === 1
+      ? `هذا آخر بند في الفاتورة ${inv.id}. هل تريد حذف "${item.name}"؟`
+      : `هل تريد حذف البند "${item.name}" (×${item.qty}) من الفاتورة ${inv.id}؟`;
+
+    if (typeof askDeleteConfirm === 'function') {
+      askDeleteConfirm(msg, doRemove);
+    } else if (confirm(msg)) {
+      doRemove();
+    }
+  };
+
+  // تحديث عرض قائمة الفواتير قيد المراجعة لإضافة زر حذف بجانب كل بند
+  const _baseRenderInvoices = window.renderInvoices;
+  window.renderInvoices = function () {
+    if (typeof _baseRenderInvoices === 'function') _baseRenderInvoices();
+
+    const q = (document.getElementById('invSearch')?.value || '').trim().toLowerCase();
+    let all = appData.invoices || [];
+    if (q) {
+      all = all.filter(i =>
+        (i.id || '').toLowerCase().includes(q) ||
+        (i.customer || '').toLowerCase().includes(q) ||
+        (i.phone || '').toLowerCase().includes(q)
+      );
+    }
+
+    const reviewList = all.filter(i => i.status !== 'archived');
+    const reviewBox = document.getElementById('invoicesReviewList');
+    if (reviewBox && reviewList.length) {
+      reviewBox.innerHTML = reviewList.map(inv => {
+        const itemsHtml = (inv.items || []).length
+          ? inv.items.map((x, idx) => `
+              <div class="inv-item-chip">
+                <div style="flex:1;min-width:0;">
+                  <b style="color:#1e293b;">${esc(x.name)}</b>
+                  <span style="color:#64748b;font-size:11px;"> (×${x.qty}${x.price ? ' • سعر: ' + x.price : ''})</span>
+                </div>
+                <button type="button" class="inv-item-del-btn" title="حذف هذا البند" onclick="deleteInvoiceItem('${esc(inv.id)}', ${idx})">✕</button>
+              </div>
+            `).join('')
+          : `<div style="font-size:11.5px;color:#b45309;padding:4px 0;">لا توجد بنود في هذه الفاتورة</div>`;
+
+        return `
+          <div class="inv-card" style="border-right:4px solid #f59e0b;">
+            <div style="display:flex;justify-content:space-between;gap:6px;">
+              <b>${esc(inv.id)} - ${esc(inv.customer)}</b>
+              <span style="color:#64748b;font-size:11px;">${esc(inv.date)}</span>
+            </div>
+            <div style="font-size:11px;color:#64748b;margin:2px 0 6px;">المنطقة/الهاتف: ${esc(inv.phone || '-')}</div>
+            <div style="margin:6px 0;">${itemsHtml}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              <b>الإجمالي: ${inv.total}</b>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button onclick="archiveInvoiceById('${esc(inv.id)}')" style="padding:4px 10px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">✓ تمت</button>
+                <button onclick="deleteInvoiceById('${esc(inv.id)}', 'إلغاء')" style="padding:4px 10px;border-radius:6px;border:none;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">✕ أُلغيت</button>
+                <button onclick='printInvoiceObj(${JSON.stringify(inv)})' style="padding:4px 9px;border-radius:6px;border:1px solid #0f172a;background:#fff;cursor:pointer;font-size:11px;font-weight:700;">PDF</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // تحديث قائمة الزبائن وآخر سعر في تبويب داتا الزبائن
+    renderLastPriceLookup();
+  };
+
+  // تحديث صفوف المواد داخل داتا الزبائن لإضافة زر حذف بجانب كل مادة أيضاً
+  const _baseRenderCustData = window.renderCustomersData;
+  window.renderCustomersData = function () {
+    if (typeof _baseRenderCustData === 'function') _baseRenderCustData();
+
+    const listBox = document.getElementById('custDataList');
+    if (listBox) {
+      listBox.querySelectorAll('.cd-item-row').forEach(row => {
+        const inp = row.querySelector('.cd-price-input');
+        if (!inp || row.querySelector('.inv-item-del-btn')) return;
+        const m = (inp.getAttribute('oninput') || '').match(/updateInvoiceItemPrice\('([^']+)',\s*(\d+)/);
+        if (!m) return;
+        const invId = m[1];
+        const idx = m[2];
+        row.classList.add('cd-item-row-with-del');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inv-item-del-btn';
+        btn.title = 'حذف هذا البند';
+        btn.textContent = '✕';
+        btn.onclick = () => window.deleteInvoiceItem(invId, Number(idx));
+        row.appendChild(btn);
+      });
+      // مواءمة صف العناوين في الجدول
+      listBox.querySelectorAll('.cd-item-row[style*="border-top:none"]').forEach(hRow => {
+        if (hRow.children.length === 4) {
+          hRow.classList.add('cd-item-row-with-del');
+          const sp = document.createElement('span');
+          hRow.appendChild(sp);
+        }
+      });
+    }
+
+    renderLastPriceLookup();
+  };
+
+  // 2. إضافة أداة البحث عن زبون وآخر سعر اشتراه لأي مادة داخل تبويب "داتا الزبائن والأسعار"
+  const tabCust = document.getElementById('tabCustomersData');
+  if (tabCust && !document.getElementById('custLastPriceBox')) {
+    const lpBox = document.createElement('div');
+    lpBox.id = 'custLastPriceBox';
+    lpBox.className = 'lp-box';
+    lpBox.innerHTML = `
+      <div class="lp-title">
+        <span>🔍 بحث عن زبون وآخر سعر شراء لأي مادة</span>
+        <span id="lpCountBadge" style="font-size:10.5px;background:#fdf1ed;color:#d14d2e;padding:2px 8px;border-radius:99px;font-weight:800;">0 مادة</span>
+      </div>
+      <div class="lp-inputs">
+        <input type="text" id="lpCustInput" list="lpCustDatalist" placeholder="اكتب اسم الزبون..." style="margin:0;" oninput="renderLastPriceLookup()">
+        <input type="text" id="lpItemInput" placeholder="ابحث عن مادة محددة (اختياري)..." style="margin:0;" oninput="renderLastPriceLookup()">
+      </div>
+      <datalist id="lpCustDatalist"></datalist>
+      <div id="lpResults" style="max-height:240px;overflow-y:auto;"></div>
+    `;
+    const firstGroup = tabCust.querySelector('.box-group');
+    if (firstGroup) {
+      firstGroup.insertAdjacentElement('afterend', lpBox);
+    } else {
+      tabCust.insertBefore(lpBox, tabCust.firstChild);
+    }
+  }
+
+  window.renderLastPriceLookup = function () {
+    const custInput = document.getElementById('lpCustInput');
+    const itemInput = document.getElementById('lpItemInput');
+    const datalist = document.getElementById('lpCustDatalist');
+    const resBox = document.getElementById('lpResults');
+    const badge = document.getElementById('lpCountBadge');
+    if (!custInput || !resBox || !badge) return;
+
+    const allInvs = Array.isArray(appData.invoices) ? appData.invoices : [];
+
+    // تعبئة اقتراحات أسماء الزبائن تلقائياً
+    if (datalist) {
+      const names = [...new Set(allInvs.map(i => String(i.customer || '').trim()).filter(Boolean))];
+      datalist.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+    }
+
+    const custQ = (custInput.value || '').trim().toLowerCase();
+    const itemQ = (itemInput?.value || '').trim().toLowerCase();
+
+    if (!custQ && !itemQ) {
+      badge.textContent = '0 مادة';
+      resBox.innerHTML = `<div style="font-size:11.5px;color:#64748b;text-align:center;padding:8px;">اكتب اسم الزبون (أو اسم المادة) لعرض آخر سعر شراء مسجّل لكل مادة.</div>`;
+      return;
+    }
+
+    // نعتبر أن الفواتير في بداية المصفوفة هي الأحدث (unshift)
+    const map = {};
+    allInvs.forEach(inv => {
+      const cName = String(inv.customer || 'زبون مباشر').trim();
+      if (custQ && !cName.toLowerCase().includes(custQ)) return;
+      (inv.items || []).forEach(it => {
+        const iName = String(it.name || '').trim();
+        if (!iName) return;
+        if (itemQ && !iName.toLowerCase().includes(itemQ)) return;
+        const key = (custQ ? '' : cName.toLowerCase() + '||') + iName.toLowerCase();
+        if (!map[key]) {
+          map[key] = {
+            customer: cName,
+            item: iName,
+            lastPrice: parseFloat(it.price) || 0,
+            lastQty: parseFloat(it.qty) || 0,
+            lastDate: inv.date || '-',
+            lastInvId: inv.id || '-',
+            times: 1
+          };
+        } else {
+          map[key].times += 1;
+        }
+      });
+    });
+
+    const entries = Object.values(map);
+    badge.textContent = `${entries.length} مادة`;
+
+    if (!entries.length) {
+      resBox.innerHTML = `<div style="font-size:12px;color:#b45309;text-align:center;padding:8px;">لا توجد مشتريات مطابقة للبحث الحالي.</div>`;
+      return;
+    }
+
+    resBox.innerHTML = entries.map(e => `
+      <div class="lp-card">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:800;color:#1e293b;">${esc(e.item)}</div>
+          <div class="lp-meta">
+            ${!custQ ? `الزبون: <b>${esc(e.customer)}</b> • ` : ''}آخر كمية: ×${e.lastQty} • الفاتورة: ${esc(e.lastInvId)} • ${esc(e.lastDate)} (${e.times} مرة)
+          </div>
+        </div>
+        <span class="lp-price-badge">${e.lastPrice ? 'آخر سعر: ' + e.lastPrice : 'بدون سعر'}</span>
+      </div>
+    `).join('');
+  };
+
+  renderLastPriceLookup();
+})();
+</script>
+
+<script id="jam-3d-section-script">
+(function setupJam3DAndSimilarSections() {
+  const DEFAULT_LIST_SEC = 'جام 3D';
+
+  function ensureListStores() {
+    if (!Array.isArray(appData.sections)) appData.sections = [];
+    if (!Array.isArray(appData.jam3dSections)) appData.jam3dSections = [DEFAULT_LIST_SEC];
+    if (!appData.jam3dSections.includes(DEFAULT_LIST_SEC)) {
+      appData.jam3dSections.unshift(DEFAULT_LIST_SEC);
+    }
+    if (!appData.sectionBanners || typeof appData.sectionBanners !== 'object') {
+      appData.sectionBanners = {};
+    }
+    if (!appData.sections.includes(DEFAULT_LIST_SEC)) {
+      appData.sections.push(DEFAULT_LIST_SEC);
+    }
+  }
+
+  function isListModelSection(sec) {
+    if (!sec) return false;
+    const s = String(sec).trim();
+    if (s.toLowerCase() === DEFAULT_LIST_SEC.toLowerCase()) return true;
+    return Array.isArray(appData.jam3dSections) && appData.jam3dSections.includes(s);
+  }
+
+  function isOutOfStock(item) {
+    const st = String((item && (item.stockStatus || (item.custom && item.custom['الحالة']))) || '').trim().toLowerCase();
+    return st === 'نفذت' || st === 'نفذ' || st === 'نفذت الكمية' || st === 'غير متوفر' || st === 'out';
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  const _origNorm = window.normalizeData;
+  window.normalizeData = function (data) {
+    if (typeof _origNorm === 'function') _origNorm(data);
+    appData.jam3dSections = (data && Array.isArray(data.jam3dSections)) ? data.jam3dSections : (appData.jam3dSections || [DEFAULT_LIST_SEC]);
+    appData.sectionBanners = (data && data.sectionBanners && typeof data.sectionBanners === 'object') ? data.sectionBanners : (appData.sectionBanners || {});
+    ensureListStores();
+  };
+  ensureListStores();
+
+  // إضافة زر إنشاء قسم مشابه (قائمة موديلات) داخل تبويب "الأقسام والحقول" في لوحة الإدارة
+  const tabSecs = document.getElementById('tabSecs');
+  if (tabSecs && !document.getElementById('createListSectionBox')) {
+    const box = document.createElement('div');
+    box.id = 'createListSectionBox';
+    box.className = 'box-group';
+    box.style.cssText = 'border:1.5px solid #16a34a;background:#f0fdf4;';
+    box.innerHTML = `
+      <h4 style="color:#15803d;">➕ إنشاء قسم مشابه لـ "جام 3D" (قائمة موديلات)</h4>
+      <p style="font-size:11.5px;color:#475569;margin-bottom:8px;">أنشئ قسماً جديداً لأي نوع جام أو كفر بنفس الميزات (صورة علوية + عدد + نفذت + استيراد Excel).</p>
+      <input type="text" id="newListSecNameInput" placeholder="اسم القسم الجديد (مثال: جام شفاف، كفر سيليكون...)" style="margin-bottom:6px;">
+      <button type="button" class="btn btn-success" onclick="createSimilarListSection('newListSecNameInput')">+ إنشاء القسم المشابه</button>
+    `;
+    tabSecs.insertBefore(box, tabSecs.firstChild);
+  }
+
+  window.createSimilarListSection = function (inputId) {
+    if (!isAdmin) return;
+    const inp = document.getElementById(inputId || 'newListSecNameInput');
+    const name = (inp?.value || '').trim();
+    if (!name) return alert('اكتب اسم القسم الجديد أولاً.');
+    ensureListStores();
+    if (!appData.sections.includes(name)) appData.sections.push(name);
+    if (!appData.jam3dSections.includes(name)) appData.jam3dSections.push(name);
+    if (inp) inp.value = '';
+    saveLocal();
+    alert(`تم إنشاء القسم "${name}" بنفس ميزات قسم جام 3D.`);
+    if (typeof openSection === 'function') openSection(name);
+  };
+
+  // رفع/تغيير صورة القسم العلوية (صورة واحدة لكل قسم)
+  window.uploadListSectionBanner = async function (secName) {
+    if (!isAdmin) return;
+    const fileInp = document.getElementById('jam3dBannerInput');
+    if (!fileInp || !fileInp.files || !fileInp.files.length) {
+      return alert('اختر صورة من جهازك أولاً.');
+    }
+    const dataUrl = await compressImage(fileInp.files[0], 900, 0.78);
+    ensureListStores();
+    appData.sectionBanners[secName] = dataUrl;
+    fileInp.value = '';
+    saveLocal();
+  };
+
+  window.deleteListSectionBanner = function (secName) {
+    if (!isAdmin) return;
+    const doDel = () => {
+      if (appData.sectionBanners) delete appData.sectionBanners[secName];
+      saveLocal();
+    };
+    if (typeof askDeleteConfirm === 'function') {
+      askDeleteConfirm(`هل تريد حذف الصورة العلوية لقسم "${secName}"؟`, doDel);
+    } else if (confirm('حذف الصورة؟')) {
+      doDel();
+    }
+  };
+
+  window.setJam3DStatus = function (id, rawStatus) {
+    if (!isAdmin) return;
+    const item = (appData.products || []).find(p => p.id === id);
+    if (!item) return;
+    item.stockStatus = String(rawStatus || '').trim() || 'متوفر';
+    saveLocal();
+  };
+
+  window.toggleJam3DOut = function (id) {
+    if (!isAdmin) return;
+    const item = (appData.products || []).find(p => p.id === id);
+    if (!item) return;
+    item.stockStatus = isOutOfStock(item) ? 'متوفر' : 'نفذت';
+    saveLocal();
+  };
+
+  window.addJam3DBulk = function (targetSec) {
+    if (!isAdmin) return;
+    const secName = targetSec || currentSection || DEFAULT_LIST_SEC;
+    const text = (document.getElementById('jam3dBulkInput')?.value || '').trim();
+    const defaultPrice = parseFloat(document.getElementById('jam3dDefaultPrice')?.value || 0) || 0;
+    if (!text) return alert('اكتب أسماء الهواتف (كل موديل في سطر)');
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const items = lines.map((line, i) => {
+      const parts = line.split('|').map(x => x.trim());
+      const name = parts[0];
+      const price = parts[1] !== undefined && parts[1] !== '' ? (parseFloat(parts[1]) || defaultPrice) : defaultPrice;
+      const stockStatus = parts[2] || 'متوفر';
+      return {
+        id: Date.now() + i,
+        section: secName,
+        name,
+        price,
+        stockStatus,
+        isJam3D: true,
+        custom: {}
+      };
+    }).filter(it => it.name);
+
+    if (!items.length) return;
+    ensureListStores();
+    appData.products = items.concat(appData.products || []);
+    document.getElementById('jam3dBulkInput').value = '';
+    saveLocal();
+  };
+
+  window.importJam3DExcel = async function (targetSec) {
+    if (!isAdmin) return;
+    const secName = targetSec || currentSection || DEFAULT_LIST_SEC;
+    const fileInput = document.getElementById('jam3dExcelInput');
+    const mode = document.getElementById('jam3dImportMode')?.value || 'append';
+    const statusBox = document.getElementById('jam3dExcelStatus');
+    if (!fileInput || !fileInput.files || !fileInput.files.length) {
+      if (statusBox) { statusBox.style.color = '#dc2626'; statusBox.textContent = '⚠️ اختر ملف Excel (.xlsx) أولاً.'; }
+      return;
+    }
+    if (typeof OfflineXLSX === 'undefined') {
+      if (statusBox) { statusBox.style.color = '#dc2626'; statusBox.textContent = '⚠️ قارئ Excel غير متوفر.'; }
+      return;
+    }
+    if (statusBox) { statusBox.style.color = '#0f172a'; statusBox.textContent = '⏳ جاري قراءة الملف...'; }
+    try {
+      const buffer = await fileInput.files[0].arrayBuffer();
+      const rows = await OfflineXLSX.parseFirstSheet(buffer);
+      if (!rows.length) throw new Error('الملف فارغ');
+
+      const headerRow = rows[0].map(c => String(c || '').trim().toLowerCase());
+      const hasHeader = headerRow.some(h => h.includes('اسم') || h.includes('موديل') || h.includes('هاتف') || h.includes('جهاز') || h.includes('name') || h.includes('سعر') || h.includes('حالة'));
+      const startRow = hasHeader ? 1 : 0;
+
+      const nameIdx = hasHeader ? Math.max(0, headerRow.findIndex(h => h.includes('اسم') || h.includes('موديل') || h.includes('هاتف') || h.includes('جهاز') || h.includes('name'))) : 0;
+      const priceIdx = hasHeader ? headerRow.findIndex(h => h.includes('سعر') || h.includes('price')) : 1;
+      const statusIdx = hasHeader ? headerRow.findIndex(h => h.includes('حالة') || h.includes('نفذ') || h.includes('توفر') || h.includes('status') || h.includes('stock')) : 2;
+
+      const imported = [];
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+        const name = String(r[nameIdx] || '').trim();
+        if (!name) continue;
+        const rawPrice = priceIdx >= 0 ? String(r[priceIdx] || '').replace(/[^0-9.]/g, '') : '';
+        const price = rawPrice ? (parseFloat(rawPrice) || 0) : 0;
+        const rawStatus = statusIdx >= 0 ? String(r[statusIdx] || '').trim() : '';
+        const isOut = rawStatus === '0' || rawStatus.includes('نفذ') || rawStatus.toLowerCase() === 'out' || rawStatus.includes('غير متوفر');
+        imported.push({
+          id: Date.now() + i,
+          section: secName,
+          name,
+          price,
+          stockStatus: isOut ? 'نفذت' : (rawStatus || 'متوفر'),
+          isJam3D: true,
+          custom: {}
+        });
+      }
+
+      if (!imported.length) {
+        if (statusBox) { statusBox.style.color = '#dc2626'; statusBox.textContent = '⚠️ لم يتم العثور على موديلات صالحة في الملف.'; }
+        return;
+      }
+
+      ensureListStores();
+      if (mode === 'replace') {
+        appData.products = (appData.products || []).filter(p => p.section !== secName);
+      }
+      appData.products = imported.concat(appData.products || []);
+      fileInput.value = '';
+      saveLocal();
+      if (statusBox) {
+        statusBox.style.color = '#15803d';
+        statusBox.textContent = `✅ تم استيراد (${imported.length}) موديل بنجاح إلى قسم "${secName}"!`;
+      }
+    } catch (err) {
+      if (statusBox) { statusBox.style.color = '#dc2626'; statusBox.textContent = '❌ خطأ: ' + err.message; }
+    }
+  };
+
+  // منع الإضافة للسلة إذا كانت المادة "نفذت"
+  const _origAddToCart = window.addToCart;
+  window.addToCart = function (id) {
+    const prod = (appData.products || []).find(p => p.id === id);
+    if (prod && isOutOfStock(prod)) {
+      alert(`عذراً، "${prod.name}" نفذت كميته حالياً.`);
+      return;
+    }
+    if (typeof _origAddToCart === 'function') _origAddToCart(id);
+  };
+
+  // حذف القسم المشابه من القائمة عند حذفه من الأقسام
+  const _origDeleteSection = window.deleteSection;
+  window.deleteSection = function (name, e) {
+    if (typeof _origDeleteSection === 'function') _origDeleteSection(name, e);
+  };
+
+  // عرض خاص لقسم جام 3D وأي قسم مشابه يتم إنشاؤه
+  const _origRenderInside = window.renderInsideSection;
+  window.renderInsideSection = function () {
+    if (!isListModelSection(currentSection)) {
+      if (typeof _origRenderInside === 'function') _origRenderInside();
+      return;
+    }
+
+    const activeSec = currentSection;
+    const safeSec = activeSec.replace(/'/g, "\'");
+    const box = document.getElementById('sectionContentBox');
+    const q = (document.getElementById('sectionSearchInput')?.value || '').trim().toLowerCase();
+    let list = (appData.products || []).filter(p => p.section === activeSec);
+    if (q) {
+      list = list.filter(p => (p.name || '').toLowerCase().includes(q));
+    }
+
+    const bannerUrl = (appData.sectionBanners && appData.sectionBanners[activeSec]) || '';
+    const bannerHtml = bannerUrl ? `
+      <div class="list-sec-banner-wrap">
+        <img class="list-sec-banner-img" src="${bannerUrl}" alt="${esc(activeSec)}" onclick="openZoom('${bannerUrl}')">
+        <button type="button" class="list-sec-banner-del" onclick="deleteListSectionBanner('${safeSec}')">✕ حذف الصورة</button>
+      </div>
+    ` : '';
+
+    const adminHtml = `
+      <div class="jam3d-admin-bar">
+        <h4 style="font-size:13.5px;color:#15803d;margin-bottom:8px;">⚙️ إدارة قسم "${esc(activeSec)}"</h4>
+
+        <div style="background:#fff;border:1px solid #bbf7d0;border-radius:11px;padding:9px;margin-bottom:9px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:5px;color:#0f172a;">1. صورة واحدة في أعلى القسم:</div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;">
+            <input type="file" id="jam3dBannerInput" accept="image/*" style="margin:0;">
+            <button type="button" class="btn btn-accent" style="width:auto;padding:8px 14px;" onclick="uploadListSectionBanner('${safeSec}')">حفظ الصورة</button>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #bbf7d0;border-radius:11px;padding:9px;margin-bottom:9px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:5px;color:#0f172a;">2. إضافة أنواع هواتف دفعة واحدة (كل هاتف في سطر):</div>
+          <textarea id="jam3dBulkInput" rows="3" placeholder="مثال:&#10;iPhone 13 Pro Max&#10;Samsung S24 Ultra | 5 | متوفر&#10;Redmi Note 13 | 4 | نفذت" style="margin-bottom:6px;"></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input type="number" id="jam3dDefaultPrice" placeholder="السعر الافتراضي (اختياري)" style="margin:0;">
+            <button type="button" class="btn btn-accent" onclick="addJam3DBulk('${safeSec}')">+ إضافة القائمة</button>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #bbf7d0;border-radius:11px;padding:9px;margin-bottom:9px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:5px;color:#0f172a;">3. استيراد من ملف Excel (.xlsx) لهذا القسم:</div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:6px;">الأعمدة المدعومة: الاسم | السعر (اختياري) | الحالة (متوفر أو نفذت)</div>
+          <input type="file" id="jam3dExcelInput" accept=".xlsx" style="margin-bottom:6px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <select id="jam3dImportMode" style="margin:0;">
+              <option value="append">إضافة فوق الموجود</option>
+              <option value="replace">استبدال الكل</option>
+            </select>
+            <button type="button" class="btn btn-success" onclick="importJam3DExcel('${safeSec}')">📊 استيراد Excel</button>
+          </div>
+          <div id="jam3dExcelStatus" style="margin-top:6px;font-size:11.5px;font-weight:800;"></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #bbf7d0;border-radius:11px;padding:9px;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:5px;color:#0f172a;">4. إنشاء قسم مشابه جديد وتسميته:</div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;">
+            <input type="text" id="inlineNewListSecName" placeholder="مثال: جام شفاف، كفر سيليكون..." style="margin:0;">
+            <button type="button" class="btn btn-success" style="width:auto;padding:8px 14px;" onclick="createSimilarListSection('inlineNewListSecName')">+ إنشاء قسم</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (!list.length) {
+      box.innerHTML = bannerHtml + adminHtml + `<div class="empty-msg">لا توجد أنواع هواتف مضافة في قسم "${esc(activeSec)}" بعد</div>`;
+      return;
+    }
+
+    const rowsHtml = `<div class="jam3d-list">` + list.map(item => {
+      const out = isOutOfStock(item);
+      const inCart = (cart || []).some(c => c.id === item.id);
+      const curStatus = esc(item.stockStatus || (out ? 'نفذت' : 'متوفر'));
+      return `
+        <div class="jam3d-row${out ? ' is-out' : ''}">
+          <div class="jam3d-name-wrap">
+            <div class="jam3d-name">${esc(item.name)}</div>
+            <div class="jam3d-meta">
+              ${item.price ? `<span style="color:var(--accent-dark);">السعر: ${item.price}</span>` : ''}
+              ${out ? '<span class="jam3d-badge-out">نفذت</span>' : '<span class="jam3d-badge-ok">متوفر</span>'}
+            </div>
+          </div>
+          <input type="number" id="qty_${item.id}" class="jam3d-qty" value="1" min="1" ${out ? 'disabled' : ''}>
+          <button type="button" class="jam3d-btn btn-add" onclick="addToCart(${item.id})" ${out ? 'disabled' : ''} style="${inCart && !out ? 'background:#16a34a;pointer-events:none;' : ''}">
+            ${out ? 'نفذت' : (inCart ? '✓ في السلة' : '+ للسلة')}
+          </button>
+          <div class="jam3d-row-admin">
+            <span style="font-size:11px;color:#64748b;font-weight:700;">الحالة:</span>
+            <input type="text" class="jam3d-stock-input" value="${curStatus}" placeholder="متوفر / نفذت"
+              onchange="setJam3DStatus(${item.id}, this.value)">
+            <button type="button" class="jam3d-mini-btn" onclick="toggleJam3DOut(${item.id})"
+              style="background:${out ? '#16a34a' : '#dc2626'};color:#fff;">
+              ${out ? 'إعادة توفير' : 'نفذت'}
+            </button>
+            <button type="button" class="jam3d-mini-btn" onclick="deleteProduct(${item.id})" style="background:#fee2e2;color:#dc2626;">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join('') + `</div>`;
+
+    box.innerHTML = bannerHtml + adminHtml + rowsHtml;
+  };
+
+  if (typeof window.renderSectionsGrid === 'function') window.renderSectionsGrid();
 })();
 </script>
 
