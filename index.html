@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AD Store</title>
+  <title>شركة علاء الدين</title>
+  <meta name="theme-color" content="#2b1e38">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="شركة علاء الدين">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -439,6 +447,207 @@
   }
 </style>
 
+
+<style id="order-guide-style">
+  .order-guide-box {
+    margin-top: 22px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 16px 14px;
+    border: 1.5px solid #ece6ef;
+    box-shadow: 0 8px 22px rgba(43, 30, 56, 0.06);
+  }
+  .order-guide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .order-guide-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--primary, #2b1e38);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .order-guide-badge {
+    background: #fdf1ed;
+    color: var(--accent-dark, #d14d2e);
+    border: 1px solid #fad7cc;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .order-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+  }
+  .og-step {
+    background: #faf8fb;
+    border: 1px solid #ece6ef;
+    border-top: 3px solid var(--accent, #e86343);
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .og-visual {
+    width: 100%;
+    height: 112px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e5deea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .og-visual svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .og-step-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .og-num {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary, #2b1e38);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .og-step-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--primary, #2b1e38);
+  }
+  .og-step-desc {
+    font-size: 11.5px;
+    color: var(--muted, #7c6f85);
+    line-height: 1.55;
+    font-weight: 600;
+  }
+</style>
+
+
+<style id="modern-section-icons-style">
+  .sections-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+    gap: 11px !important;
+  }
+  .sec-card {
+    border-radius: 18px !important;
+    padding: 12px 12px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: right !important;
+    gap: 10px !important;
+    border: 1.5px solid #ece6ef !important;
+    border-bottom: 3px solid var(--sec-accent, var(--accent, #e86343)) !important;
+    background: #ffffff !important;
+    box-shadow: 0 5px 14px rgba(43, 30, 56, 0.06) !important;
+  }
+  .sec-card-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: var(--sec-icon-bg, #fdf1ed);
+    color: var(--sec-accent, #e86343);
+    border: 1.5px solid var(--sec-accent, #e86343);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+  }
+  .sec-card-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .sec-card-title {
+    font-size: 13.5px !important;
+    margin: 0 !important;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .sec-card-count {
+    font-size: 10.5px !important;
+    padding: 2px 8px !important;
+    border-radius: 99px !important;
+    background: var(--sec-icon-bg, #fdf1ed) !important;
+    color: var(--sec-accent, #d14d2e) !important;
+    border: 1px solid var(--sec-accent, #fad7cc) !important;
+    font-weight: 800;
+  }
+  .sec-style-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 56px 46px;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 7px 9px;
+    margin-bottom: 7px;
+  }
+  .sec-style-preview {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border: 1.5px solid #e86343;
+    background: #fdf1ed;
+  }
+  .sec-style-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--primary, #2b1e38);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sec-icon-input {
+    margin: 0 !important;
+    padding: 5px 4px !important;
+    text-align: center;
+    font-size: 16px !important;
+    border-radius: 9px !important;
+  }
+  .sec-color-input {
+    width: 44px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    padding: 2px !important;
+    border-radius: 9px !important;
+    cursor: pointer;
+  }
+</style>
+
 </head>
 <body>
 <style id="ad-splash-style">
@@ -674,8 +883,7 @@
         <div class="splash-logo-inner">AD</div>
       </div>
     </div>
-    <div class="splash-brand">متجر AD</div>
-    <div class="splash-sub">للعروض والمنتجات والتوافقيات</div>
+    <div class="splash-brand">شركة علاء الدين</div>
 
     <div class="splash-slider">
       <div class="splash-slides-track" id="splashSlidesTrack">
@@ -794,7 +1002,7 @@
     clearInterval(slideTimer);
     fill.style.width = '100%';
     pctText.textContent = '100%';
-    statusText.textContent = 'أهلاً بك في متجر AD';
+    statusText.textContent = 'أهلاً بك في شركة علاء الدين';
     setTimeout(() => {
       splash.classList.add('splash-hide');
       document.body.style.overflow = prevOverflow;
@@ -834,27 +1042,27 @@
       .catch(() => {});
   }
 
-  // تحريك السلايد تلقائياً كل 0.85 ثانية ليرى المستخدم الشرائح الثلاث بوضوح
+  // تحريك السلايد تلقائياً كل 2.5 ثانية ليرى المستخدم الشرائح الثلاث بوضوح خلال الـ 10 ثوانٍ
   const slideTimer = setInterval(() => {
     setSlide(current + 1);
-  }, 850);
+  }, 2500);
 
-  // شريط النسبة المئوية من 0% إلى 100% خلال ~2.5 ثانية بسلاسة
+  // شريط النسبة المئوية من 0% إلى 100% خلال ~10 ثوانٍ بسلاسة
   const progressTimer = setInterval(() => {
-    pct = Math.min(100, pct + 2);
+    pct = Math.min(100, pct + 1);
     fill.style.width = pct + '%';
     pctText.textContent = pct + '%';
 
     if (pct < 35) {
       statusText.textContent = 'جاري تحميل المتجر...';
     } else if (pct < 70) {
-      statusText.textContent = 'جاري تجهيز الأقسام والتوافقيات...';
+      statusText.textContent = 'جاري تجهيز الأقسام والمنتجات...';
     } else if (pct < 98) {
       statusText.textContent = 'اللمسات الأخيرة...';
     } else {
       finishSplash();
     }
-  }, 50);
+  }, 100);
 })();
 </script>
 
@@ -863,8 +1071,7 @@
     <div class="brand" onclick="handleBrandTap()">
       <div class="logo-ad">AD</div>
       <div>
-        <div class="brand-title">متجر AD</div>
-        <span class="brand-sub">للعروض والتوافقيات</span>
+        <div class="brand-title">شركة علاء الدين</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1032,7 +1239,7 @@
 
     <div class="hero-box">
       <div class="hero-head">
-        <h2>العروض والمنتجات الجديدة <span class="badge-hot">جديد</span></h2>
+        <h2>المنتجات الجديدة <span class="badge-hot">جديد</span></h2>
       </div>
       <div class="slider-box">
         <button class="slide-nav prev" onclick="stepSlide(-1)">‹</button>
@@ -1045,6 +1252,102 @@
     <div id="homeView">
       <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary);">تصفح الأقسام</h3>
       <div class="sections-grid" id="sectionsGrid"></div>
+
+      <div class="order-guide-box" id="orderGuideSection">
+        <div class="order-guide-head">
+          <div class="order-guide-title">📖 كيف ترسل طلبية؟</div>
+          <span class="order-guide-badge">4 خطوات سريعة</span>
+        </div>
+        <div class="order-guide-grid">
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="اختيار المنتج والضغط على إضافة للسلة">
+                <rect width="220" height="112" fill="#f6f4f7"/>
+                <rect x="28" y="10" width="164" height="92" rx="12" fill="#ffffff" stroke="#e5deea" stroke-width="1.5"/>
+                <rect x="40" y="18" width="140" height="32" rx="8" fill="#ece6ef"/>
+                <rect x="86" y="25" width="48" height="18" rx="6" fill="#d9c6e2"/>
+                <rect x="52" y="56" width="116" height="8" rx="4" fill="#2b1e38" opacity="0.22"/>
+                <rect x="136" y="71" width="44" height="22" rx="11" fill="#ffffff" stroke="#dfd7e5" stroke-width="1.5"/>
+                <text x="158" y="86" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#2b1e38">2</text>
+                <rect x="40" y="71" width="90" height="22" rx="11" fill="#e86343"/>
+                <text x="85" y="86" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">+ للسلة</text>
+                <circle cx="62" cy="82" r="11" fill="#e86343" opacity="0.25"/>
+                <circle cx="62" cy="82" r="5" fill="#ffffff" stroke="#2b1e38" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">1</span>
+              <span class="og-step-title">اختر المنتج والكمية</span>
+            </div>
+            <div class="og-step-desc">افتح القسم المطلوب، حدد العدد المطلوب ثم اضغط زر <b>+ للسلة</b>.</div>
+          </div>
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على أيقونة السلة أعلى الشاشة">
+                <rect width="220" height="112" fill="#f6f4f7"/>
+                <rect x="14" y="28" width="192" height="56" rx="14" fill="#2b1e38"/>
+                <circle cx="174" cy="56" r="16" fill="#ffffff"/>
+                <text x="174" y="61" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#2b1e38">AD</text>
+                <rect x="108" y="49" width="44" height="8" rx="4" fill="#ffffff" opacity="0.85"/>
+                <rect x="118" y="61" width="34" height="5" rx="2.5" fill="#e2c7b8" opacity="0.7"/>
+                <circle cx="52" cy="56" r="18" fill="#ffffff" opacity="0.14" stroke="#f8b496" stroke-width="1.5"/>
+                <path d="M43 49h4l3 11h10l2-7H49" fill="none" stroke="#f8b496" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="50" cy="64" r="1.8" fill="#f8b496"/>
+                <circle cx="59" cy="64" r="1.8" fill="#f8b496"/>
+                <circle cx="65" cy="43" r="9" fill="#e86343"/>
+                <text x="65" y="47" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="10" font-weight="bold" fill="#ffffff">1</text>
+                <circle cx="52" cy="56" r="24" fill="none" stroke="#e86343" stroke-width="2" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">2</span>
+              <span class="og-step-title">افتح سلة المشتريات</span>
+            </div>
+            <div class="og-step-desc">اضغط على أيقونة السلة أعلى الشاشة لمراجعة المنتجات والكميات.</div>
+          </div>
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="إدخال اسم الزبون والمنطقة">
+                <rect width="220" height="112" fill="#f6f4f7"/>
+                <rect x="24" y="12" width="172" height="88" rx="14" fill="#ffffff" stroke="#e5deea" stroke-width="1.5"/>
+                <rect x="24" y="12" width="172" height="6" rx="3" fill="#e86343"/>
+                <text x="182" y="34" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" font-weight="bold" fill="#2b1e38">بيانات الزبون *</text>
+                <rect x="38" y="42" width="144" height="22" rx="8" fill="#f8f6fa" stroke="#e86343" stroke-width="1.3"/>
+                <text x="172" y="57" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" fill="#2b1e38">اسم الزبون</text>
+                <rect x="38" y="70" width="144" height="22" rx="8" fill="#f8f6fa" stroke="#dfd7e5" stroke-width="1.3"/>
+                <text x="172" y="85" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" fill="#7c6f85">المنطقة</text>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">3</span>
+              <span class="og-step-title">أدخل الاسم والمنطقة</span>
+            </div>
+            <div class="og-step-desc">اكتب اسم الزبون والمنطقة المطلوب التوصيل إليها في الحقول المخصصة.</div>
+          </div>
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على زر إرسال واتساب">
+                <rect width="220" height="112" fill="#f0fdf4"/>
+                <rect x="32" y="16" width="156" height="40" rx="12" fill="#dcfce7" stroke="#86efac" stroke-width="1.3"/>
+                <text x="176" y="33" text-anchor="end" font-family="Tahoma, sans-serif" font-size="9.5" font-weight="bold" fill="#166534">✓ تم تجهيز الفاتورة</text>
+                <text x="176" y="47" text-anchor="end" font-family="Tahoma, sans-serif" font-size="8.5" fill="#15803d">الاسم • المنطقة • الأصناف</text>
+                <rect x="38" y="66" width="144" height="30" rx="15" fill="#16a34a"/>
+                <text x="110" y="85" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">إرسال واتساب ↗</text>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">4</span>
+              <span class="og-step-title">أرسل عبر واتساب</span>
+            </div>
+            <div class="og-step-desc">اضغط <b>إرسال واتساب</b> ليفتح التطبيق برسالة طلبك الجاهزة واضغط إرسال.</div>
+          </div>
+
+        </div>
+      </div>
     </div>
 
     <div id="sectionView" style="display:none;">
@@ -1649,7 +1952,7 @@
     function checkoutWhatsApp() {
       const inv = recordInvoice();
       if (!inv) return alert('السلة فارغة');
-      let msg = `*طلب جديد - متجر AD*
+      let msg = `*طلب جديد - شركة علاء الدين*
 فاتورة: ${inv.id}
 الزبون: ${inv.customer}
 الهاتف: ${inv.phone}
@@ -1677,7 +1980,7 @@
       area.style.display = 'block';
       area.innerHTML = `
         <div dir="rtl" style="font-family:Tahoma,sans-serif;max-width:600px;margin:auto;">
-          <h2>فاتورة مبيعات - متجر AD</h2>
+          <h2>فاتورة مبيعات - شركة علاء الدين</h2>
           <p>رقم الفاتورة: <b>${inv.id}</b> | التاريخ: ${inv.date}</p>
           <p>الزبون: ${inv.customer} | الهاتف: ${inv.phone}</p>
           <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;margin:14px 0;text-align:right;">
@@ -1819,59 +2122,120 @@
     init();
   </script>
 <script>
-// حفظ الصفحة والبيانات للعمل السريع مع ضعف أو انقطاع الإنترنت
+// تسجيل التطبيق الخفيف (PWA) وزر التثبيت المباشر على الهاتف
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  const sw = `
-    const C = 'ad-cache-v1';
-    self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./']))); });
-    self.addEventListener('fetch', e => {
-      if (e.request.url.includes('data.json')) return;
-      e.respondWith(fetch(e.request).then(r => { caches.open(C).then(c => c.put(e.request, r.clone())); return r; }).catch(() => caches.match(e.request).then(m => m || caches.match('./'))));
-    });
-  `;
-  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }
+
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  if (document.getElementById('pwaInstallBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'pwaInstallBanner';
+  banner.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;max-width:420px;margin:auto;background:#2b1e38;color:#fff;padding:10px 14px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:9990;box-shadow:0 10px 26px rgba(0,0,0,0.3);border:1.5px solid #e86343;';
+  banner.innerHTML = `
+    <div style="font-size:12.5px;font-weight:800;">📲 ثبّت تطبيق شركة علاء الدين</div>
+    <div style="display:flex;gap:6px;flex-shrink:0;">
+      <button id="pwaInstallBtn" style="background:#e86343;color:#fff;border:none;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:900;cursor:pointer;">تثبيت</button>
+      <button onclick="this.closest('#pwaInstallBanner').remove()" style="background:rgba(255,255,255,0.16);color:#fff;border:none;padding:6px 9px;border-radius:99px;font-size:11px;cursor:pointer;">✕</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+  document.getElementById('pwaInstallBtn').onclick = async () => {
+    if (!deferredPwaPrompt) return;
+    deferredPwaPrompt.prompt();
+    await deferredPwaPrompt.userChoice;
+    deferredPwaPrompt = null;
+    banner.remove();
+  };
+});
 </script>
 <script>
-// دعم الإرسال عبر واتساب العادي وواتساب بزنس في الأندرويد والتطبيقات
+// إغلاق نافذة الإرسال الخاصة بواتساب وإلغاء أي مؤقت معلق
+let _waFallbackTimer = null;
+let _waLaunched = false;
+
+function closeWaFallbackModal() {
+  clearTimeout(_waFallbackTimer);
+  _waFallbackTimer = null;
+  const old = document.getElementById('waFallbackModal');
+  if (old) old.remove();
+}
+
+// عند عودة المستخدم إلى التطبيق بعد الإرسال، تُغلق صفحة الإرسال تلقائياً
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && _waLaunched) {
+    closeWaFallbackModal();
+  } else if (!document.hidden && _waLaunched) {
+    _waLaunched = false;
+    closeWaFallbackModal();
+    if (typeof closeWaModal === 'function') closeWaModal();
+    if (typeof closeCart === 'function') closeCart();
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (_waLaunched) {
+    _waLaunched = false;
+    closeWaFallbackModal();
+    if (typeof closeWaModal === 'function') closeWaModal();
+    if (typeof closeCart === 'function') closeCart();
+  }
+});
+
+// فتح تطبيق واتساب المثبت تلقائياً (عادي أو أعمال أو مزدوج) عبر البروتوكول المباشر
 function launchWhatsApp(num) {
   const cleanNum = String(num).replace(/\D/g, '');
-  const textParam = pendingOrderMessage ? `&text=${encodeURIComponent(pendingOrderMessage)}` : '';
-  const apiUrl = `https://api.whatsapp.com/send?phone=${cleanNum}${textParam}`;
-  closeWaModal();
+  const msg = pendingOrderMessage || '';
+  const textParam = msg ? `&text=${encodeURIComponent(msg)}` : '';
+  const waSchemeUrl = `whatsapp://send?phone=${cleanNum}${textParam}`;
+  const waMeUrl = `https://wa.me/${cleanNum}${msg ? `?text=${encodeURIComponent(msg)}` : ''}`;
 
-  // في حال كان المستخدم على أندرويد وعنده واتساب عادي وبزنس، نعرض له خيارات واضحة مع رابط مباشر احتياطي
+  closeWaFallbackModal();
+  closeWaModal();
+  if (typeof closeCart === 'function') closeCart();
+
   const isAndroid = /Android/i.test(navigator.userAgent);
+  _waLaunched = true;
+
   if (!isAndroid) {
-    window.open(apiUrl, '_blank');
+    window.open(waMeUrl, '_blank');
     return;
   }
 
-  const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-  box.innerHTML = `
-    <div style="background:#fff;width:100%;max-width:340px;border-radius:16px;padding:18px;text-align:center;font-family:Tahoma,sans-serif;">
-      <h3 style="margin-bottom:8px;color:#0f172a;font-size:16px;">اختر تطبيق الواتساب</h3>
-      <p style="font-size:12px;color:#64748b;margin-bottom:14px;">حدد التطبيق المثبت على هاتفك لإرسال الطلب:</p>
-      <a href="intent://send?phone=${cleanNum}${textParam}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(apiUrl)};end"
-         onclick="setTimeout(()=>this.closest('div').parentElement.remove(),500)"
-         style="display:block;background:#22c55e;color:#fff;padding:11px;border-radius:10px;text-decoration:none;font-weight:bold;margin-bottom:8px;">
-         واتساب العادي (WhatsApp)
-      </a>
-      <a href="intent://send?phone=${cleanNum}${textParam}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(apiUrl)};end"
-         onclick="setTimeout(()=>this.closest('div').parentElement.remove(),500)"
-         style="display:block;background:#0f766e;color:#fff;padding:11px;border-radius:10px;text-decoration:none;font-weight:bold;margin-bottom:8px;">
-         واتساب للأعمال (WhatsApp Business)
-      </a>
-      <a href="${apiUrl}" target="_blank"
-         onclick="setTimeout(()=>this.closest('div').parentElement.remove(),500)"
-         style="display:block;background:#334155;color:#fff;padding:10px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:bold;margin-bottom:10px;">
-         فتح عبر رابط واتساب المباشر
-      </a>
-      <button onclick="this.closest('div').parentElement.remove()" style="background:#f1f5f9;border:none;padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer;">إلغاء</button>
-    </div>
-  `;
-  document.body.appendChild(box);
+  // محاولة فتح التطبيق المثبت تلقائياً دون فرض اسم حزمة محدد
+  window.location.href = waSchemeUrl;
+
+  // خيار احتياطي يظهر فقط إذا لم ينتقل الهاتف للتطبيق تلقائياً
+  _waFallbackTimer = setTimeout(() => {
+    if (document.hidden || !_waLaunched) return;
+    closeWaFallbackModal();
+    const box = document.createElement('div');
+    box.id = 'waFallbackModal';
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    box.innerHTML = `
+      <div style="background:#fff;width:100%;max-width:340px;border-radius:16px;padding:18px;text-align:center;font-family:Tahoma,sans-serif;">
+        <h3 style="margin-bottom:8px;color:#0f172a;font-size:16px;">فتح واتساب</h3>
+        <p style="font-size:12px;color:#64748b;margin-bottom:14px;">إذا لم يفتح التطبيق تلقائياً، جرّب أحد الخيارين:</p>
+        <a href="${waSchemeUrl}"
+           onclick="_waLaunched=true;setTimeout(closeWaFallbackModal,150)"
+           style="display:block;background:#22c55e;color:#fff;padding:11px;border-radius:10px;text-decoration:none;font-weight:bold;margin-bottom:8px;">
+           فتح تطبيق واتساب مباشرة
+        </a>
+        <a href="${waMeUrl}" target="_blank" rel="noopener"
+           onclick="_waLaunched=true;setTimeout(closeWaFallbackModal,150)"
+           style="display:block;background:#0f766e;color:#fff;padding:11px;border-radius:10px;text-decoration:none;font-weight:bold;margin-bottom:10px;">
+           فتح عبر رابط wa.me الرسمي
+        </a>
+        <button onclick="_waLaunched=false;closeWaFallbackModal()" style="background:#f1f5f9;border:none;padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer;">إلغاء</button>
+      </div>
+    `;
+    document.body.appendChild(box);
+  }, 900);
 }
 </script>
 <!-- نافذة تأكيد الحذف المخصصة -->
@@ -3437,5 +3801,579 @@ function launchWhatsApp(num) {
   };
 })();
 </script>
+
+<script id="modern-section-icons-script">
+(function setupModernSectionIcons() {
+  const DEFAULT_PALETTE = ['#e86343', '#2563eb', '#16a34a', '#9333ea', '#0891b2', '#d97706', '#e11d48', '#4f46e5'];
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '#e86343').replace('#', '');
+    if (clean.length !== 6) return `rgba(232,99,67,${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function guessDefaultIcon(sec) {
+    const s = String(sec || '');
+    if (s.includes('جام') || s.includes('شاش') || s.includes('لصق')) return '🛡️';
+    if (s.includes('كفر') || s.includes('غطاء') || s.includes('جراب')) return '📱';
+    if (s.includes('شاحن') || s.includes('كابل') || s.includes('شحن')) return '⚡';
+    if (s.includes('سماع')) return '🎧';
+    if (s.includes('بطار')) return '🔋';
+    if (s.includes('ساع')) return '⌚';
+    if (s.includes('صوت') || s.includes('سبيكر')) return '🔊';
+    if (s.includes('توافق')) return '🔗';
+    return '📦';
+  }
+
+  function getSectionStyle(sec, idx = 0) {
+    if (!appData.sectionStyles || typeof appData.sectionStyles !== 'object') {
+      appData.sectionStyles = {};
+    }
+    const saved = appData.sectionStyles[sec] || {};
+    const fallbackColor = DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
+    return {
+      icon: saved.icon || guessDefaultIcon(sec),
+      color: saved.color || fallbackColor
+    };
+  }
+
+  // إضافة قسم تحكم رموز وألوان الأقسام داخل تبويب "الأقسام والحقول"
+  const tabSecs = document.getElementById('tabSecs');
+  if (tabSecs && !document.getElementById('sectionStylesBox')) {
+    const box = document.createElement('div');
+    box.id = 'sectionStylesBox';
+    box.className = 'box-group';
+    box.innerHTML = `
+      <h4>🎨 رموز وألوان الأقسام</h4>
+      <p style="font-size:11.5px;color:#64748b;margin-bottom:8px;">غيّر الرمز أو اختر لوناً خاصاً لكل قسم، وسيُحفظ تلقائياً في بيانات المتجر.</p>
+      <div id="sectionStylesList"></div>
+    `;
+    tabSecs.appendChild(box);
+  }
+
+  // إضافة اختيار رمز ولون عند إنشاء قسم جديد
+  const newSecInput = document.getElementById('newSectionName');
+  if (newSecInput && !document.getElementById('newSecIconRow')) {
+    const row = document.createElement('div');
+    row.id = 'newSecIconRow';
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 64px;gap:8px;margin-bottom:8px;';
+    row.innerHTML = `
+      <input type="text" id="newSectionIcon" value="📦" placeholder="رمز القسم (مثال: 📱)" style="margin:0;text-align:center;font-size:16px;">
+      <input type="color" id="newSectionColor" value="#e86343" title="لون رمز القسم" style="margin:0;height:38px;padding:2px;cursor:pointer;">
+    `;
+    newSecInput.insertAdjacentElement('afterend', row);
+  }
+
+  window.updateSectionIcon = function (sec, iconVal) {
+    if (!isAdmin) return;
+    if (!appData.sectionStyles) appData.sectionStyles = {};
+    const cur = getSectionStyle(sec, appData.sections.indexOf(sec));
+    appData.sectionStyles[sec] = {
+      icon: (iconVal || '').trim() || guessDefaultIcon(sec),
+      color: cur.color
+    };
+    saveLocal();
+  };
+
+  window.updateSectionColor = function (sec, colorVal) {
+    if (!isAdmin) return;
+    if (!appData.sectionStyles) appData.sectionStyles = {};
+    const cur = getSectionStyle(sec, appData.sections.indexOf(sec));
+    appData.sectionStyles[sec] = {
+      icon: cur.icon,
+      color: colorVal || '#e86343'
+    };
+    saveLocal();
+  };
+
+  window.renderSectionStylesEditor = function () {
+    const list = document.getElementById('sectionStylesList');
+    if (!list || !Array.isArray(appData.sections)) return;
+    list.innerHTML = appData.sections.map((sec, idx) => {
+      const st = getSectionStyle(sec, idx);
+      const safeSec = sec.replace(/'/g, "\'");
+      const bg = hexToRgba(st.color, 0.12);
+      return `
+        <div class="sec-style-row">
+          <div class="sec-style-preview" style="border-color:${st.color};background:${bg};color:${st.color};">${st.icon}</div>
+          <div class="sec-style-name">${sec}</div>
+          <input type="text" class="sec-icon-input" value="${st.icon}" title="رمز القسم"
+            onchange="updateSectionIcon('${safeSec}', this.value)">
+          <input type="color" class="sec-color-input" value="${st.color}" title="لون رمز القسم"
+            oninput="updateSectionColor('${safeSec}', this.value)">
+        </div>
+      `;
+    }).join('');
+  };
+
+  // تحديث normalizeData للاحتفاظ بـ sectionStyles عند تحميل data.json
+  const _origNormalize = window.normalizeData;
+  window.normalizeData = function (data) {
+    if (typeof _origNormalize === 'function') _origNormalize(data);
+    appData.sectionStyles = (data && data.sectionStyles && typeof data.sectionStyles === 'object')
+      ? data.sectionStyles
+      : (appData.sectionStyles || {});
+  };
+
+  // تحديث addSection لحفظ الرمز واللون عند إنشاء قسم جديد
+  const _origAddSection = window.addSection;
+  window.addSection = function () {
+    const name = (document.getElementById('newSectionName')?.value || '').trim();
+    const icon = (document.getElementById('newSectionIcon')?.value || '📦').trim() || '📦';
+    const color = document.getElementById('newSectionColor')?.value || '#e86343';
+    if (name && !appData.sections.includes(name)) {
+      if (!appData.sectionStyles) appData.sectionStyles = {};
+      appData.sectionStyles[name] = { icon, color };
+    }
+    if (typeof _origAddSection === 'function') _origAddSection();
+    if (document.getElementById('newSectionIcon')) document.getElementById('newSectionIcon').value = '📦';
+  };
+
+  // تحديث renderSectionsGrid لعرض البطاقات بالرموز الصغيرة والألوان المخصصة
+  const _origRenderGrid = window.renderSectionsGrid;
+  window.renderSectionsGrid = function () {
+    if (typeof _origRenderGrid === 'function') _origRenderGrid();
+    const grid = document.getElementById('sectionsGrid');
+    if (grid && Array.isArray(appData.sections)) {
+      grid.innerHTML = appData.sections.map((sec, idx) => {
+        const count = (appData.products || []).filter(p => p.section === sec).length;
+        const st = getSectionStyle(sec, idx);
+        const bg = hexToRgba(st.color, 0.12);
+        const safeSec = sec.replace(/'/g, "\'");
+        return `
+          <div class="sec-card" style="--sec-accent:${st.color};--sec-icon-bg:${bg};" onclick="openSection('${safeSec}')">
+            <button class="del-btn" onclick="deleteSection('${safeSec}', event)">✕</button>
+            <div class="sec-card-icon">${st.icon}</div>
+            <div class="sec-card-info">
+              <div class="sec-card-title">${sec}</div>
+              <span class="sec-card-count">${count} عنصر</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    renderSectionStylesEditor();
+  };
+
+  // تشغيل التحديث فوراً على البيانات المحمّلة
+  if (Array.isArray(appData.sections) && appData.sections.length) {
+    window.renderSectionsGrid();
+  }
+})();
+</script>
+
+
+<script id="phone-autosave-idb-script">
+(function setupPhoneAutoSave() {
+  const DB_NAME = 'aladdin_store_db';
+  const DB_VER = 1;
+  const STORE_NAME = 'state';
+  const DATA_KEY = 'app_data_v1';
+  const CART_KEY = 'ad_store_cart_v1';
+  const TS_KEY = 'ad_store_local_ts';
+  let dbPromise = null;
+  let saveTimer = null;
+
+  // طلب حماية ذاكرة التطبيق من الحذف التلقائي من النظام
+  if (navigator.storage && typeof navigator.storage.persist === 'function') {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  function openDB() {
+    if (!('indexedDB' in window)) return Promise.resolve(null);
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(resolve => {
+      try {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+    return dbPromise;
+  }
+
+  async function idbSet(key, val) {
+    const db = await openDB();
+    if (!db) return false;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }
+
+  async function idbGet(key) {
+    const db = await openDB();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function persistCart() {
+    try {
+      const snapshot = Array.isArray(cart) ? cart : [];
+      localStorage.setItem(CART_KEY, JSON.stringify(snapshot));
+      idbSet(CART_KEY, snapshot);
+    } catch (e) {}
+  }
+
+  function restoreCart() {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          cart = parsed;
+          if (typeof updateCartBadge === 'function') updateCartBadge();
+          return;
+        }
+      }
+    } catch (e) {}
+    idbGet(CART_KEY).then(saved => {
+      if (Array.isArray(saved) && saved.length && (!cart || !cart.length)) {
+        cart = saved;
+        if (typeof updateCartBadge === 'function') updateCartBadge();
+      }
+    });
+  }
+
+  function persistAllNow() {
+    try {
+      const now = Date.now();
+      localStorage.setItem(TS_KEY, String(now));
+      // الحفظ السريع في localStorage (يتجاوز الخطأ بأمان إذا امتلأت المساحة بسبب الصور)
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (quotaErr) {}
+      // الحفظ الأساسي في IndexedDB بمساحة كبيرة في ذاكرة الهاتف
+      idbSet(DATA_KEY, { ts: now, data: JSON.parse(JSON.stringify(appData)) });
+      persistCart();
+    } catch (e) {}
+  }
+
+  function schedulePersist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persistAllNow, 150);
+  }
+
+  // استرجاع البيانات المحفوظة في ذاكرة الهاتف عند فتح التطبيق
+  async function restoreFromPhoneStorage() {
+    const saved = await idbGet(DATA_KEY);
+    if (!saved || !saved.data) return;
+    const hasLocalChanges = localStorage.getItem('ad_store_has_unsaved_backup') === '1';
+    const currentProds = Array.isArray(appData.products) ? appData.products.length : 0;
+    const savedProds = Array.isArray(saved.data.products) ? saved.data.products.length : 0;
+    const shouldUseSaved = hasLocalChanges || (currentProds === 0 && savedProds > 0);
+    if (shouldUseSaved && typeof normalizeData === 'function') {
+      normalizeData(saved.data);
+      if (typeof applyAppearance === 'function') applyAppearance();
+      if (typeof renderAll === 'function') renderAll();
+    }
+  }
+
+  // ربط saveLocal بالحفظ التلقائي الفوري في ذاكرة الهاتف
+  const _prevSaveLocal = window.saveLocal;
+  window.saveLocal = function () {
+    try {
+      if (typeof _prevSaveLocal === 'function') _prevSaveLocal();
+    } catch (e) {
+      // في حال امتلأ localStorage، نكمل العرض ونحفظ في IndexedDB
+      if (typeof renderAll === 'function') renderAll();
+    }
+    schedulePersist();
+  };
+
+  // ربط تحديث السلة بالحفظ التلقائي
+  const _prevUpdateCartBadge = window.updateCartBadge;
+  window.updateCartBadge = function () {
+    if (typeof _prevUpdateCartBadge === 'function') _prevUpdateCartBadge();
+    persistCart();
+  };
+
+  // حفظ تلقائي عند تصغير التطبيق أو إغلاقه أو الانتقال لواتساب
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) persistAllNow();
+  });
+  window.addEventListener('pagehide', persistAllNow);
+  window.addEventListener('beforeunload', persistAllNow);
+
+  // استرجاع السلة والبيانات بعد تهيئة الصفحة
+  restoreCart();
+  setTimeout(restoreFromPhoneStorage, 450);
+})();
+</script>
+
+
+<script id="google-sheets-import-script">
+(function setupGoogleSheetsFileImport() {
+  const adminPanel = document.getElementById('adminPanel');
+  if (!adminPanel || document.getElementById('gsDirectImportBox')) return;
+
+  const SAVED_URL_KEY = 'ad_store_gs_import_url';
+
+  // تحويل أي رابط Google Sheets عادي أو منشور إلى رابط CSV مباشر
+  function toGoogleSheetsCsvUrl(rawUrl) {
+    const url = String(rawUrl || '').trim();
+    if (!url) return '';
+    if (url.includes('output=csv') || url.includes('format=csv')) return url;
+    const idMatch = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    if (!idMatch) return url;
+    const sheetId = idMatch[1];
+    const gidMatch = url.match(/[#&?]gid=([0-9]+)/);
+    const gid = gidMatch ? gidMatch[1] : '0';
+    return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+  }
+
+  // قارئ CSV متكامل يدعم الفواصل داخل النصوص والأسطر المتعددة واللغة العربية
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
+    const s = String(text || '').replace(/^\uFEFF/, '');
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const next = s[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(cell.trim());
+          cell = '';
+        } else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== '')) rows.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    row.push(cell.trim());
+    if (row.some(v => v !== '')) rows.push(row);
+    return rows;
+  }
+
+  // إضافة زر ولوحة جلب البيانات من رابط Google Sheets أعلى لوحة الإدارة
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
+  toggleBtn.className = 'btn';
+  toggleBtn.style.cssText = 'margin-bottom:10px;background:#0f766e;color:#fff;font-size:13px;padding:10px;';
+  toggleBtn.textContent = '☁️ جلب بيانات من Google Sheets (رابط الشيت)';
+
+  const box = document.createElement('div');
+  box.id = 'gsDirectImportBox';
+  box.className = 'box-group';
+  box.style.cssText = 'display:none;border:2px solid #0f766e;background:#f0fdfa;';
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h4 style="color:#0f766e;margin:0;">☁️ جلب ملف أو بيانات من Google Sheets</h4>
+      <button type="button" onclick="document.getElementById('gsDirectImportBox').style.display='none'" style="background:#fee2e2;color:#ef4444;border:none;border-radius:6px;padding:3px 8px;font-weight:bold;cursor:pointer;">✕</button>
+    </div>
+    <p style="font-size:11.5px;color:#475569;margin-bottom:8px;line-height:1.5;">
+      الصق رابط جدول جوجل شيت (تأكد من ضبط المشاركة على <b>أي شخص لديه الرابط ← عارض</b>):
+    </p>
+    <input type="text" id="gsSheetUrlInput" placeholder="https://docs.google.com/spreadsheets/d/.../edit" dir="ltr" style="text-align:left;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:3px;">القسم المستهدف:</label>
+        <select id="gsTargetSection"></select>
+      </div>
+      <div>
+        <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:3px;">نوع البيانات:</label>
+        <select id="gsDataType">
+          <option value="auto">تلقائي حسب القسم</option>
+          <option value="compat">توافقيات (كود/ماركة/موديل/متوافقات)</option>
+          <option value="products">منتجات (الاسم/السعر/صورة/وصف)</option>
+        </select>
+      </div>
+    </div>
+    <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:3px;">طريقة الجلب:</label>
+    <select id="gsImportMode">
+      <option value="append">إضافة فوق البيانات الحالية</option>
+      <option value="replace">استبدال بيانات القسم بالكامل</option>
+    </select>
+    <button type="button" class="btn btn-accent" onclick="fetchFromGoogleSheet()">جلب وتحديث البيانات الآن</button>
+    <div id="gsImportStatus" style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.5;"></div>
+  `;
+
+  adminPanel.insertBefore(box, adminPanel.firstChild);
+  adminPanel.insertBefore(toggleBtn, adminPanel.firstChild);
+
+  const urlInput = document.getElementById('gsSheetUrlInput');
+  try {
+    const savedUrl = localStorage.getItem(SAVED_URL_KEY);
+    if (savedUrl) urlInput.value = savedUrl;
+  } catch (e) {}
+
+  function refreshGsSectionsDropdown() {
+    const sel = document.getElementById('gsTargetSection');
+    if (!sel || !Array.isArray(appData.sections)) return;
+    const prev = sel.value;
+    sel.innerHTML = appData.sections.map(s => `<option value="${s}">${s}</option>`).join('');
+    if (prev && appData.sections.includes(prev)) sel.value = prev;
+  }
+
+  toggleBtn.onclick = function () {
+    refreshGsSectionsDropdown();
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  };
+
+  window.fetchFromGoogleSheet = async function () {
+    if (!isAdmin) return;
+    const rawUrl = (urlInput.value || '').trim();
+    const targetSection = document.getElementById('gsTargetSection').value;
+    const dataType = document.getElementById('gsDataType').value;
+    const mode = document.getElementById('gsImportMode').value;
+    const statusBox = document.getElementById('gsImportStatus');
+
+    if (!rawUrl) {
+      statusBox.style.color = '#ef4444';
+      statusBox.textContent = '⚠️ الرجاء لصق رابط Google Sheets أولاً.';
+      return;
+    }
+
+    try { localStorage.setItem(SAVED_URL_KEY, rawUrl); } catch (e) {}
+
+    const csvUrl = toGoogleSheetsCsvUrl(rawUrl);
+    statusBox.style.color = '#0f172a';
+    statusBox.textContent = '⏳ جاري الاتصال بـ Google Sheets وجلب البيانات...';
+
+    try {
+      const res = await fetch(csvUrl + (csvUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('تعذّر قراءة الشيت — تأكد أن المشاركة مفعّلة على "أي شخص لديه الرابط"');
+      const csvText = await res.text();
+      if (csvText.trim().startsWith('<!DOCTYPE html') || csvText.trim().startsWith('<html')) {
+        throw new Error('الشيت غير متاح للعامة — اجعل المشاركة "أي شخص لديه الرابط ← عارض"');
+      }
+
+      const rows = parseCsv(csvText);
+      if (rows.length < 2) {
+        statusBox.style.color = '#ef4444';
+        statusBox.textContent = '⚠️ الملف فارغ أو لا يحتوي على صفوف بيانات بعد صف العنوان.';
+        return;
+      }
+
+      const useCompat = dataType === 'compat' || (dataType === 'auto' && isCompatSection(targetSection));
+      const imported = [];
+      const header = rows[0].map(h => String(h || '').trim().toLowerCase());
+
+      if (useCompat) {
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || !r.some(Boolean)) continue;
+          const code = String(r[0] || '').trim();
+          const brand = String(r[1] || '').trim();
+          const mainModel = String(r[2] || '').trim();
+          const compatModels = String(r[3] || '').trim();
+          const notes = String(r[4] || '').trim();
+          if (!mainModel && !compatModels && !code) continue;
+
+          let cardText = '';
+          if (r.length <= 2) {
+            cardText = r.filter(Boolean).join(' - ');
+          } else {
+            cardText = `📦 [${code}] ${brand} - ${mainModel}`;
+            if (compatModels) cardText += `\n📱 المتوافقات: ${compatModels}`;
+            if (notes && notes !== '—' && notes !== '-') cardText += `\n⚠️ ملاحظة: ${notes}`;
+          }
+
+          imported.push({
+            id: Date.now() + i,
+            section: targetSection,
+            name: cardText,
+            isCompat: true
+          });
+        }
+      } else {
+        // اكتشاف أعمدة المنتجات بمرونة (الاسم، السعر، الصورة، ملاحظات/حقول إضافية)
+        const nameIdx = Math.max(0, header.findIndex(h => h.includes('اسم') || h.includes('منتج') || h.includes('مادة') || h.includes('name')));
+        const priceIdx = header.findIndex(h => h.includes('سعر') || h.includes('price'));
+        const imgIdx = header.findIndex(h => h.includes('صورة') || h.includes('image') || h.includes('img') || h.includes('رابط'));
+
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const name = String(r[nameIdx] || '').trim();
+          if (!name) continue;
+          const price = priceIdx >= 0 ? (parseFloat(String(r[priceIdx] || '').replace(/[^0-9.]/g, '')) || 0) : 0;
+          const image = imgIdx >= 0 ? String(r[imgIdx] || '').trim() : '';
+          const custom = {};
+          rows[0].forEach((colTitle, ci) => {
+            if (ci === nameIdx || ci === priceIdx || ci === imgIdx) return;
+            const val = String(r[ci] || '').trim();
+            if (colTitle && val) custom[colTitle] = val;
+          });
+          imported.push({
+            id: Date.now() + i,
+            section: targetSection,
+            name,
+            price,
+            custom,
+            image: image.startsWith('http') || image.startsWith('data:') ? image : ''
+          });
+        }
+      }
+
+      if (!imported.length) {
+        statusBox.style.color = '#ef4444';
+        statusBox.textContent = '⚠️ لم يتم العثور على صفوف صالحة للاستيراد.';
+        return;
+      }
+
+      if (!appData.sections.includes(targetSection)) {
+        appData.sections.push(targetSection);
+      }
+
+      if (mode === 'replace') {
+        appData.products = appData.products.filter(p => p.section !== targetSection);
+      }
+      appData.products = imported.concat(appData.products);
+      saveLocal();
+
+      statusBox.style.color = '#0f766e';
+      statusBox.textContent = `✅ تم جلب (${imported.length}) عنصر بنجاح من Google Sheets إلى قسم "${targetSection}" وحفظها تلقائياً!`;
+    } catch (err) {
+      statusBox.style.color = '#ef4444';
+      statusBox.textContent = '❌ تعذّر الجلب: ' + err.message;
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
