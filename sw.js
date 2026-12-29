@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aladdin-app-v1';
+const CACHE_NAME = 'aladdin-app-v7';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -19,7 +19,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  if (url.includes('data.json') || url.includes('script.google.com')) return;
+  if (url.includes('data.json') || url.includes('script.google.com') || url.includes('docs.google.com')) return;
   event.respondWith(
     fetch(event.request)
       .then(res => {

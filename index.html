@@ -1911,6 +1911,31 @@
       </div>
       <input type="text" id="custName" placeholder="اسم الزبون (مطلوب) *" required oninput="this.style.borderColor=''">
       <input type="text" id="custPhone" placeholder="المنطقة (مطلوب) *" required oninput="this.style.borderColor=''">
+      <div style="display:flex; gap:6px; align-items:center;" dir="ltr">
+        <div style="display:flex; align-items:center; gap:5px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; padding:0 6px; flex-shrink:0; height:42px; box-sizing:border-box;">
+          <span id="syriaNewFlagIcon" style="display:inline-flex; align-items:center; line-height:0;" title="سوريا">
+            <svg width="24" height="16" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="border-radius:2px; box-shadow:0 0 1px rgba(0,0,0,0.35);">
+              <rect width="900" height="200" y="0" fill="#007A3D"/>
+              <rect width="900" height="200" y="200" fill="#FFFFFF"/>
+              <rect width="900" height="200" y="400" fill="#000000"/>
+              <polygon points="225,245 239,286 282,286 247,312 260,353 225,328 190,353 203,312 168,286 211,286" fill="#CE1126"/>
+              <polygon points="450,245 464,286 507,286 472,312 485,353 450,328 415,353 428,312 393,286 436,286" fill="#CE1126"/>
+              <polygon points="675,245 689,286 732,286 697,312 710,353 675,328 640,353 653,312 618,286 661,286" fill="#CE1126"/>
+            </svg>
+          </span>
+          <select id="custCountryCode" onchange="document.getElementById('syriaNewFlagIcon').style.display=(this.value==='963'?'inline-flex':'none')" style="width:auto; border:none; background:transparent; margin:0; padding:6px 2px; font-weight:700; text-align:center; outline:none;" aria-label="مفتاح الدولة">
+            <option value="963" selected>+963 (سوريا)</option>
+            <option value="90">🇹🇷 +90</option>
+            <option value="961">🇱🇧 +961</option>
+            <option value="962">🇯🇴 +962</option>
+            <option value="964">🇮🇶 +964</option>
+            <option value="966">🇸🇦 +966</option>
+            <option value="971">🇦🇪 +971</option>
+            <option value="20">🇪🇬 +20</option>
+          </select>
+        </div>
+        <input type="tel" id="custMobile" dir="ltr" style="flex:1; margin:0; text-align:left;" placeholder="09XXXXXXXX أو رقم واتساب *" required oninput="this.style.borderColor=''">
+      </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn btn-success" onclick="checkoutWhatsApp()">إرسال واتساب</button>
         <button class="btn" onclick="checkoutPDF()">تحميل PDF</button>
@@ -1925,7 +1950,6 @@
   <div id="printArea" style="display:none;"></div>
 
   <script>
-    const PASS = '125125';
     const STORAGE_KEY = 'ad_store_v6';
     const DEFAULT_SECS = ['توافقيات الجامات', 'توافقيات الكفرات', 'جام 3D'];
     let isAdmin = false;
@@ -1995,28 +2019,53 @@
     }
 
     // الدخول المخفي للإدارة بالضغط 5 مرات متتالية على شعار AD
-    function handleBrandTap() {
+    let adminAuthBusy = false;
+    async function handleBrandTap() {
       if (currentSection) {
         goHome();
       }
-      if (isAdmin) return;
+      if (isAdmin || adminAuthBusy) return;
       brandTapCount++;
       clearTimeout(brandTapTimer);
       brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1600);
       if (brandTapCount >= 5) {
         brandTapCount = 0;
         const p = prompt('أدخل كلمة مرور الإدارة:');
-        if (p === PASS) {
-          isAdmin = true;
-          document.body.classList.add('admin-mode');
-          document.getElementById('igUrlInput').value = appData.instagram;
-          document.getElementById('secColorPicker').value = appData.style.color;
-          try { sessionStorage.setItem('ad_gs_admin_key', p); } catch(e) {}
-          renderAdminWaList();
-          renderInvoices();
-          if (typeof syncInvoicesFromSheets === 'function') syncInvoicesFromSheets(false);
-        } else if (p !== null) {
-          alert('كلمة المرور غير صحيحة');
+        if (p === null) return;
+        const trimmed = p.trim();
+        if (!trimmed) { alert('يرجى إدخال كلمة المرور'); return; }
+        const gsUrl = window.ALADDIN_GS_URL || 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
+        adminAuthBusy = true;
+        const toast = document.getElementById('adSaveToast');
+        if (toast) { toast.textContent = '⏳ جاري التحقق من كلمة المرور...'; toast.classList.add('show'); }
+        try {
+          const res = await fetch(`${gsUrl}?key=${encodeURIComponent(trimmed)}&v=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('تعذّر الاتصال بالخادم');
+          const data = await res.json();
+          if (data && data.ok) {
+            isAdmin = true;
+            document.body.classList.add('admin-mode');
+            document.getElementById('igUrlInput').value = appData.instagram;
+            document.getElementById('secColorPicker').value = appData.style.color;
+            try { sessionStorage.setItem('ad_gs_admin_key', trimmed); } catch(e) {}
+            appData.invoices = Array.isArray(data.invoices) ? data.invoices : [];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            renderAdminWaList();
+            renderInvoices();
+            if (toast) {
+              toast.textContent = `✅ تم الدخول وجلب ${appData.invoices.length} فاتورة`;
+              clearTimeout(toast._authTimer);
+              toast._authTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+            }
+          } else {
+            if (toast) toast.classList.remove('show');
+            alert('كلمة المرور غير صحيحة');
+          }
+        } catch (err) {
+          if (toast) toast.classList.remove('show');
+          alert('تعذّر التحقق من كلمة المرور — تأكد من اتصال الإنترنت وأن صلاحية نشر Google Apps Script مضبوطة على (أي شخص / Anyone).');
+        } finally {
+          adminAuthBusy = false;
         }
       }
     }
@@ -2365,6 +2414,7 @@
         box.innerHTML = `<div class="compat-list">` + list.map(item => `
           <div class="compat-card">
             <button class="del-btn" style="position:static;flex-shrink:0;" onclick="deleteProduct(${item.id})">✕</button>
+            <button class="edit-prod-btn" style="position:static;flex-shrink:0;" title="تعديل" onclick="openEditProduct(${item.id})">✎</button>
             <div class="compat-text">${item.name}</div>
             <button class="copy-mini" onclick="navigator.clipboard.writeText(\`${item.name.replace(/`/g,'')}\`);this.textContent='تم النسخ'">نسخ</button>
           </div>
@@ -2377,6 +2427,7 @@
         return `
           <div class="card">
             <button class="del-btn" onclick="deleteProduct(${p.id})">✕</button>
+            <button class="edit-prod-btn" title="تعديل المنتج" onclick="openEditProduct(${p.id})">✎</button>
             ${p.image ? `<img src="${p.image}" onclick="openZoom('${p.image}')">` : ''}
             <div class="card-body">
               <div>
@@ -2442,6 +2493,17 @@
       document.getElementById('cartTotal').textContent = total;
     }
 
+    function getFormattedCustMobile() {
+      const cc = (document.getElementById('custCountryCode')?.value || '963').replace(/[^0-9]/g, '');
+      const raw = (document.getElementById('custMobile')?.value || '').trim();
+      let digits = raw.replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (raw.startsWith('+') || digits.startsWith(cc)) return '+' + digits;
+      if (digits.startsWith('0')) digits = digits.slice(1);
+      return '+' + cc + digits;
+    }
+
     function validateCustomerFields() {
       const nameEl = document.getElementById('custName');
       const phoneEl = document.getElementById('custPhone');
@@ -2458,6 +2520,14 @@
         alert('الرجاء إدخال المنطقة قبل إرسال الطلب.');
         return false;
       }
+      const mobileEl = document.getElementById('custMobile');
+      const mobileVal = (mobileEl?.value || '').trim();
+      const mobileDigits = mobileVal.replace(/[^0-9]/g, '');
+      if (mobileDigits.length < 8) {
+        if (mobileEl) { mobileEl.style.borderColor = '#ef4444'; mobileEl.focus(); }
+        alert('الرجاء إدخال رقم هاتف / واتساب صحيح (8 أرقام على الأقل) قبل إرسال الطلب.');
+        return false;
+      }
       return true;
     }
 
@@ -2468,7 +2538,11 @@
         id: 'INV-' + String(Date.now()).slice(-6),
         date: new Date().toLocaleString('ar-EG'),
         customer: document.getElementById('custName').value.trim() || 'زبون مباشر',
-        phone: document.getElementById('custPhone').value.trim() || '-',
+        area: document.getElementById('custPhone').value.trim() || '-',
+        mobile: getFormattedCustMobile(),
+        phone: (getFormattedCustMobile()
+          ? `${getFormattedCustMobile()} - ${document.getElementById('custPhone').value.trim() || '-'}`
+          : (document.getElementById('custPhone').value.trim() || '-')),
         items: JSON.parse(JSON.stringify(cart)), total,
         status: 'review'
       };
@@ -2477,6 +2551,8 @@
     }
 
     function checkoutWhatsApp() {
+      if (!cart.length) return alert('السلة فارغة');
+      if (!validateCustomerFields()) return;
       const inv = recordInvoice();
       if (!inv) return alert('السلة فارغة');
       let msg = `*طلب جديد - شركة علاء الدين*
@@ -2485,10 +2561,10 @@
 الهاتف: ${inv.phone}
 ----------
 `;
-      inv.items.forEach(i => { msg += `• ${i.name} | العدد: ${i.qty} | المجموع: ${i.price * i.qty}
+      inv.items.forEach(i => { msg += `• ${i.name} | العدد: ${i.qty}
 `; });
       msg += `----------
-*الإجمالي: ${inv.total}*`;
+(طلب بانتظار التسعير)`;
       cart = []; updateCartBadge(); closeCart();
       openWhatsAppDirectory(msg);
     }
@@ -2585,6 +2661,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;">
             <b>الإجمالي: ${inv.total}</b>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button onclick="sendPricedInvoiceWhatsApp('${inv.id}')" style="padding:4px 10px;border-radius:6px;border:none;background:#25d366;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">💬 إرسال التسعيرة</button>
               <button onclick="archiveInvoiceById('${inv.id}')" style="padding:4px 10px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">✓ تمت</button>
               <button onclick="deleteInvoiceById('${inv.id}', 'إلغاء')" style="padding:4px 10px;border-radius:6px;border:none;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">✕ أُلغيت</button>
               <button onclick='printInvoiceObj(${JSON.stringify(inv)})' style="padding:4px 9px;border-radius:6px;border:1px solid #0f172a;background:#fff;cursor:pointer;font-size:11px;font-weight:700;">PDF</button>
@@ -4153,6 +4230,7 @@ function launchWhatsApp(num) {
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <span style="color:#64748b;font-size:10.5px;">${esc(inv.date)}</span>
+                <button type="button" onclick="sendPricedInvoiceWhatsApp('${esc(inv.id)}')" style="padding:2px 8px;border-radius:6px;border:none;background:#25d366;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">💬 تسعيرة</button>
                 <button type="button" onclick='printInvoiceObj(${JSON.stringify(inv)})' style="padding:2px 8px;border-radius:6px;border:1px solid #2b1e38;background:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">PDF</button>
                 <button type="button" onclick="deleteInvoiceById('${esc(inv.id)}', 'حذف')" style="padding:2px 8px;border-radius:6px;border:none;background:#ef4444;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">حذف</button>
               </div>
@@ -4199,7 +4277,7 @@ function launchWhatsApp(num) {
 </script>
 <script>
 (function setupGoogleSheetsSync() {
-  const GS_INVOICES_URL = 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
+  const GS_INVOICES_URL = window.ALADDIN_GS_URL = 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
   const priceTimers = {};
 
   function getAdminKey() {
@@ -4257,6 +4335,43 @@ function launchWhatsApp(num) {
       if (showToast) alert('تعذّر جلب الفواتير من Google Sheets: ' + err.message);
     }
   };
+
+  // إرسال الفاتورة المسعّرة للزبون عبر واتساب بعد تحديد الأسعار
+  window.sendPricedInvoiceWhatsApp = function (invId) {
+    if (!isAdmin) return;
+    const inv = (appData.invoices || []).find(i => i.id === invId);
+    if (!inv) return;
+    let msg = `*تسعيرة طلب - شركة علاء الدين*\n`;
+    msg += `فاتورة: ${inv.id}\n`;
+    msg += `الزبون: ${inv.customer || 'زبون مباشر'}\n`;
+    msg += `----------\n`;
+    (inv.items || []).forEach(it => {
+      const p = parseFloat(it.price) || 0;
+      const q = parseFloat(it.qty) || 0;
+      const sub = Math.round(p * q * 100) / 100;
+      msg += `• ${it.name} | العدد: ${q} | السعر: ${p} | المجموع: ${sub}\n`;
+    });
+    msg += `----------\n`;
+    msg += `*الإجمالي النهائي: ${inv.total || 0}*\n`;
+    msg += `يرجى تأكيد الموافقة على التسعيرة لاعتماد الطلب.`;
+    let digits = String(inv.mobile || inv.phone || '').replace(/[^0-9]/g, '');
+    if (digits.length === 10 && digits.startsWith('09')) {
+      digits = '963' + digits.slice(1);
+    }
+    const waUrl = digits.length >= 8
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank', 'noopener');
+  };
+
+  // تحديث تلقائي هادئ للفواتير كل 60 ثانية أثناء فتح لوحة الإدارة
+  setInterval(() => {
+    try {
+      if (isAdmin && !document.hidden && getAdminKey() && typeof window.syncInvoicesFromSheets === 'function') {
+        window.syncInvoicesFromSheets(false);
+      }
+    } catch (e) {}
+  }, 60000);
 
   // 1. عند تسجيل أي فاتورة جديدة من أي زبون -> أرسلها بالخلفية فوراً للشيت
   const _origRecordInvoice = window.recordInvoice;
@@ -4901,7 +5016,7 @@ function launchWhatsApp(num) {
 
 <script id="invoice-item-del-last-price-script">
 (function setupInvoiceItemDeleteAndLastPrice() {
-  const GS_URL = 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
+  const GS_URL = window.ALADDIN_GS_URL || 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
 
   function esc(str) {
     return String(str || '').replace(/[&<>"']/g, c => ({
@@ -5009,6 +5124,7 @@ function launchWhatsApp(num) {
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;">
               <b>الإجمالي: ${inv.total}</b>
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button onclick="sendPricedInvoiceWhatsApp('${esc(inv.id)}')" style="padding:4px 10px;border-radius:6px;border:none;background:#25d366;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">💬 إرسال التسعيرة</button>
                 <button onclick="archiveInvoiceById('${esc(inv.id)}')" style="padding:4px 10px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">✓ تمت</button>
                 <button onclick="deleteInvoiceById('${esc(inv.id)}', 'إلغاء')" style="padding:4px 10px;border-radius:6px;border:none;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;font-size:11px;">✕ أُلغيت</button>
                 <button onclick='printInvoiceObj(${JSON.stringify(inv)})' style="padding:4px 9px;border-radius:6px;border:1px solid #0f172a;background:#fff;cursor:pointer;font-size:11px;font-weight:700;">PDF</button>
@@ -5496,6 +5612,7 @@ function launchWhatsApp(num) {
               style="background:${out ? '#16a34a' : '#dc2626'};color:#fff;">
               ${out ? 'إعادة توفير' : 'نفذت'}
             </button>
+            <button type="button" class="jam3d-mini-btn" onclick="openEditProduct(${item.id})" style="background:#dbeafe;color:#1d4ed8;">تعديل</button>
             <button type="button" class="jam3d-mini-btn" onclick="deleteProduct(${item.id})" style="background:#fee2e2;color:#dc2626;">حذف</button>
           </div>
         </div>
@@ -5506,6 +5623,293 @@ function launchWhatsApp(num) {
   };
 
   if (typeof window.renderSectionsGrid === 'function') window.renderSectionsGrid();
+})();
+</script>
+
+
+<style id="edit-product-modal-styles">
+  .edit-prod-btn {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 40px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    box-shadow: 0 2px 6px rgba(37,99,235,0.35);
+  }
+  body.admin-mode .edit-prod-btn { display: flex; }
+  .edit-prod-btn:active { transform: scale(0.92); }
+
+  #editProductModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+  }
+  #editProductModal.open { display: flex; }
+  .ep-box {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    direction: rtl;
+    font-family: inherit;
+  }
+  .ep-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .ep-head h3 { margin: 0; font-size: 16px; color: #0f172a; }
+  .ep-close {
+    background: #fee2e2;
+    color: #ef4444;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ep-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin: 10px 0 4px;
+  }
+  .ep-box input[type="text"],
+  .ep-box input[type="number"],
+  .ep-box select,
+  .ep-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  .ep-img-preview {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ep-img-preview img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+  }
+  .ep-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .ep-actions button {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-weight: 800;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .ep-save { background: #16a34a; color: #fff; }
+  .ep-cancel { background: #e2e8f0; color: #0f172a; }
+</style>
+
+<div id="editProductModal" onclick="if(event.target===this) closeEditProductModal()">
+  <div class="ep-box">
+    <div class="ep-head">
+      <h3>✎ تعديل المنتج</h3>
+      <button type="button" class="ep-close" onclick="closeEditProductModal()">✕</button>
+    </div>
+    <input type="hidden" id="epProdId">
+    <label>القسم:</label>
+    <select id="epSection" onchange="refreshEditProductMode()"></select>
+
+    <div id="epCompatWrap" style="display:none;">
+      <label>الأجهزة المتوافقة / نص البطاقة:</label>
+      <textarea id="epCompatText" rows="4"></textarea>
+    </div>
+
+    <div id="epRegularWrap">
+      <label>اسم المنتج:</label>
+      <input type="text" id="epName" placeholder="اسم المنتج">
+
+      <label>السعر:</label>
+      <input type="number" step="any" min="0" id="epPrice" placeholder="0">
+
+      <div id="epDynamicFields"></div>
+
+      <label>تغيير الصورة (اختياري):</label>
+      <input type="file" id="epFile" accept="image/*" style="font-size:12px;">
+      <div class="ep-img-preview" id="epImgPreviewBox" style="display:none;">
+        <img id="epImgPreview" src="" alt="">
+        <button type="button" onclick="markRemoveEditImage()" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">إزالة الصورة</button>
+      </div>
+    </div>
+
+    <div class="ep-actions">
+      <button type="button" class="ep-save" onclick="saveEditedProduct()">✓ حفظ التعديلات</button>
+      <button type="button" class="ep-cancel" onclick="closeEditProductModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script id="edit-product-script">
+(function setupEditProductFeature() {
+  let removeImgFlag = false;
+  let currentEditingItem = null;
+
+  function renderEditDynamicFields(sec, customVals) {
+    const box = document.getElementById('epDynamicFields');
+    if (!box) return;
+    const fields = (appData.sectionFields && appData.sectionFields[sec]) || [];
+    const custom = customVals || {};
+    box.innerHTML = fields.map(f => {
+      const safeName = String(f).replace(/"/g, '&quot;');
+      const safeVal = String(custom[f] || '').replace(/"/g, '&quot;');
+      return `<label>${f}:</label><input type="text" class="ep-dyn-field" data-fname="${safeName}" value="${safeVal}" placeholder="${safeName}">`;
+    }).join('');
+  }
+
+  window.refreshEditProductMode = function () {
+    const sec = document.getElementById('epSection').value;
+    const compat = typeof isCompatSection === 'function' && isCompatSection(sec);
+    document.getElementById('epCompatWrap').style.display = compat ? 'block' : 'none';
+    document.getElementById('epRegularWrap').style.display = compat ? 'none' : 'block';
+    if (!compat && currentEditingItem) {
+      renderEditDynamicFields(sec, currentEditingItem.custom || {});
+    }
+  };
+
+  window.markRemoveEditImage = function () {
+    removeImgFlag = true;
+    document.getElementById('epImgPreviewBox').style.display = 'none';
+    document.getElementById('epImgPreview').src = '';
+    document.getElementById('epFile').value = '';
+  };
+
+  window.openEditProduct = function (id) {
+    if (!isAdmin) return;
+    const prod = (appData.products || []).find(p => String(p.id) === String(id));
+    if (!prod) return;
+    currentEditingItem = prod;
+    removeImgFlag = false;
+
+    document.getElementById('epProdId').value = prod.id;
+    const secSel = document.getElementById('epSection');
+    secSel.innerHTML = (appData.sections || []).map(s => `<option value="${String(s).replace(/"/g, '&quot;')}">${s}</option>`).join('');
+    secSel.value = prod.section || (appData.sections && appData.sections[0]) || '';
+
+    const isCompat = (typeof isCompatSection === 'function' && isCompatSection(prod.section)) || !!prod.isCompat;
+    document.getElementById('epCompatText').value = prod.name || '';
+    document.getElementById('epName').value = prod.name || '';
+    document.getElementById('epPrice').value = prod.price !== undefined ? prod.price : '';
+    document.getElementById('epFile').value = '';
+
+    const prevBox = document.getElementById('epImgPreviewBox');
+    const prevImg = document.getElementById('epImgPreview');
+    if (prod.image) {
+      prevImg.src = prod.image;
+      prevBox.style.display = 'flex';
+    } else {
+      prevImg.src = '';
+      prevBox.style.display = 'none';
+    }
+
+    document.getElementById('epCompatWrap').style.display = isCompat ? 'block' : 'none';
+    document.getElementById('epRegularWrap').style.display = isCompat ? 'none' : 'block';
+    if (!isCompat) {
+      renderEditDynamicFields(secSel.value, prod.custom || {});
+    }
+
+    document.getElementById('editProductModal').classList.add('open');
+  };
+
+  window.closeEditProductModal = function () {
+    document.getElementById('editProductModal').classList.remove('open');
+    currentEditingItem = null;
+    removeImgFlag = false;
+  };
+
+  window.saveEditedProduct = async function () {
+    if (!isAdmin) return;
+    const id = document.getElementById('epProdId').value;
+    const prod = (appData.products || []).find(p => String(p.id) === String(id));
+    if (!prod) return;
+
+    const newSec = document.getElementById('epSection').value;
+    const isCompat = typeof isCompatSection === 'function' && isCompatSection(newSec);
+    prod.section = newSec;
+
+    if (isCompat) {
+      const text = document.getElementById('epCompatText').value.trim();
+      if (!text) return alert('اكتب الأجهزة المتوافقة أولاً');
+      prod.name = text;
+      prod.isCompat = true;
+    } else {
+      const name = document.getElementById('epName').value.trim();
+      if (!name) return alert('أدخل اسم المنتج');
+      const price = Math.max(0, parseFloat(document.getElementById('epPrice').value) || 0);
+      prod.name = name;
+      prod.price = price;
+      delete prod.isCompat;
+
+      const custom = Object.assign({}, prod.custom || {});
+      document.querySelectorAll('.ep-dyn-field').forEach(inp => {
+        const key = inp.dataset.fname;
+        const val = inp.value.trim();
+        if (val) custom[key] = val;
+        else delete custom[key];
+      });
+      prod.custom = custom;
+
+      const fileInput = document.getElementById('epFile');
+      if (fileInput.files && fileInput.files.length) {
+        prod.image = await compressImage(fileInput.files[0], 550, 0.72);
+      } else if (removeImgFlag) {
+        prod.image = '';
+      }
+    }
+
+    saveLocal();
+    if (typeof renderSectionsGrid === 'function') renderSectionsGrid();
+    if (typeof renderInsideSection === 'function') renderInsideSection();
+    closeEditProductModal();
+
+    const t = document.getElementById('adSaveToast');
+    if (t) {
+      t.textContent = '✓ تم حفظ تعديل المنتج بنجاح';
+      t.classList.add('show');
+      clearTimeout(t._editProdTimer);
+      t._editProdTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  };
 })();
 </script>
 
