@@ -1789,6 +1789,24 @@
           </div>
         </div>
 
+        <div class="box-group" style="border-color:#93c5fd;background:#eff6ff;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <h4 style="margin:0;color:#1e3a8a;">✈️ تنبيهات تيليجرام الفورية للمدير</h4>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;color:#1e3a8a;">
+              <input type="checkbox" id="tgAlertEnabledChk" style="width:16px;height:16px;accent-color:#0284c7;">
+              تفعيل
+            </label>
+          </div>
+          <p style="font-size:11px;color:#334155;margin:0 0 8px;line-height:1.5;">تصل إليك رسالة فورية على تيليجرام كلما أرسل زبون رسالة جديدة حتى لو كان التطبيق مغلقًا تمامًا.</p>
+          <input type="text" id="tgBotTokenInput" placeholder="Telegram Bot Token (من @BotFather)" dir="ltr" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:6px;background:#fff;">
+          <input type="text" id="tgChatIdInput" placeholder="Telegram Chat ID (من @userinfobot)" dir="ltr" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:8px;background:#fff;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="saveTelegramSettings()" style="background:#0284c7;padding:7px 14px;font-size:12px;border-radius:10px;">حفظ إعدادات تيليجرام</button>
+            <button type="button" onclick="testTelegramAlert()" style="background:#fff;color:#0284c7;border:1px solid #0284c7;padding:6px 12px;font-size:12px;font-weight:700;border-radius:10px;cursor:pointer;">إرسال رسالة تجريبية</button>
+            <span id="tgSaveStatus" style="font-size:11.5px;color:#475569;"></span>
+          </div>
+        </div>
+
         <div class="box-group">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <h4 style="margin:0;">💬 محادثات الزبائن المباشرة</h4>
@@ -1809,8 +1827,11 @@
               <div id="adminChatMessages" class="chat-messages-area">
                 <div style="text-align:center;color:#94a3b8;font-size:12.5px;margin:auto;">اختر محادثة من القائمة لعرض الرسائل والرد مباشرة.</div>
               </div>
+              <div id="adminTypingBar" class="chat-typing-bar" style="display:none;"><span>الزبون يكتب الآن</span><span class="typing-dots"><i></i><i></i><i></i></span></div>
+              <div id="adminRecBar" class="chat-rec-bar" style="display:none;"><span class="rec-dot"></span><span id="adminRecTimer">0:00</span><span style="flex:1;font-size:11.5px;opacity:.8;">جاري التسجيل...</span><button type="button" onclick="cancelVoiceRecord()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">إلغاء</button><button type="button" onclick="stopAndSendVoiceRecord()" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;cursor:pointer;">إرسال</button></div>
               <div id="adminChatInputBar" style="display:none;gap:6px;padding:8px;border-top:1px solid #e2e8f0;background:#fff;border-radius:0 0 10px 10px;">
                 <input type="text" id="adminChatInput" placeholder="اكتب ردك للزبون..." style="flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();sendAdminChatReply();}">
+                <button type="button" id="adminMicBtn" class="chat-mic-btn" onclick="toggleVoiceRecord('admin')" title="تسجيل رسالة صوتية">🎤</button>
                 <button type="button" onclick="sendAdminChatReply()" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">إرسال</button>
               </div>
             </div>
@@ -6800,8 +6821,11 @@ function launchWhatsApp(num) {
         أهلًا بك! اكتب رسالتك أو استفسارك بالأسفل وسيرد عليك فريقنا مباشرةً هنا.
       </div>
     </div>
+    <div id="custTypingBar" class="chat-typing-bar" style="display:none;"><span>الإدارة تكتب الآن</span><span class="typing-dots"><i></i><i></i><i></i></span></div>
+    <div id="custRecBar" class="chat-rec-bar" style="display:none;"><span class="rec-dot"></span><span id="custRecTimer">0:00</span><span style="flex:1;font-size:11.5px;opacity:.8;">جاري التسجيل...</span><button type="button" onclick="cancelVoiceRecord()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">إلغاء</button><button type="button" onclick="stopAndSendVoiceRecord()" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;cursor:pointer;">إرسال</button></div>
     <div class="live-chat-input-bar">
       <input type="text" id="custChatInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendCustomerChatMsg();}">
+      <button type="button" id="custMicBtn" class="chat-mic-btn" onclick="toggleVoiceRecord('customer')" title="تسجيل رسالة صوتية">🎤</button>
       <button type="button" id="custChatSendBtn" class="live-chat-send-btn" onclick="sendCustomerChatMsg()">إرسال</button>
     </div>
   </div>
@@ -6904,26 +6928,32 @@ function launchWhatsApp(num) {
   }
 
   function setCustBadge(n) {
-    const b = document.getElementById("floatingChatBadge");
-    if (!b) return;
     const count = Number(n) || 0;
-    if (count > 0) {
-      b.textContent = count > 9 ? "9+" : String(count);
-      b.style.display = "inline-flex";
-    } else {
-      b.style.display = "none";
+    const txt = count > 9 ? "9+" : String(count);
+    const b = document.getElementById("floatingChatBadge");
+    if (b) {
+      b.textContent = txt;
+      b.style.display = count > 0 ? "inline-flex" : "none";
+    }
+    const nb = document.getElementById("bnavChatBadge");
+    if (nb && !document.body.classList.contains("admin-mode")) {
+      nb.textContent = txt;
+      nb.classList.toggle("show", count > 0);
     }
   }
 
   function setAdminBadge(n) {
-    const b = document.getElementById("adminChatsBadge");
-    if (!b) return;
     const count = Number(n) || 0;
-    if (count > 0) {
-      b.textContent = count > 99 ? "99+" : String(count);
-      b.style.display = "inline-block";
-    } else {
-      b.style.display = "none";
+    const txt = count > 99 ? "99+" : String(count);
+    const b = document.getElementById("adminChatsBadge");
+    if (b) {
+      b.textContent = txt;
+      b.style.display = count > 0 ? "inline-block" : "none";
+    }
+    const nb = document.getElementById("bnavChatBadge");
+    if (nb && document.body.classList.contains("admin-mode")) {
+      nb.textContent = txt;
+      nb.classList.toggle("show", count > 0);
     }
   }
 
@@ -6937,9 +6967,15 @@ function launchWhatsApp(num) {
     box.innerHTML = msgs.map(m => {
       const cls = m.sender === "customer" ? "from-me" : (m.sender === "auto" ? "from-auto" : "from-other");
       const label = m.sender === "customer" ? "أنت" : (m.sender === "auto" ? "🤖 رد تلقائي" : "الإدارة");
+      const contentHtml = m.audio
+        ? '<audio controls preload="metadata" class="chat-audio-player" src="' + String(m.audio).replace(/"/g, '&quot;') + '"></audio>' + (m.text ? '<div style="margin-top:4px;">' + escapeChatHtml(m.text) + '</div>' : '')
+        : escapeChatHtml(m.text);
+      const tickHtml = m.sender === "customer"
+        ? (m.read ? ' <span class="chat-tick read" title="تمت القراءة">✓✓</span>' : ' <span class="chat-tick" title="تم الإرسال">✓</span>')
+        : '';
       return '<div class="chat-bubble ' + cls + '">' +
-        escapeChatHtml(m.text) +
-        '<span class="chat-bubble-meta">' + label + ' • ' + formatChatTime(m.ts) + '</span>' +
+        contentHtml +
+        '<span class="chat-bubble-meta">' + label + ' • ' + formatChatTime(m.ts) + tickHtml + '</span>' +
         '</div>';
     }).join("");
     box.scrollTop = box.scrollHeight;
@@ -7134,9 +7170,15 @@ function launchWhatsApp(num) {
     box.innerHTML = msgs.map(m => {
       const cls = m.sender === "admin" ? "from-me" : (m.sender === "auto" ? "from-auto" : "from-other");
       const label = m.sender === "admin" ? "أنت (الإدارة)" : (m.sender === "auto" ? "🤖 رد تلقائي" : "الزبون");
+      const contentHtml = m.audio
+        ? '<audio controls preload="metadata" class="chat-audio-player" src="' + String(m.audio).replace(/"/g, '&quot;') + '"></audio>' + (m.text ? '<div style="margin-top:4px;">' + escapeChatHtml(m.text) + '</div>' : '')
+        : escapeChatHtml(m.text);
+      const tickHtml = m.sender === "admin"
+        ? (m.read ? ' <span class="chat-tick read" title="تمت القراءة">✓✓</span>' : ' <span class="chat-tick" title="تم الإرسال">✓</span>')
+        : '';
       return '<div class="chat-bubble ' + cls + '">' +
-        escapeChatHtml(m.text) +
-        '<span class="chat-bubble-meta">' + label + ' • ' + formatChatTime(m.ts) + '</span>' +
+        contentHtml +
+        '<span class="chat-bubble-meta">' + label + ' • ' + formatChatTime(m.ts) + tickHtml + '</span>' +
         '</div>';
     }).join("");
     box.scrollTop = box.scrollHeight;
@@ -7942,16 +7984,7 @@ function launchWhatsApp(num) {
       if (n > 0) { nDst.textContent = n > 99 ? "99+" : String(n); nDst.classList.add("show"); }
       else { nDst.classList.remove("show"); }
     }
-    // Chat badge
-    const chSrc = document.getElementById("floatingChatBadge");
-    const chDst = document.getElementById("bnavChatBadge");
-    if (chDst && chSrc) {
-      const visible = chSrc.style.display !== "none";
-      const txt = (chSrc.textContent || "0").trim();
-      const n = visible ? (txt === "9+" ? 10 : (parseInt(txt, 10) || 0)) : 0;
-      if (n > 0) { chDst.textContent = txt; chDst.classList.add("show"); }
-      else { chDst.classList.remove("show"); }
-    }
+    // Chat badge is managed directly by Firebase listeners for both customer & admin
     updateFavBadges();
   }
 
@@ -8320,6 +8353,685 @@ function launchWhatsApp(num) {
   window.addEventListener("load", function() {
     setTimeout(showBanner, 900);
   });
+})();
+</script>
+
+
+<script id="v17-alerts-telegram-script">
+(function() {
+  let lastAdminUnreadTotal = null;
+  let lastCustUnreadCount = null;
+  let adminWatcherActive = false;
+
+  function getDbSafe() {
+    if (typeof firebase === "undefined" || !firebase.firestore) return null;
+    try {
+      if (!firebase.apps || firebase.apps.length === 0) return null;
+      return firebase.firestore();
+    } catch (e) { return null; }
+  }
+
+  function playSoftBeep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(820, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch (e) {}
+  }
+
+  function showLiveAlertToast(title, msg, onTap) {
+    let t = document.getElementById("adLiveMsgToast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "adLiveMsgToast";
+      t.style.cssText = "position:fixed;top:14px;left:12px;right:12px;max-width:420px;margin:0 auto;background:#1e1b4b;color:#fff;padding:12px 14px;border-radius:14px;z-index:10060;box-shadow:0 12px 30px rgba(0,0,0,0.32);border:1px solid rgba(255,255,255,0.2);cursor:pointer;direction:rtl;display:none;";
+      document.body.appendChild(t);
+    }
+    t.innerHTML = '<div style="font-size:13px;font-weight:900;margin-bottom:2px;">' + title + '</div>' +
+      '<div style="font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + msg + '</div>';
+    t.onclick = function() {
+      t.style.display = "none";
+      if (typeof onTap === "function") onTap();
+    };
+    t.style.display = "block";
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.display = "none"; }, 6500);
+  }
+
+  function escapeSimple(s) {
+    return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  }
+
+  // Telegram Settings (saved in Firestore settings/telegram)
+  async function loadTelegramSettings() {
+    const db = getDbSafe();
+    if (!db) return null;
+    try {
+      const doc = await db.collection("settings").doc("telegram").get();
+      if (!doc.exists) return null;
+      return doc.data() || null;
+    } catch (e) { return null; }
+  }
+
+  window.saveTelegramSettings = async function() {
+    const db = getDbSafe();
+    const st = document.getElementById("tgSaveStatus");
+    if (!db) { if (st) st.textContent = "تعذر الاتصال بـ Firebase"; return; }
+    const enabled = Boolean(document.getElementById("tgAlertEnabledChk")?.checked);
+    const botToken = (document.getElementById("tgBotTokenInput")?.value || "").trim();
+    const chatId = (document.getElementById("tgChatIdInput")?.value || "").trim();
+    try {
+      await db.collection("settings").doc("telegram").set({
+        enabled, botToken, chatId, updatedAt: Date.now()
+      }, { merge: true });
+      if (st) { st.textContent = "✓ تم حفظ إعدادات تيليجرام"; st.style.color = "#15803d"; }
+      setTimeout(() => { if (st) st.textContent = ""; }, 3500);
+    } catch (e) {
+      if (st) { st.textContent = "فشل الحفظ"; st.style.color = "#b91c1c"; }
+    }
+  };
+
+  window.testTelegramAlert = async function() {
+    const botToken = (document.getElementById("tgBotTokenInput")?.value || "").trim();
+    const chatId = (document.getElementById("tgChatIdInput")?.value || "").trim();
+    const st = document.getElementById("tgSaveStatus");
+    if (!botToken || !chatId) {
+      if (st) { st.textContent = "أدخل Bot Token و Chat ID أولًا"; st.style.color = "#b91c1c"; }
+      return;
+    }
+    try {
+      const res = await fetch("https://api.telegram.org/bot" + encodeURIComponent(botToken) + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: "✅ تم ربط تنبيهات متجر شركة علاء الدين بنجاح!\nستصلك إشعارات رسائل الزبائن هنا فورًا."
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        if (st) { st.textContent = "✓ وصلت الرسالة التجريبية إلى تيليجرام!"; st.style.color = "#15803d"; }
+      } else {
+        if (st) { st.textContent = "تأكد من Bot Token و Chat ID"; st.style.color = "#b91c1c"; }
+      }
+    } catch (e) {
+      if (st) { st.textContent = "تعذر الاتصال بـ Telegram API"; st.style.color = "#b91c1c"; }
+    }
+  };
+
+  async function notifyTelegramNewCustomerMsg(custName, custPhone, text) {
+    const cfg = await loadTelegramSettings();
+    if (!cfg || !cfg.enabled || !cfg.botToken || !cfg.chatId) return;
+    const bodyText = "💬 رسالة جديدة في متجر علاء الدين\n" +
+      "الزبون: " + (custName || "زبون") + (custPhone ? " (" + custPhone + ")" : "") + "\n" +
+      "الرسالة: " + (text || "");
+    try {
+      await fetch("https://api.telegram.org/bot" + encodeURIComponent(cfg.botToken) + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: cfg.chatId, text: bodyText })
+      });
+    } catch (e) {}
+  }
+
+  // Wrap sendCustomerChatMsg to trigger Telegram alert immediately
+  const _origCustSend = window.sendCustomerChatMsg;
+  if (typeof _origCustSend === "function") {
+    window.sendCustomerChatMsg = async function() {
+      const text = (document.getElementById("custChatInput")?.value || "").trim();
+      const name = (document.getElementById("chatCustNameInput")?.value || "").trim() || "زبون";
+      const phone = (document.getElementById("chatCustPhoneInput")?.value || "").trim();
+      await _origCustSend.apply(this, arguments);
+      if (text) {
+        notifyTelegramNewCustomerMsg(name, phone, text);
+      }
+    };
+  }
+
+  // Wrap openAdminChatsTab to populate Telegram fields
+  const _origOpenAdminChats = window.openAdminChatsTab;
+  if (typeof _origOpenAdminChats === "function") {
+    window.openAdminChatsTab = async function() {
+      await _origOpenAdminChats.apply(this, arguments);
+      const cfg = await loadTelegramSettings();
+      if (cfg) {
+        const chk = document.getElementById("tgAlertEnabledChk");
+        const tk = document.getElementById("tgBotTokenInput");
+        const cid = document.getElementById("tgChatIdInput");
+        if (chk) chk.checked = Boolean(cfg.enabled);
+        if (tk && !tk.value) tk.value = cfg.botToken || "";
+        if (cid && !cid.value) cid.value = cfg.chatId || "";
+      }
+    };
+  }
+
+  // Start background admin watcher whenever admin-mode is active (even OUTSIDE admin panel!)
+  function startAdminBackgroundWatcher() {
+    if (adminWatcherActive) return;
+    if (!document.body.classList.contains("admin-mode")) return;
+    const db = getDbSafe();
+    if (!db) {
+      setTimeout(startAdminBackgroundWatcher, 1000);
+      return;
+    }
+    adminWatcherActive = true;
+    db.collection("chats").orderBy("updatedAt", "desc").onSnapshot(snap => {
+      const chats = snap.docs.map(d => Object.assign({ chatId: d.id }, d.data() || {}));
+      const totalUnread = chats.reduce((s, c) => s + (Number(c.unreadAdmin) || 0), 0);
+
+      // Update bottom nav & admin tab badge directly
+      const txt = totalUnread > 99 ? "99+" : String(totalUnread);
+      const bAdmin = document.getElementById("adminChatsBadge");
+      if (bAdmin) { bAdmin.textContent = txt; bAdmin.style.display = totalUnread > 0 ? "inline-block" : "none"; }
+      const bNav = document.getElementById("bnavChatBadge");
+      if (bNav) { bNav.textContent = txt; bNav.classList.toggle("show", totalUnread > 0); }
+
+      if (lastAdminUnreadTotal !== null && totalUnread > lastAdminUnreadTotal) {
+        const newest = chats.find(c => (Number(c.unreadAdmin) || 0) > 0) || chats[0];
+        const title = "💬 رسالة جديدة من " + escapeSimple(newest ? newest.name : "زبون");
+        const preview = escapeSimple(newest ? newest.lastMessage : "افتح المحادثات للرد");
+        playSoftBeep();
+        showLiveAlertToast(title, preview, () => {
+          const btn = document.getElementById("tabChatsBtn");
+          if (btn && typeof switchAdminTab === "function") {
+            switchAdminTab("tabChats", btn);
+            if (typeof openAdminChatsTab === "function") openAdminChatsTab();
+          }
+          if (newest && typeof selectAdminChat === "function") selectAdminChat(newest.chatId);
+        });
+        if (typeof sendPhoneSystemNotification === "function") {
+          sendPhoneSystemNotification("رسالة جديدة من " + (newest ? newest.name : "زبون"), newest ? newest.lastMessage : "");
+        }
+      }
+      lastAdminUnreadTotal = totalUnread;
+    }, () => {});
+  }
+
+  // Also ensure customer unread badge + OS notification always fires reliably
+  function watchCustomerUnreadBadge() {
+    const uid = localStorage.getItem("ad_chat_uid_v1");
+    if (!uid || document.body.classList.contains("admin-mode")) return;
+    const db = getDbSafe();
+    if (!db) { setTimeout(watchCustomerUnreadBadge, 1200); return; }
+    db.collection("chats").doc(uid).onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data() || {};
+      const unread = Number(d.unreadCustomer) || 0;
+      const txt = unread > 9 ? "9+" : String(unread);
+      const bNav = document.getElementById("bnavChatBadge");
+      if (bNav && !document.body.classList.contains("admin-mode")) {
+        bNav.textContent = txt;
+        bNav.classList.toggle("show", unread > 0);
+      }
+      if (lastCustUnreadCount !== null && unread > lastCustUnreadCount) {
+        const modalOpen = document.getElementById("liveChatModal")?.classList.contains("open");
+        if (!modalOpen) {
+          playSoftBeep();
+          showLiveAlertToast("💬 رد جديد من إدارة علاء الدين", escapeSimple(d.lastMessage || "اضغط لقراءة الرد"), () => {
+            if (typeof openLiveChatModal === "function") openLiveChatModal();
+          });
+          if (typeof sendPhoneSystemNotification === "function") {
+            sendPhoneSystemNotification("رد جديد من شركة علاء الدين", d.lastMessage || "");
+          }
+        }
+      }
+      lastCustUnreadCount = unread;
+    }, () => {});
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(() => {
+      startAdminBackgroundWatcher();
+      watchCustomerUnreadBadge();
+    }, 1000);
+    // Watch body.class for when admin logs in dynamically
+    const classObs = new MutationObserver(() => {
+      if (document.body.classList.contains("admin-mode")) {
+        startAdminBackgroundWatcher();
+      }
+    });
+    classObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  });
+})();
+</script>
+
+
+<style id="v19-chat-pro-style">
+  .chat-mic-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform .15s, background .15s;
+  }
+  .chat-mic-btn:active { transform: scale(0.9); }
+  .chat-mic-btn.recording {
+    background: #fee2e2;
+    border-color: #ef4444;
+    animation: recPulse 1s infinite;
+  }
+  .chat-typing-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .typing-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5b3a7a;
+    display: inline-block;
+    animation: typingBounce 1.2s infinite ease-in-out;
+  }
+  .typing-dots i:nth-child(2) { animation-delay: 0.16s; }
+  .typing-dots i:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+  .chat-rec-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fff1f2;
+    border-top: 1px solid #fecdd3;
+    color: #9f1239;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .rec-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ef4444;
+    animation: recPulse 0.9s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes recPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+  .chat-tick {
+    font-size: 11px;
+    font-weight: 900;
+    opacity: 0.72;
+    letter-spacing: -2px;
+    margin-right: 3px;
+  }
+  .chat-tick.read {
+    color: #38bdf8;
+    opacity: 1;
+  }
+  .chat-bubble.from-me .chat-tick.read {
+    color: #7dd3fc;
+  }
+  .chat-audio-player {
+    width: 210px;
+    max-width: 100%;
+    height: 36px;
+    display: block;
+    border-radius: 999px;
+  }
+</style>
+
+<script id="v19-chat-pro-script">
+(function() {
+  let activeRecorder = null;
+  let activeStream = null;
+  let recChunks = [];
+  let recRole = null;
+  let recStartTs = 0;
+  let recInterval = null;
+  let recCancelled = false;
+  let lastCustTypingPush = 0;
+  let lastAdminTypingPush = 0;
+  let custTypingClearTimer = null;
+  let adminTypingClearTimer = null;
+  let unsubAdminTyping = null;
+
+  function getDbPro() {
+    if (typeof firebase === "undefined" || !firebase.firestore) return null;
+    try {
+      if (!firebase.apps || firebase.apps.length === 0) return null;
+      return firebase.firestore();
+    } catch (e) { return null; }
+  }
+
+  function getCustUid() {
+    return localStorage.getItem("ad_chat_uid_v1") || "";
+  }
+
+  function getCurrentAdminChatId() {
+    const hdr = document.getElementById("adminChatHeader");
+    if (!hdr || hdr.style.display === "none") return "";
+    const active = document.querySelector(".admin-chat-item.active");
+    return active ? (active.getAttribute("data-chat-id") || "") : "";
+  }
+
+  function fmtDur(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    return m + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  // --- READ RECEIPTS ---
+  async function markUnreadMessagesRead(chatId, senderToMark) {
+    const db = getDbPro();
+    if (!db || !chatId) return;
+    try {
+      const snap = await db.collection("chats").doc(chatId).collection("messages")
+        .where("sender", "==", senderToMark)
+        .get();
+      const batch = db.batch();
+      let changed = 0;
+      snap.docs.forEach(d => {
+        const data = d.data() || {};
+        if (!data.read) {
+          batch.update(d.ref, { read: true });
+          changed++;
+        }
+      });
+      if (changed > 0) await batch.commit();
+    } catch (e) {}
+  }
+
+  // Hook openLiveChatModal to mark admin messages read + watch admin typing
+  const _origOpenCust = window.openLiveChatModal;
+  if (typeof _origOpenCust === "function") {
+    window.openLiveChatModal = function() {
+      _origOpenCust.apply(this, arguments);
+      setTimeout(() => {
+        const uid = getCustUid();
+        if (uid) {
+          markUnreadMessagesRead(uid, "admin");
+          subscribeCustTypingView(uid);
+        }
+      }, 400);
+    };
+  }
+
+  // Hook selectAdminChat to mark customer messages read + watch customer typing
+  const _origSelAdmin = window.selectAdminChat;
+  if (typeof _origSelAdmin === "function") {
+    window.selectAdminChat = async function(chatId) {
+      await _origSelAdmin.apply(this, arguments);
+      if (chatId) {
+        markUnreadMessagesRead(chatId, "customer");
+        subscribeAdminTypingView(chatId);
+      }
+    };
+  }
+
+  // --- TYPING INDICATOR ---
+  function sendTypingSignal(role, isTyping) {
+    const db = getDbPro();
+    if (!db) return;
+    const now = Date.now();
+    if (role === "customer") {
+      const uid = getCustUid();
+      if (!uid) return;
+      if (isTyping && now - lastCustTypingPush < 1400) return;
+      lastCustTypingPush = isTyping ? now : 0;
+      db.collection("chats").doc(uid).set({ typingCustomer: isTyping ? now : 0 }, { merge: true }).catch(() => {});
+    } else {
+      const cid = getCurrentAdminChatId();
+      if (!cid) return;
+      if (isTyping && now - lastAdminTypingPush < 1400) return;
+      lastAdminTypingPush = isTyping ? now : 0;
+      db.collection("chats").doc(cid).set({ typingAdmin: isTyping ? now : 0 }, { merge: true }).catch(() => {});
+    }
+  }
+
+  let custTypingBound = false;
+  function subscribeCustTypingView(uid) {
+    if (custTypingBound) return;
+    const db = getDbPro();
+    if (!db) return;
+    custTypingBound = true;
+    db.collection("chats").doc(uid).onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data() || {};
+      const bar = document.getElementById("custTypingBar");
+      const active = d.typingAdmin && (Date.now() - Number(d.typingAdmin) < 4200);
+      if (bar) bar.style.display = active ? "flex" : "none";
+      const modalOpen = document.getElementById("liveChatModal")?.classList.contains("open");
+      if (modalOpen && (Number(d.unreadCustomer) || 0) > 0) {
+        markUnreadMessagesRead(uid, "admin");
+      }
+      if (active) {
+        clearTimeout(custTypingClearTimer);
+        custTypingClearTimer = setTimeout(() => { if (bar) bar.style.display = "none"; }, 4300);
+      }
+    }, () => {});
+  }
+
+  function subscribeAdminTypingView(chatId) {
+    const db = getDbPro();
+    if (!db) return;
+    if (unsubAdminTyping) { unsubAdminTyping(); unsubAdminTyping = null; }
+    unsubAdminTyping = db.collection("chats").doc(chatId).onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data() || {};
+      const bar = document.getElementById("adminTypingBar");
+      const active = d.typingCustomer && (Date.now() - Number(d.typingCustomer) < 4200);
+      if (bar) bar.style.display = active ? "flex" : "none";
+      if ((Number(d.unreadAdmin) || 0) > 0) {
+        markUnreadMessagesRead(chatId, "customer");
+      }
+      if (active) {
+        clearTimeout(adminTypingClearTimer);
+        adminTypingClearTimer = setTimeout(() => { if (bar) bar.style.display = "none"; }, 4300);
+      }
+    }, () => {});
+  }
+
+  // Bind input events for live typing
+  window.addEventListener("load", function() {
+    const ci = document.getElementById("custChatInput");
+    if (ci) {
+      ci.addEventListener("input", () => sendTypingSignal("customer", Boolean(ci.value.trim())));
+      ci.addEventListener("blur", () => sendTypingSignal("customer", false));
+    }
+    const ai = document.getElementById("adminChatInput");
+    if (ai) {
+      ai.addEventListener("input", () => sendTypingSignal("admin", Boolean(ai.value.trim())));
+      ai.addEventListener("blur", () => sendTypingSignal("admin", false));
+    }
+  });
+
+  // Clear typing indicator on send
+  const _origSendC = window.sendCustomerChatMsg;
+  if (typeof _origSendC === "function") {
+    window.sendCustomerChatMsg = async function() {
+      sendTypingSignal("customer", false);
+      return _origSendC.apply(this, arguments);
+    };
+  }
+  const _origSendA = window.sendAdminChatReply;
+  if (typeof _origSendA === "function") {
+    window.sendAdminChatReply = async function() {
+      sendTypingSignal("admin", false);
+      return _origSendA.apply(this, arguments);
+    };
+  }
+
+  // --- VOICE RECORDING ---
+  function cleanupRecorderUI() {
+    clearInterval(recInterval);
+    recInterval = null;
+    if (activeStream) {
+      activeStream.getTracks().forEach(t => t.stop());
+      activeStream = null;
+    }
+    activeRecorder = null;
+    recChunks = [];
+    document.getElementById("custRecBar").style.display = "none";
+    document.getElementById("adminRecBar").style.display = "none";
+    document.getElementById("custMicBtn")?.classList.remove("recording");
+    document.getElementById("adminMicBtn")?.classList.remove("recording");
+  }
+
+  window.toggleVoiceRecord = async function(role) {
+    if (activeRecorder && activeRecorder.state === "recording") {
+      window.stopAndSendVoiceRecord();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      alert("متصفحك لا يدعم تسجيل الصوت هنا (تأكد أن الموقع يعمل عبر HTTPS).");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      activeStream = stream;
+      recRole = role;
+      recChunks = [];
+      recCancelled = false;
+
+      let mimeType = "";
+      if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mimeType = "audio/webm;codecs=opus";
+      else if (MediaRecorder.isTypeSupported("audio/webm")) mimeType = "audio/webm";
+      else if (MediaRecorder.isTypeSupported("audio/mp4")) mimeType = "audio/mp4";
+
+      const opts = mimeType ? { mimeType, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
+      const mr = new MediaRecorder(stream, opts);
+      activeRecorder = mr;
+
+      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
+      mr.onstop = async () => {
+        const wasCancelled = recCancelled;
+        const roleUsed = recRole;
+        const chunks = recChunks.slice();
+        const durSec = Math.round((Date.now() - recStartTs) / 1000);
+        const type = mr.mimeType || "audio/webm";
+        cleanupRecorderUI();
+        if (wasCancelled || chunks.length === 0 || durSec < 1) return;
+
+        const blob = new Blob(chunks, { type });
+        if (blob.size > 650 * 1024) {
+          alert("التسجيل الصوتي طويل جدًا، يرجى تسجيل رسالة أقصر (أقل من دقيقة).");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const dataUrl = reader.result;
+          await sendVoiceNote(roleUsed, dataUrl, durSec);
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      recStartTs = Date.now();
+      mr.start();
+      const barId = role === "admin" ? "adminRecBar" : "custRecBar";
+      const timerId = role === "admin" ? "adminRecTimer" : "custRecTimer";
+      const btnId = role === "admin" ? "adminMicBtn" : "custMicBtn";
+      document.getElementById(barId).style.display = "flex";
+      document.getElementById(btnId)?.classList.add("recording");
+      document.getElementById(timerId).textContent = "0:00";
+      recInterval = setInterval(() => {
+        const sec = (Date.now() - recStartTs) / 1000;
+        const el = document.getElementById(timerId);
+        if (el) el.textContent = fmtDur(sec);
+        if (sec >= 60) window.stopAndSendVoiceRecord();
+      }, 300);
+    } catch (err) {
+      alert("يرجى السماح بصلاحية الميكروفون لتسجيل الرسالة الصوتية.");
+      cleanupRecorderUI();
+    }
+  };
+
+  window.cancelVoiceRecord = function() {
+    recCancelled = true;
+    if (activeRecorder && activeRecorder.state === "recording") {
+      activeRecorder.stop();
+    } else {
+      cleanupRecorderUI();
+    }
+  };
+
+  window.stopAndSendVoiceRecord = function() {
+    recCancelled = false;
+    if (activeRecorder && activeRecorder.state === "recording") {
+      activeRecorder.stop();
+    }
+  };
+
+  async function sendVoiceNote(role, audioDataUrl, durSec) {
+    const db = getDbPro();
+    if (!db) { alert("تعذر الاتصال بـ Firebase."); return; }
+    const now = Date.now();
+    const label = "🎤 رسالة صوتية (" + fmtDur(durSec) + ")";
+    try {
+      if (role === "customer") {
+        let uid = getCustUid();
+        if (!uid) {
+          uid = "cust_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem("ad_chat_uid_v1", uid);
+        }
+        const name = (document.getElementById("chatCustNameInput")?.value || "").trim() || "زبون";
+        const phone = (document.getElementById("chatCustPhoneInput")?.value || "").trim();
+        const chatRef = db.collection("chats").doc(uid);
+        const snap = await chatRef.get();
+        const prev = snap.exists ? (snap.data() || {}) : {};
+        await chatRef.set({
+          chatId: uid, name, phone,
+          lastMessage: label, lastSender: "customer",
+          updatedAt: now,
+          unreadAdmin: (Number(prev.unreadAdmin) || 0) + 1,
+          unreadCustomer: 0
+        }, { merge: true });
+        await chatRef.collection("messages").add({
+          sender: "customer", text: "", audio: audioDataUrl, duration: durSec, ts: now, read: false
+        });
+      } else {
+        const cid = getCurrentAdminChatId();
+        if (!cid) return;
+        const chatRef = db.collection("chats").doc(cid);
+        const snap = await chatRef.get();
+        const prev = snap.exists ? (snap.data() || {}) : {};
+        await chatRef.collection("messages").add({
+          sender: "admin", text: "", audio: audioDataUrl, duration: durSec, ts: now, read: false
+        });
+        await chatRef.set({
+          lastMessage: label, lastSender: "admin",
+          updatedAt: now, unreadAdmin: 0,
+          unreadCustomer: (Number(prev.unreadCustomer) || 0) + 1
+        }, { merge: true });
+      }
+    } catch (e) {
+      console.error("Voice send error:", e);
+      alert("تعذر إرسال الرسالة الصوتية.");
+    }
+  }
 })();
 </script>
 
