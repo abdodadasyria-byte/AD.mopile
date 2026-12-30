@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aladdin-app-v10';
+const CACHE_NAME = 'aladdin-app-v16';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -19,7 +19,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  if (url.includes('data.json') || url.includes('script.google.com') || url.includes('docs.google.com')) return;
+  if (url.includes('data.json') || url.includes('script.google.com') || url.includes('docs.google.com') || url.includes('firestore.googleapis.com') || url.includes('firebaseio.com') || url.includes('gstatic.com/firebasejs') || url.includes('identitytoolkit.googleapis.com')) return;
   event.respondWith(
     fetch(event.request)
       .then(res => {
@@ -30,5 +30,18 @@ self.addEventListener('fetch', event => {
         return res;
       })
       .catch(() => caches.match(event.request).then(m => m || caches.match('./index.html')))
+  );
+});
+
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
   );
 });

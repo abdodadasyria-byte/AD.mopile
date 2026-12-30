@@ -1646,6 +1646,7 @@
         <button class="atab" onclick="switchAdminTab('tabArchive', this)">أرشيف الفواتير</button>
         <button class="atab" onclick="switchAdminTab('tabCustomersData', this); if(typeof renderCustomersData==='function') renderCustomersData();">داتا الزبائن والأسعار</button>
         <button class="atab" onclick="switchAdminTab('tabNotifs', this); if(typeof renderAdminNotifs==='function') renderAdminNotifs();">🔔 الإشعارات</button>
+        <button class="atab" id="tabChatsBtn" onclick="switchAdminTab('tabChats', this); if(typeof openAdminChatsTab==='function') openAdminChatsTab();">💬 المحادثات <span id="adminChatsBadge" style="display:none;background:#ef4444;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;margin-right:4px;font-weight:800;">0</span></button>
         <button class="atab" onclick="switchAdminTab('tabSocial', this)">واتساب وإنستغرام والنسخ</button>
       </div>
 
@@ -1770,6 +1771,51 @@
           <input type="text" id="custDataSearch" placeholder="ابحث باسم الزبون، المنطقة، رقم الفاتورة، أو المادة..." oninput="renderCustomersData()">
         </div>
         <div id="custDataList" style="max-height:420px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="apane" id="tabChats">
+        <div class="box-group" style="border-color:#c4b5fd;background:#f5f3ff;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h4 style="margin:0;color:#2b1e38;">🤖 الرد التلقائي للزبائن</h4>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;color:#2b1e38;">
+              <input type="checkbox" id="autoReplyEnabledChk" checked style="width:16px;height:16px;accent-color:#2b1e38;">
+              تفعيل الرد التلقائي
+            </label>
+          </div>
+          <textarea id="autoReplyTextInput" rows="2" placeholder="اكتب نص الرد التلقائي..." style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font-family:inherit;font-size:13px;margin-bottom:8px;background:#fff;"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="saveAutoReplySettings()" style="padding:7px 14px;font-size:12px;border-radius:10px;">حفظ الرد التلقائي</button>
+            <span id="autoReplySaveStatus" style="font-size:11.5px;color:#475569;"></span>
+          </div>
+        </div>
+
+        <div class="box-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h4 style="margin:0;">💬 محادثات الزبائن المباشرة</h4>
+            <span id="fbAdminStatus" style="font-size:11px;color:#64748b;background:#f1f5f9;padding:3px 8px;border-radius:999px;">جاري الاتصال...</span>
+          </div>
+          <div id="adminChatLayout" class="admin-chat-layout">
+            <div id="adminChatsList" class="admin-chats-list">
+              <div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:20px 10px;">لا توجد محادثات بعد.</div>
+            </div>
+            <div id="adminChatThreadBox" class="admin-chat-thread-box">
+              <div id="adminChatHeader" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#2b1e38;color:#fff;border-radius:10px 10px 0 0;">
+                <div>
+                  <div id="adminChatCustName" style="font-size:13px;font-weight:800;">-</div>
+                  <div id="adminChatCustPhone" style="font-size:11px;opacity:.85;direction:ltr;text-align:right;"></div>
+                </div>
+                <button type="button" onclick="deleteSelectedAdminChat()" style="background:rgba(239,68,68,.9);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">حذف</button>
+              </div>
+              <div id="adminChatMessages" class="chat-messages-area">
+                <div style="text-align:center;color:#94a3b8;font-size:12.5px;margin:auto;">اختر محادثة من القائمة لعرض الرسائل والرد مباشرة.</div>
+              </div>
+              <div id="adminChatInputBar" style="display:none;gap:6px;padding:8px;border-top:1px solid #e2e8f0;background:#fff;border-radius:0 0 10px 10px;">
+                <input type="text" id="adminChatInput" placeholder="اكتب ردك للزبون..." style="flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();sendAdminChatReply();}">
+                <button type="button" onclick="sendAdminChatReply()" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">إرسال</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="apane" id="tabSocial">
@@ -2694,9 +2740,9 @@
         date: new Date().toLocaleString('ar-EG'),
         customer: document.getElementById('custName').value.trim() || 'زبون مباشر',
         area: document.getElementById('custPhone').value.trim() || '-',
-        mobile: getFormattedCustMobile(),
+        mobile: getFormattedCustMobile().replace(/^\+/, ''),
         phone: (getFormattedCustMobile()
-          ? `${getFormattedCustMobile()} - ${document.getElementById('custPhone').value.trim() || '-'}`
+          ? `${getFormattedCustMobile().replace(/^\+/, '')} - ${document.getElementById('custPhone').value.trim() || '-'}`
           : (document.getElementById('custPhone').value.trim() || '-')),
         items: cart.map(it => Object.assign({}, it, { qty: Math.max(1, parseInt(it.qty, 10) || 1) })), total,
         status: 'review'
@@ -4063,6 +4109,7 @@ function launchWhatsApp(num) {
     </div>
     <div class="ad-save-actions">
       <button type="button" class="ad-save-btn ad-btn-local" onclick="saveEverythingNow()">💾 حفظ التعديلات</button>
+      <button type="button" class="ad-save-btn" id="adBtnCloudPush" style="background:#0ea5e9;color:#fff;" onclick="if(typeof pushStoreToFirestore==='function') pushStoreToFirestore(true);">☁️ نشر فوري للسحابة</button>
       <button type="button" class="ad-save-btn ad-btn-export" onclick="saveAndDownloadBackup()">⬇️ حفظ + تحميل data.json</button>
       <button type="button" class="ad-save-btn ad-btn-sync" onclick="refreshFromServer()">🔄 تحديث من السيرفر</button>
       <button type="button" class="ad-save-btn ad-btn-import" onclick="document.getElementById('importFile').click()">📂 استيراد نسخة</button>
@@ -4713,7 +4760,7 @@ function launchWhatsApp(num) {
     const saved = appData.sectionStyles[sec] || {};
     const fallbackColor = DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
     return {
-      icon: saved.icon || guessDefaultIcon(sec),
+      icon: typeof saved.icon === 'string' ? saved.icon : '',
       color: saved.color || fallbackColor
     };
   }
@@ -4739,7 +4786,7 @@ function launchWhatsApp(num) {
     row.id = 'newSecIconRow';
     row.style.cssText = 'display:grid;grid-template-columns:1fr 64px;gap:8px;margin-bottom:8px;';
     row.innerHTML = `
-      <input type="text" id="newSectionIcon" value="📦" placeholder="رمز القسم (مثال: 📱)" style="margin:0;text-align:center;font-size:16px;">
+      <input type="text" id="newSectionIcon" value="" placeholder="أيقونة القسم (اختياري)" style="margin:0;text-align:center;font-size:13px;">
       <input type="color" id="newSectionColor" value="#e86343" title="لون رمز القسم" style="margin:0;height:38px;padding:2px;cursor:pointer;">
     `;
     newSecInput.insertAdjacentElement('afterend', row);
@@ -4750,7 +4797,7 @@ function launchWhatsApp(num) {
     if (!appData.sectionStyles) appData.sectionStyles = {};
     const cur = getSectionStyle(sec, appData.sections.indexOf(sec));
     appData.sectionStyles[sec] = {
-      icon: (iconVal || '').trim() || guessDefaultIcon(sec),
+      icon: (iconVal || '').trim(),
       color: cur.color
     };
     saveLocal();
@@ -4776,7 +4823,7 @@ function launchWhatsApp(num) {
       const bg = hexToRgba(st.color, 0.12);
       return `
         <div class="sec-style-row">
-          <div class="sec-style-preview" style="border-color:${st.color};background:${bg};color:${st.color};">${st.icon}</div>
+          <div class="sec-style-preview" style="border-color:${st.color};background:${st.color};color:#fff;">${st.icon || '●'}</div>
           <div class="sec-style-name">${sec}</div>
           <input type="text" class="sec-icon-input" value="${st.icon}" title="رمز القسم"
             onchange="updateSectionIcon('${safeSec}', this.value)">
@@ -4800,14 +4847,14 @@ function launchWhatsApp(num) {
   const _origAddSection = window.addSection;
   window.addSection = function () {
     const name = (document.getElementById('newSectionName')?.value || '').trim();
-    const icon = (document.getElementById('newSectionIcon')?.value || '📦').trim() || '📦';
+    const icon = (document.getElementById('newSectionIcon')?.value || '').trim();
     const color = document.getElementById('newSectionColor')?.value || '#e86343';
     if (name && !appData.sections.includes(name)) {
       if (!appData.sectionStyles) appData.sectionStyles = {};
       appData.sectionStyles[name] = { icon, color };
     }
     if (typeof _origAddSection === 'function') _origAddSection();
-    if (document.getElementById('newSectionIcon')) document.getElementById('newSectionIcon').value = '📦';
+    if (document.getElementById('newSectionIcon')) document.getElementById('newSectionIcon').value = '';
   };
 
   // تحديث renderSectionsGrid لعرض البطاقات بالرموز الصغيرة والألوان المخصصة
@@ -4822,8 +4869,9 @@ function launchWhatsApp(num) {
         const bg = hexToRgba(st.color, 0.12);
         const safeSec = sec.replace(/'/g, "\'");
         return `
-          <div class="sec-card" style="--sec-accent:${st.color};--sec-icon-bg:${bg};" onclick="openSection('${safeSec}')">
+          <div class="sec-card sec-pill-modern" style="background:${st.color};border-color:${st.color};--sec-accent:${st.color};" onclick="openSection('${safeSec}')">
             <button class="del-btn" onclick="deleteSection('${safeSec}', event)">✕</button>
+            ${st.icon ? `<span class="sec-pill-icon">${st.icon}</span>` : ''}
             <div class="sec-card-title">${sec}</div>
           </div>
         `;
@@ -6452,6 +6500,1825 @@ function launchWhatsApp(num) {
       updateNotifBadge();
       showUnreadToastIfNeeded();
     }, 900);
+  });
+})();
+</script>
+
+
+<style id="modern-compact-oval-pills-style">
+  #sectionsGrid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    grid-template-columns: none !important;
+  }
+  .sec-card.sec-pill-modern {
+    position: relative !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    min-height: 36px !important;
+    height: auto !important;
+    width: auto !important;
+    padding: 8px 18px !important;
+    border-radius: 999px !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.16) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
+    margin: 0 !important;
+  }
+  .sec-card.sec-pill-modern:hover {
+    transform: translateY(-1px) !important;
+    filter: brightness(1.06) !important;
+    box-shadow: 0 6px 16px rgba(15,23,42,0.22) !important;
+  }
+  .sec-card.sec-pill-modern:active {
+    transform: scale(0.95) !important;
+  }
+  .sec-card.sec-pill-modern .sec-card-title {
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .sec-card.sec-pill-modern .sec-pill-icon {
+    font-size: 14px !important;
+    line-height: 1 !important;
+  }
+  .sec-card.sec-pill-modern .del-btn {
+    top: -6px !important;
+    left: -6px !important;
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 10px !important;
+  }
+</style>
+
+
+<style id="firebase-live-chat-style">
+  #floatingChatBtn {
+    position: fixed;
+    left: 16px;
+    bottom: 20px;
+    z-index: 990;
+    background: linear-gradient(135deg, #2b1e38 0%, #5b3a7a 100%);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 10px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 8px 24px rgba(43,30,56,0.34);
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #floatingChatBtn:active { transform: scale(0.95); }
+  #floatingChatBadge {
+    display: none;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 900;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(239,68,68,.5);
+  }
+  #liveChatModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    background: rgba(15,23,42,0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    backdrop-filter: blur(3px);
+  }
+  #liveChatModal.open { display: flex; }
+  .live-chat-card {
+    width: 100%;
+    max-width: 430px;
+    height: min(82vh, 620px);
+    background: #f8fafc;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.35);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .live-chat-header {
+    background: linear-gradient(135deg, #2b1e38 0%, #4c2f69 100%);
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .live-chat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    display: inline-block;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
+  }
+  .live-chat-profile-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .live-chat-profile-bar input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+  }
+  .chat-messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #f8fafc;
+    min-height: 210px;
+  }
+  .chat-bubble {
+    max-width: 82%;
+    padding: 9px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+  }
+  .chat-bubble.from-me {
+    align-self: flex-start;
+    background: #2b1e38;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-bubble.from-other {
+    align-self: flex-end;
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-bubble.from-auto {
+    align-self: flex-end;
+    background: #fffbeb;
+    color: #78350f;
+    border: 1px solid #fde68a;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-bubble-meta {
+    display: block;
+    font-size: 9.5px;
+    opacity: 0.72;
+    margin-top: 4px;
+  }
+  .live-chat-input-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+  }
+  .live-chat-input-bar input {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .live-chat-input-bar input:focus { border-color: #5b3a7a; }
+  .live-chat-send-btn {
+    background: #2b1e38;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .live-chat-send-btn:disabled { opacity: 0.55; cursor: wait; }
+  .admin-chat-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 10px;
+    min-height: 330px;
+  }
+  .admin-chats-list {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    overflow-y: auto;
+    max-height: 380px;
+  }
+  .admin-chat-item {
+    padding: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .admin-chat-item:hover { background: #f8fafc; }
+  .admin-chat-item.active { background: #f3e8ff; border-right: 3px solid #2b1e38; }
+  .admin-chat-thread-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    max-height: 380px;
+    overflow: hidden;
+  }
+  @media (max-width: 640px) {
+    .admin-chat-layout { grid-template-columns: 1fr; }
+    .admin-chats-list { max-height: 170px; }
+    .admin-chat-thread-box { min-height: 290px; }
+    #floatingChatBtn { left: 12px; bottom: 16px; padding: 9px 13px; font-size: 12.5px; }
+  }
+</style>
+
+<button type="button" id="floatingChatBtn" onclick="openLiveChatModal()" aria-label="محادثة الإدارة">
+  <span>💬</span>
+  <span>تواصل معنا</span>
+  <span id="floatingChatBadge">0</span>
+</button>
+
+<div id="liveChatModal" onclick="if(event.target===this) closeLiveChatModal()">
+  <div class="live-chat-card" role="dialog" aria-label="محادثة مباشرة مع إدارة شركة علاء الدين">
+    <div class="live-chat-header">
+      <div>
+        <div style="font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:6px;">
+          <span class="live-chat-dot" id="custChatStatusDot"></span>
+          محادثة إدارة شركة علاء الدين
+        </div>
+        <div id="custChatSubStatus" style="font-size:11px;opacity:.85;margin-top:2px;">رد فوري مباشر</div>
+      </div>
+      <button type="button" onclick="closeLiveChatModal()" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div class="live-chat-profile-bar">
+      <input type="text" id="chatCustNameInput" placeholder="اسمك (اختياري)" oninput="saveChatProfileLocal()">
+      <input type="tel" id="chatCustPhoneInput" placeholder="رقم هاتفك (اختياري)" dir="ltr" oninput="saveChatProfileLocal()">
+    </div>
+    <div id="custChatMessages" class="chat-messages-area">
+      <div style="text-align:center;color:#64748b;font-size:12.5px;margin:auto;padding:16px;line-height:1.6;">
+        أهلًا بك! اكتب رسالتك أو استفسارك بالأسفل وسيرد عليك فريقنا مباشرةً هنا.
+      </div>
+    </div>
+    <div class="live-chat-input-bar">
+      <input type="text" id="custChatInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendCustomerChatMsg();}">
+      <button type="button" id="custChatSendBtn" class="live-chat-send-btn" onclick="sendCustomerChatMsg()">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script id="firebase-live-chat-script">
+(function() {
+  const ALADDIN_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDlpkjvHdMndG5Eu86DQr3ofUDLFJaya6c",
+    authDomain: "adstore-2e6cd.firebaseapp.com",
+    projectId: "adstore-2e6cd",
+    storageBucket: "adstore-2e6cd.firebasestorage.app",
+    messagingSenderId: "1080270884489",
+    appId: "1:1080270884489:web:43f0f264ae53723e3cc058",
+    measurementId: "G-QC5FNEKM6F"
+  };
+
+  const DEFAULT_AUTO_REPLY = "أهلًا بك في شركة علاء الدين! تم استلام رسالتك بنجاح وسيتم الرد عليك من قِبل الإدارة في أقرب وقت.";
+  const CHAT_UID_KEY = "ad_chat_uid_v1";
+  const CHAT_PROFILE_KEY = "ad_chat_profile_v1";
+
+  let fbDb = null;
+  let custChatId = null;
+  let unsubCustMeta = null;
+  let unsubCustMsgs = null;
+  let unsubAdminList = null;
+  let unsubAdminMsgs = null;
+  let selectedAdminChatId = null;
+  let cachedAutoReply = { enabled: true, message: DEFAULT_AUTO_REPLY };
+  let autoReplyLoaded = false;
+
+  function escapeChatHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function formatChatTime(ts) {
+    if (!ts) return "";
+    try {
+      const d = new Date(ts);
+      return d.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function getOrCreateChatUid() {
+    if (custChatId) return custChatId;
+    let uid = localStorage.getItem(CHAT_UID_KEY);
+    if (!uid) {
+      uid = "cust_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem(CHAT_UID_KEY, uid);
+    }
+    custChatId = uid;
+    return uid;
+  }
+
+  function loadChatProfileLocal() {
+    let profile = { name: "", phone: "" };
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHAT_PROFILE_KEY) || "{}");
+      if (saved && typeof saved === "object") profile = { name: saved.name || "", phone: saved.phone || "" };
+    } catch (e) {}
+    const nEl = document.getElementById("custName");
+    const mEl = document.getElementById("custMobile");
+    if (!profile.name && nEl && nEl.value.trim()) profile.name = nEl.value.trim();
+    if (!profile.phone && mEl && mEl.value.trim()) profile.phone = mEl.value.trim();
+    const cn = document.getElementById("chatCustNameInput");
+    const cp = document.getElementById("chatCustPhoneInput");
+    if (cn && !cn.value) cn.value = profile.name;
+    if (cp && !cp.value) cp.value = profile.phone;
+    return profile;
+  }
+
+  window.saveChatProfileLocal = function() {
+    const cn = document.getElementById("chatCustNameInput");
+    const cp = document.getElementById("chatCustPhoneInput");
+    const profile = { name: cn ? cn.value.trim() : "", phone: cp ? cp.value.trim() : "" };
+    try { localStorage.setItem(CHAT_PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+  };
+
+  function ensureFirebase() {
+    if (fbDb) return fbDb;
+    if (typeof firebase === "undefined" || !firebase.initializeApp || !firebase.firestore) {
+      return null;
+    }
+    try {
+      if (!firebase.apps || firebase.apps.length === 0) {
+        firebase.initializeApp(ALADDIN_FIREBASE_CONFIG);
+      }
+      fbDb = firebase.firestore();
+      return fbDb;
+    } catch (err) {
+      console.error("Firebase init error:", err);
+      return null;
+    }
+  }
+
+  function setCustBadge(n) {
+    const b = document.getElementById("floatingChatBadge");
+    if (!b) return;
+    const count = Number(n) || 0;
+    if (count > 0) {
+      b.textContent = count > 9 ? "9+" : String(count);
+      b.style.display = "inline-flex";
+    } else {
+      b.style.display = "none";
+    }
+  }
+
+  function setAdminBadge(n) {
+    const b = document.getElementById("adminChatsBadge");
+    if (!b) return;
+    const count = Number(n) || 0;
+    if (count > 0) {
+      b.textContent = count > 99 ? "99+" : String(count);
+      b.style.display = "inline-block";
+    } else {
+      b.style.display = "none";
+    }
+  }
+
+  function renderCustMessages(msgs) {
+    const box = document.getElementById("custChatMessages");
+    if (!box) return;
+    if (!msgs || msgs.length === 0) {
+      box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12.5px;margin:auto;padding:16px;line-height:1.6;">أهلًا بك! اكتب رسالتك أو استفسارك بالأسفل وسيرد عليك فريقنا مباشرةً هنا.</div>';
+      return;
+    }
+    box.innerHTML = msgs.map(m => {
+      const cls = m.sender === "customer" ? "from-me" : (m.sender === "auto" ? "from-auto" : "from-other");
+      const label = m.sender === "customer" ? "أنت" : (m.sender === "auto" ? "🤖 رد تلقائي" : "الإدارة");
+      return '<div class="chat-bubble ' + cls + '">' +
+        escapeChatHtml(m.text) +
+        '<span class="chat-bubble-meta">' + label + ' • ' + formatChatTime(m.ts) + '</span>' +
+        '</div>';
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function subscribeCustomerChat() {
+    const db = ensureFirebase();
+    const dot = document.getElementById("custChatStatusDot");
+    const sub = document.getElementById("custChatSubStatus");
+    if (!db) {
+      if (dot) dot.style.background = "#f59e0b";
+      if (sub) sub.textContent = "تعذر الاتصال بخدمة المحادثة حاليًا";
+      return;
+    }
+    const uid = getOrCreateChatUid();
+    if (!unsubCustMeta) {
+      unsubCustMeta = db.collection("chats").doc(uid).onSnapshot(doc => {
+        if (doc.exists) {
+          const data = doc.data() || {};
+          const modalOpen = document.getElementById("liveChatModal")?.classList.contains("open");
+          if (modalOpen && (data.unreadCustomer || 0) > 0) {
+            db.collection("chats").doc(uid).set({ unreadCustomer: 0 }, { merge: true }).catch(() => {});
+            setCustBadge(0);
+          } else {
+            setCustBadge(data.unreadCustomer || 0);
+          }
+        }
+        if (dot) dot.style.background = "#22c55e";
+        if (sub) sub.textContent = "متصل — رد فوري مباشر";
+      }, err => {
+        console.warn("Chat meta listener error:", err);
+        if (dot) dot.style.background = "#ef4444";
+        if (sub) sub.textContent = "تحقق من تفعيل Firestore Database";
+      });
+    }
+    if (!unsubCustMsgs) {
+      unsubCustMsgs = db.collection("chats").doc(uid).collection("messages")
+        .orderBy("ts", "asc")
+        .onSnapshot(snap => {
+          const msgs = snap.docs.map(d => d.data());
+          renderCustMessages(msgs);
+        }, err => {
+          console.warn("Chat msgs listener error:", err);
+        });
+    }
+  }
+
+  window.openLiveChatModal = function() {
+    const modal = document.getElementById("liveChatModal");
+    if (!modal) return;
+    loadChatProfileLocal();
+    modal.classList.add("open");
+    subscribeCustomerChat();
+    const db = ensureFirebase();
+    if (db) {
+      const uid = getOrCreateChatUid();
+      db.collection("chats").doc(uid).set({ unreadCustomer: 0 }, { merge: true }).catch(() => {});
+      setCustBadge(0);
+    }
+    setTimeout(() => {
+      const box = document.getElementById("custChatMessages");
+      if (box) box.scrollTop = box.scrollHeight;
+      document.getElementById("custChatInput")?.focus();
+    }, 80);
+  };
+
+  window.closeLiveChatModal = function() {
+    document.getElementById("liveChatModal")?.classList.remove("open");
+  };
+
+  async function fetchAutoReplySettings() {
+    const db = ensureFirebase();
+    if (!db) return cachedAutoReply;
+    try {
+      const doc = await db.collection("settings").doc("autoReply").get();
+      if (doc.exists) {
+        const d = doc.data() || {};
+        cachedAutoReply = {
+          enabled: d.enabled !== false,
+          message: (typeof d.message === "string" && d.message.trim()) ? d.message.trim() : DEFAULT_AUTO_REPLY
+        };
+      }
+      autoReplyLoaded = true;
+    } catch (e) {}
+    return cachedAutoReply;
+  }
+
+  window.sendCustomerChatMsg = async function() {
+    const input = document.getElementById("custChatInput");
+    const btn = document.getElementById("custChatSendBtn");
+    const text = input ? input.value.trim() : "";
+    if (!text) return;
+
+    const db = ensureFirebase();
+    if (!db) {
+      alert("تعذر الاتصال بخدمة المحادثة. تأكد من اتصالك بالإنترنت ثم حاول مجددًا.");
+      return;
+    }
+
+    const uid = getOrCreateChatUid();
+    const name = (document.getElementById("chatCustNameInput")?.value || "").trim() || "زبون";
+    const phone = (document.getElementById("chatCustPhoneInput")?.value || "").trim();
+    saveChatProfileLocal();
+
+    if (btn) btn.disabled = true;
+    input.value = "";
+
+    const now = Date.now();
+    const chatRef = db.collection("chats").doc(uid);
+
+    try {
+      const metaSnap = await chatRef.get();
+      const prev = metaSnap.exists ? (metaSnap.data() || {}) : {};
+      const shouldAutoReply = !prev.autoReplied;
+
+      await chatRef.set({
+        chatId: uid,
+        name,
+        phone,
+        lastMessage: text,
+        lastSender: "customer",
+        updatedAt: now,
+        unreadAdmin: (Number(prev.unreadAdmin) || 0) + 1,
+        unreadCustomer: 0,
+        autoReplied: Boolean(prev.autoReplied)
+      }, { merge: true });
+
+      await chatRef.collection("messages").add({
+        sender: "customer",
+        text,
+        ts: now
+      });
+
+      if (shouldAutoReply) {
+        const ar = await fetchAutoReplySettings();
+        if (ar.enabled && ar.message) {
+          const arTs = now + 450;
+          await chatRef.collection("messages").add({
+            sender: "auto",
+            text: ar.message,
+            ts: arTs
+          });
+          await chatRef.set({
+            autoReplied: true,
+            lastMessage: ar.message,
+            lastSender: "auto",
+            updatedAt: arTs
+          }, { merge: true });
+        }
+      }
+    } catch (err) {
+      console.error("Send chat error:", err);
+      input.value = text;
+      alert("لم يتم إرسال الرسالة. تأكد من إنشاء قاعدة البيانات Firestore Database بالوضع التجريبي (Test mode).");
+    } finally {
+      if (btn) btn.disabled = false;
+      input.focus();
+    }
+  };
+
+  function renderAdminChatsList(chats) {
+    const list = document.getElementById("adminChatsList");
+    if (!list) return;
+    if (!chats || chats.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12.5px;padding:20px 10px;">لا توجد محادثات من الزبائن بعد.</div>';
+      return;
+    }
+    list.innerHTML = chats.map(c => {
+      const activeCls = c.chatId === selectedAdminChatId ? " active" : "";
+      const unread = Number(c.unreadAdmin) || 0;
+      const badge = unread > 0
+        ? '<span style="background:#ef4444;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;">' + unread + '</span>'
+        : "";
+      const preview = String(c.lastMessage || "").slice(0, 42);
+      return '<div class="admin-chat-item' + activeCls + '" data-chat-id="' + escapeChatHtml(c.chatId) + '" onclick="selectAdminChat(this.getAttribute(\'data-chat-id\'))">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;">' +
+        '<strong style="font-size:12.5px;color:#0f172a;">' + escapeChatHtml(c.name || "زبون") + '</strong>' + badge +
+        '</div>' +
+        (c.phone ? '<div style="font-size:10.5px;color:#64748b;direction:ltr;text-align:right;margin-bottom:2px;">' + escapeChatHtml(c.phone) + '</div>' : '') +
+        '<div style="font-size:11.5px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeChatHtml(preview) + '</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  function renderAdminChatMessages(msgs) {
+    const box = document.getElementById("adminChatMessages");
+    if (!box) return;
+    if (!msgs || msgs.length === 0) {
+      box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12.5px;margin:auto;">لا توجد رسائل في هذه المحادثة.</div>';
+      return;
+    }
+    box.innerHTML = msgs.map(m => {
+      const cls = m.sender === "admin" ? "from-me" : (m.sender === "auto" ? "from-auto" : "from-other");
+      const label = m.sender === "admin" ? "أنت (الإدارة)" : (m.sender === "auto" ? "🤖 رد تلقائي" : "الزبون");
+      return '<div class="chat-bubble ' + cls + '">' +
+        escapeChatHtml(m.text) +
+        '<span class="chat-bubble-meta">' + label + ' • ' + formatChatTime(m.ts) + '</span>' +
+        '</div>';
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function subscribeAdminChats() {
+    const db = ensureFirebase();
+    const statusEl = document.getElementById("fbAdminStatus");
+    if (!db) {
+      if (statusEl) { statusEl.textContent = "تعذر الاتصال"; statusEl.style.color = "#b91c1c"; }
+      return;
+    }
+    if (unsubAdminList) return;
+    unsubAdminList = db.collection("chats").orderBy("updatedAt", "desc").onSnapshot(snap => {
+      const chats = snap.docs.map(d => Object.assign({ chatId: d.id }, d.data() || {}));
+      const totalUnread = chats.reduce((sum, c) => sum + (Number(c.unreadAdmin) || 0), 0);
+      setAdminBadge(totalUnread);
+      if (statusEl) {
+        statusEl.textContent = "متصل مباشر (" + chats.length + ")";
+        statusEl.style.color = "#15803d";
+        statusEl.style.background = "#dcfce7";
+      }
+      renderAdminChatsList(chats);
+    }, err => {
+      console.warn("Admin chats listener error:", err);
+      if (statusEl) {
+        statusEl.textContent = "تحقق من Firestore";
+        statusEl.style.color = "#b91c1c";
+        statusEl.style.background = "#fee2e2";
+      }
+    });
+  }
+
+  window.openAdminChatsTab = async function() {
+    subscribeAdminChats();
+    const ar = await fetchAutoReplySettings();
+    const chk = document.getElementById("autoReplyEnabledChk");
+    const txt = document.getElementById("autoReplyTextInput");
+    if (chk) chk.checked = ar.enabled;
+    if (txt) txt.value = ar.message;
+  };
+
+  window.saveAutoReplySettings = async function() {
+    const db = ensureFirebase();
+    const st = document.getElementById("autoReplySaveStatus");
+    if (!db) {
+      if (st) st.textContent = "تعذر الاتصال بـ Firebase";
+      return;
+    }
+    const enabled = Boolean(document.getElementById("autoReplyEnabledChk")?.checked);
+    const message = (document.getElementById("autoReplyTextInput")?.value || "").trim() || DEFAULT_AUTO_REPLY;
+    try {
+      await db.collection("settings").doc("autoReply").set({
+        enabled,
+        message,
+        updatedAt: Date.now()
+      }, { merge: true });
+      cachedAutoReply = { enabled, message };
+      autoReplyLoaded = true;
+      if (st) { st.textContent = "✓ تم الحفظ ومفعّل فورًا"; st.style.color = "#15803d"; }
+      setTimeout(() => { if (st) st.textContent = ""; }, 3000);
+    } catch (err) {
+      console.error("Save auto-reply error:", err);
+      if (st) { st.textContent = "فشل الحفظ (تحقق من صلاحيات Firestore)"; st.style.color = "#b91c1c"; }
+    }
+  };
+
+  window.selectAdminChat = async function(chatId) {
+    const db = ensureFirebase();
+    if (!db || !chatId) return;
+    selectedAdminChatId = chatId;
+    if (unsubAdminMsgs) { unsubAdminMsgs(); unsubAdminMsgs = null; }
+
+    document.getElementById("adminChatHeader").style.display = "flex";
+    document.getElementById("adminChatInputBar").style.display = "flex";
+
+    try {
+      const meta = await db.collection("chats").doc(chatId).get();
+      if (meta.exists) {
+        const d = meta.data() || {};
+        document.getElementById("adminChatCustName").textContent = d.name || "زبون";
+        document.getElementById("adminChatCustPhone").textContent = d.phone || "";
+      }
+      await db.collection("chats").doc(chatId).set({ unreadAdmin: 0 }, { merge: true });
+    } catch (e) {}
+
+    unsubAdminMsgs = db.collection("chats").doc(chatId).collection("messages")
+      .orderBy("ts", "asc")
+      .onSnapshot(snap => {
+        renderAdminChatMessages(snap.docs.map(d => d.data()));
+      });
+  };
+
+  window.sendAdminChatReply = async function() {
+    const input = document.getElementById("adminChatInput");
+    const text = input ? input.value.trim() : "";
+    if (!text || !selectedAdminChatId) return;
+    const db = ensureFirebase();
+    if (!db) return;
+
+    input.value = "";
+    const now = Date.now();
+    const chatRef = db.collection("chats").doc(selectedAdminChatId);
+    try {
+      const snap = await chatRef.get();
+      const prev = snap.exists ? (snap.data() || {}) : {};
+      await chatRef.collection("messages").add({
+        sender: "admin",
+        text,
+        ts: now
+      });
+      await chatRef.set({
+        lastMessage: text,
+        lastSender: "admin",
+        updatedAt: now,
+        unreadAdmin: 0,
+        unreadCustomer: (Number(prev.unreadCustomer) || 0) + 1
+      }, { merge: true });
+    } catch (err) {
+      console.error("Admin reply error:", err);
+      input.value = text;
+      alert("تعذر إرسال الرد.");
+    }
+  };
+
+  window.deleteSelectedAdminChat = async function() {
+    if (!selectedAdminChatId) return;
+    if (!confirm("هل تريد حذف هذه المحادثة بالكامل؟")) return;
+    const db = ensureFirebase();
+    if (!db) return;
+    const idToDel = selectedAdminChatId;
+    try {
+      const msgsSnap = await db.collection("chats").doc(idToDel).collection("messages").get();
+      const batch = db.batch();
+      msgsSnap.docs.forEach(d => batch.delete(d.ref));
+      batch.delete(db.collection("chats").doc(idToDel));
+      await batch.commit();
+      selectedAdminChatId = null;
+      if (unsubAdminMsgs) { unsubAdminMsgs(); unsubAdminMsgs = null; }
+      document.getElementById("adminChatHeader").style.display = "none";
+      document.getElementById("adminChatInputBar").style.display = "none";
+      document.getElementById("adminChatMessages").innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12.5px;margin:auto;">تم حذف المحادثة.</div>';
+    } catch (err) {
+      console.error("Delete chat error:", err);
+      alert("تعذر حذف المحادثة.");
+    }
+  };
+
+  // Start lightweight customer listener after load so unread replies badge updates automatically
+  window.addEventListener("load", function() {
+    setTimeout(() => {
+      if (localStorage.getItem(CHAT_UID_KEY)) {
+        subscribeCustomerChat();
+      }
+      if (document.body.classList.contains("admin-mode")) {
+        subscribeAdminChats();
+      }
+    }, 1200);
+  });
+})();
+</script>
+
+
+<script id="firebase-store-sync-script">
+(function() {
+  const ALADDIN_FB_SYNC_CONFIG = {
+    apiKey: "AIzaSyDlpkjvHdMndG5Eu86DQr3ofUDLFJaya6c",
+    authDomain: "adstore-2e6cd.firebaseapp.com",
+    projectId: "adstore-2e6cd",
+    storageBucket: "adstore-2e6cd.firebasestorage.app",
+    messagingSenderId: "1080270884489",
+    appId: "1:1080270884489:web:43f0f264ae53723e3cc058",
+    measurementId: "G-QC5FNEKM6F"
+  };
+
+  let syncDb = null;
+  let storeMetaExists = false;
+  let isApplyingRemote = false;
+  let pushTimer = null;
+  let unsubMeta = null;
+  let unsubProducts = null;
+  let unsubSlides = null;
+  let remoteMeta = null;
+  let remoteProducts = null;
+  let remoteSlides = null;
+  let lastPushedProductHashes = {};
+  let lastPushedSlideHashes = {};
+  const CLOUD_LAST_SYNC_KEY = "ad_cloud_last_sync_v1";
+
+  function getDb() {
+    if (syncDb) return syncDb;
+    if (typeof firebase === "undefined" || !firebase.initializeApp || !firebase.firestore) return null;
+    try {
+      if (!firebase.apps || firebase.apps.length === 0) {
+        firebase.initializeApp(ALADDIN_FB_SYNC_CONFIG);
+      }
+      syncDb = firebase.firestore();
+      return syncDb;
+    } catch (e) {
+      console.warn("Firestore sync init failed:", e);
+      return null;
+    }
+  }
+
+  function safeDocId(raw, fallbackPrefix, idx) {
+    const s = String(raw || "").trim().replace(/[\/\\#?%]+/g, "_");
+    return s ? s.slice(0, 120) : (fallbackPrefix + "_" + idx);
+  }
+
+  function quickHash(obj) {
+    try {
+      const str = JSON.stringify(obj);
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return str.length + ":" + h;
+    } catch (e) {
+      return String(Date.now());
+    }
+  }
+
+  function setCloudStatus(text, color) {
+    const el = document.getElementById("adSaveStatusText");
+    if (el && text) {
+      el.textContent = text;
+      if (color) el.style.color = color;
+    }
+  }
+
+  function showCloudToast(msg) {
+    if (typeof showSaveToast === "function") {
+      showSaveToast(msg);
+      return;
+    }
+    let t = document.getElementById("adCloudToast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "adCloudToast";
+      t.style.cssText = "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:10050;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:opacity .25s;";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = "1";
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = "0"; }, 3000);
+  }
+
+  function buildMetaPayload() {
+    return {
+      whatsappList: Array.isArray(appData.whatsappList) ? appData.whatsappList : [],
+      instagram: appData.instagram || "",
+      style: appData.style || {},
+      sections: Array.isArray(appData.sections) ? appData.sections : [],
+      sectionFields: appData.sectionFields || {},
+      sectionStyles: appData.sectionStyles || {},
+      jam3dSections: Array.isArray(appData.jam3dSections) ? appData.jam3dSections : [],
+      sectionBanners: appData.sectionBanners || {},
+      notifications: Array.isArray(appData.notifications) ? appData.notifications : [],
+      updatedAt: Date.now()
+    };
+  }
+
+  function applyRemoteStateIfReady() {
+    if (!storeMetaExists || !remoteMeta) return;
+    // Skip overwriting active admin edits if a push is pending
+    if (typeof isAdmin !== "undefined" && isAdmin && pushTimer) return;
+
+    isApplyingRemote = true;
+    try {
+      const merged = Object.assign({}, remoteMeta, {
+        products: Array.isArray(remoteProducts) ? remoteProducts : (appData.products || []),
+        slides: Array.isArray(remoteSlides) ? remoteSlides : (appData.slides || []),
+        invoices: Array.isArray(appData.invoices) ? appData.invoices : []
+      });
+      if (typeof normalizeData === "function") {
+        normalizeData(merged);
+      } else {
+        Object.assign(appData, merged);
+      }
+      if (typeof STORAGE_KEY !== "undefined") {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      }
+      if (typeof applyAppearance === "function") applyAppearance();
+      if (typeof renderAll === "function") renderAll();
+      if (typeof updateNotifBadge === "function") updateNotifBadge();
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  function subscribeStoreLive() {
+    const db = getDb();
+    if (!db) return;
+
+    if (!unsubMeta) {
+      unsubMeta = db.collection("store_meta").doc("config").onSnapshot(doc => {
+        if (doc.exists) {
+          storeMetaExists = true;
+          remoteMeta = doc.data() || {};
+          applyRemoteStateIfReady();
+          if (typeof isAdmin !== "undefined" && isAdmin && !pushTimer) {
+            const last = localStorage.getItem(CLOUD_LAST_SYNC_KEY);
+            setCloudStatus("☁️ متصل بالسحابة — تحديث فوري تلقائي" + (last ? " (آخر مزامنة: " + last + ")" : ""), "#15803d");
+          }
+        } else {
+          storeMetaExists = false;
+          if (typeof isAdmin !== "undefined" && isAdmin) {
+            setCloudStatus("☁️ اضغط «نشر فوري للسحابة» لأول مرة لنقل بياناتك إلى Firebase", "#b45309");
+          }
+        }
+      }, err => {
+        console.warn("store_meta snapshot error:", err);
+      });
+    }
+
+    if (!unsubProducts) {
+      unsubProducts = db.collection("store_products").onSnapshot(snap => {
+        if (!storeMetaExists && snap.empty) return;
+        const arr = snap.docs
+          .map(d => {
+            const row = d.data() || {};
+            return { _order: Number(row._order) || 0, item: row.data || row };
+          })
+          .sort((a, b) => a._order - b._order)
+          .map(x => x.item);
+        if (arr.length > 0 || storeMetaExists) {
+          remoteProducts = arr;
+          lastPushedProductHashes = {};
+          snap.docs.forEach(d => {
+            const row = d.data() || {};
+            if (row.data) lastPushedProductHashes[d.id] = quickHash(row.data);
+          });
+          applyRemoteStateIfReady();
+        }
+      }, err => {
+        console.warn("store_products snapshot error:", err);
+      });
+    }
+
+    if (!unsubSlides) {
+      unsubSlides = db.collection("store_slides").onSnapshot(snap => {
+        if (!storeMetaExists && snap.empty) return;
+        const arr = snap.docs
+          .map(d => {
+            const row = d.data() || {};
+            return { _order: Number(row._order) || 0, item: row.data || row };
+          })
+          .sort((a, b) => a._order - b._order)
+          .map(x => x.item);
+        if (arr.length > 0 || storeMetaExists) {
+          remoteSlides = arr;
+          lastPushedSlideHashes = {};
+          snap.docs.forEach(d => {
+            const row = d.data() || {};
+            if (row.data) lastPushedSlideHashes[d.id] = quickHash(row.data);
+          });
+          applyRemoteStateIfReady();
+        }
+      }, err => {
+        console.warn("store_slides snapshot error:", err);
+      });
+    }
+  }
+
+  window.pushStoreToFirestore = async function(manualForce) {
+    const db = getDb();
+    if (!db) {
+      if (manualForce) alert("تعذر الاتصال بـ Firebase. تأكد من الاتصال بالإنترنت.");
+      return false;
+    }
+    const btn = document.getElementById("adBtnCloudPush");
+    if (btn) btn.disabled = true;
+    setCloudStatus("☁️ جاري الحفظ والمزامنة مع السحابة...", "#0369a1");
+
+    try {
+      // 1. Save metadata
+      const meta = buildMetaPayload();
+      await db.collection("store_meta").doc("config").set(meta);
+
+      // 2. Sync products (one doc per product, diff-based unless manualForce)
+      const products = Array.isArray(appData.products) ? appData.products : [];
+      const currentProdIds = new Set();
+      const prodOps = [];
+      products.forEach((p, idx) => {
+        const docId = safeDocId(p && p.id, "prod", idx);
+        currentProdIds.add(docId);
+        const h = quickHash(p) + "|" + idx;
+        if (manualForce || lastPushedProductHashes[docId] !== h) {
+          prodOps.push({ ref: db.collection("store_products").doc(docId), data: { _order: idx, data: p }, docId, h });
+        }
+      });
+
+      // Delete removed products
+      const existingProdsSnap = await db.collection("store_products").get();
+      const delRefs = [];
+      existingProdsSnap.docs.forEach(d => {
+        if (!currentProdIds.has(d.id)) delRefs.push(d.ref);
+      });
+
+      // Commit in batches of 400 (Firestore limit is 500)
+      const allOps = prodOps.map(o => ({ type: "set", ref: o.ref, data: o.data }))
+        .concat(delRefs.map(ref => ({ type: "del", ref })));
+      for (let i = 0; i < allOps.length; i += 400) {
+        const batch = db.batch();
+        allOps.slice(i, i + 400).forEach(op => {
+          if (op.type === "set") batch.set(op.ref, op.data);
+          else batch.delete(op.ref);
+        });
+        await batch.commit();
+      }
+      const nextProdHashes = {};
+      products.forEach((p, idx) => {
+        const docId = safeDocId(p && p.id, "prod", idx);
+        nextProdHashes[docId] = quickHash(p) + "|" + idx;
+      });
+      lastPushedProductHashes = nextProdHashes;
+
+      // 3. Sync slides (one doc per slide)
+      const slides = Array.isArray(appData.slides) ? appData.slides : [];
+      const currentSlideIds = new Set();
+      const slideOps = [];
+      slides.forEach((s, idx) => {
+        const docId = safeDocId(s && s.id, "slide", idx);
+        currentSlideIds.add(docId);
+        const h = quickHash(s) + "|" + idx;
+        if (manualForce || lastPushedSlideHashes[docId] !== h) {
+          slideOps.push({ ref: db.collection("store_slides").doc(docId), data: { _order: idx, data: s }, docId, h });
+        }
+      });
+      const existingSlidesSnap = await db.collection("store_slides").get();
+      const delSlideRefs = [];
+      existingSlidesSnap.docs.forEach(d => {
+        if (!currentSlideIds.has(d.id)) delSlideRefs.push(d.ref);
+      });
+      const allSlideOps = slideOps.map(o => ({ type: "set", ref: o.ref, data: o.data }))
+        .concat(delSlideRefs.map(ref => ({ type: "del", ref })));
+      for (let i = 0; i < allSlideOps.length; i += 400) {
+        const batch = db.batch();
+        allSlideOps.slice(i, i + 400).forEach(op => {
+          if (op.type === "set") batch.set(op.ref, op.data);
+          else batch.delete(op.ref);
+        });
+        await batch.commit();
+      }
+      const nextSlideHashes = {};
+      slides.forEach((s, idx) => {
+        const docId = safeDocId(s && s.id, "slide", idx);
+        nextSlideHashes[docId] = quickHash(s) + "|" + idx;
+      });
+      lastPushedSlideHashes = nextSlideHashes;
+
+      storeMetaExists = true;
+      const nowStr = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem(CLOUD_LAST_SYNC_KEY, nowStr);
+      if (typeof DIRTY_KEY !== "undefined") localStorage.removeItem(DIRTY_KEY);
+      setCloudStatus("☁️ تم النشر وتحديث كل الزبائن فورًا (" + nowStr + ")", "#15803d");
+      if (manualForce) {
+        showCloudToast("☁️ تم رفع كل بيانات المتجر (" + products.length + " منتج) للسحابة بنجاح!");
+      } else {
+        showCloudToast("☁️ تم التحديث الفوري لجميع الزبائن");
+      }
+      return true;
+    } catch (err) {
+      console.error("pushStoreToFirestore error:", err);
+      setCloudStatus("⚠️ تعذر الرفع للسحابة — تأكد من حجم الصور والإنترنت", "#b91c1c");
+      if (manualForce) alert("تعذر النشر للسحابة: " + (err && err.message ? err.message : "خطأ غير معروف"));
+      return false;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  function scheduleCloudPush() {
+    if (isApplyingRemote) return;
+    if (typeof isAdmin === "undefined" || !isAdmin) return;
+    if (!storeMetaExists) {
+      // Wait until admin pushes once manually so empty/local state never overwrites live store
+      setCloudStatus("☁️ اضغط «نشر فوري للسحابة» لأول مرة لتفعيل المزامنة التلقائية", "#b45309");
+      return;
+    }
+    clearTimeout(pushTimer);
+    setCloudStatus("⏳ جاري تحضير التحديث الفوري للسحابة...", "#0369a1");
+    pushTimer = setTimeout(() => {
+      pushTimer = null;
+      window.pushStoreToFirestore(false);
+    }, 1200);
+  }
+
+  // Wrap saveLocal so every admin edit auto-syncs to Firestore
+  const _origSaveLocalForCloud = window.saveLocal;
+  window.saveLocal = function() {
+    if (typeof _origSaveLocalForCloud === "function") _origSaveLocalForCloud();
+    scheduleCloudPush();
+  };
+
+  // Start live listener shortly after page load
+  window.addEventListener("load", function() {
+    setTimeout(subscribeStoreLive, 600);
+  });
+})();
+</script>
+
+
+<style id="modern-store-v15-style">
+  /* Bottom space so content & cards never hide behind the bottom nav bar */
+  body {
+    padding-bottom: 78px !important;
+  }
+
+  /* Hide older floating buttons on mobile/desktop since bottom nav replaces them cleanly */
+  #floatingCartBtn,
+  #floatingChatBtn {
+    display: none !important;
+  }
+
+  /* Modern Store Card Polish */
+  .card, .compat-card {
+    position: relative;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  .card:active, .compat-card:active {
+    transform: scale(0.985);
+  }
+
+  /* Favorite Heart Button */
+  .fav-heart-btn {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 6;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(4px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    transition: transform 0.15s ease, background 0.15s ease;
+    padding: 0;
+  }
+  .fav-heart-btn:active {
+    transform: scale(0.82);
+  }
+  .fav-heart-btn.is-fav {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    animation: favPop 0.25s ease;
+  }
+  @keyframes favPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+  }
+
+  /* Bottom Navigation Bar */
+  #modernBottomNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 985;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+    direction: rtl;
+  }
+  .bnav-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .bnav-btn:active {
+    background: rgba(43, 30, 56, 0.08);
+  }
+  .bnav-btn.active {
+    color: #2b1e38;
+    font-weight: 900;
+  }
+  .bnav-icon {
+    font-size: 19px;
+    line-height: 1.1;
+  }
+  .bnav-badge {
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    transform: translateX(4px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+  }
+  .bnav-badge.show {
+    display: inline-flex;
+  }
+
+  /* Favorites Modal */
+  #favoritesModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: rgba(15, 23, 42, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    backdrop-filter: blur(3px);
+  }
+  #favoritesModal.open { display: flex; }
+  .fav-modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 82vh;
+    background: #f8fafc;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+  }
+  .fav-modal-head {
+    background: linear-gradient(135deg, #2b1e38 0%, #5b3a7a 100%);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .fav-modal-body {
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fav-item-row {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .fav-item-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #f1f5f9;
+    flex-shrink: 0;
+  }
+
+  /* Phone Notifications Opt-in Banner */
+  #phoneNotifOptInBar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 100%);
+    border: 1px solid #c4b5fd;
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #1e1b4b;
+  }
+  #phoneNotifOptInBar.show { display: flex; }
+  #phoneNotifOptInBar button {
+    background: #2b1e38;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+
+<nav id="modernBottomNav" aria-label="التنقل الرئيسي">
+  <button type="button" class="bnav-btn active" id="bnavHome" onclick="navGoHome()">
+    <span class="bnav-icon">🏠</span>
+    <span>الرئيسية</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bnavFavs" onclick="openFavoritesModal()">
+    <span class="bnav-icon">❤️</span>
+    <span>المفضلة</span>
+    <span class="bnav-badge" id="bnavFavBadge">0</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bnavCart" onclick="if(typeof openCart==='function') openCart();">
+    <span class="bnav-icon">🛒</span>
+    <span>السلة</span>
+    <span class="bnav-badge" id="bnavCartBadge">0</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bnavNotifs" onclick="if(typeof openNotifsModal==='function') openNotifsModal();">
+    <span class="bnav-icon">🔔</span>
+    <span>الإشعارات</span>
+    <span class="bnav-badge" id="bnavNotifBadge">0</span>
+  </button>
+  <button type="button" class="bnav-btn" id="bnavChat" onclick="if(typeof openLiveChatModal==='function') openLiveChatModal();">
+    <span class="bnav-icon">💬</span>
+    <span>الإدارة</span>
+    <span class="bnav-badge" id="bnavChatBadge">0</span>
+  </button>
+</nav>
+
+<div id="favoritesModal" onclick="if(event.target===this) closeFavoritesModal()">
+  <div class="fav-modal-card" role="dialog" aria-label="المفضلة">
+    <div class="fav-modal-head">
+      <div style="font-size:15px;font-weight:900;">❤️ المنتجات المفضلة</div>
+      <button type="button" onclick="closeFavoritesModal()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div id="favoritesModalBody" class="fav-modal-body"></div>
+  </div>
+</div>
+
+<script id="modern-store-v15-script">
+(function() {
+  const FAVS_KEY = "ad_favorites_v1";
+  const SEEN_NOTIF_OS_KEY = "ad_seen_os_notifs_v1";
+  const LAST_CHAT_OS_TS_KEY = "ad_last_chat_os_ts_v1";
+
+  function getFavIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(FAVS_KEY) || "[]");
+      return Array.isArray(arr) ? arr.map(String) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveFavIds(ids) {
+    try { localStorage.setItem(FAVS_KEY, JSON.stringify(ids)); } catch (e) {}
+    updateFavBadges();
+  }
+
+  function updateFavBadges() {
+    const count = getFavIds().length;
+    const b = document.getElementById("bnavFavBadge");
+    if (!b) return;
+    if (count > 0) {
+      b.textContent = count > 99 ? "99+" : String(count);
+      b.classList.add("show");
+    } else {
+      b.classList.remove("show");
+    }
+  }
+
+  function syncBottomNavBadges() {
+    // Cart badge
+    const cartBadgeSrc = document.getElementById("cartBadge") || document.getElementById("floatingCartCount");
+    const cDst = document.getElementById("bnavCartBadge");
+    if (cDst && cartBadgeSrc) {
+      const n = parseInt(cartBadgeSrc.textContent || "0", 10) || 0;
+      if (n > 0) { cDst.textContent = n > 99 ? "99+" : String(n); cDst.classList.add("show"); }
+      else { cDst.classList.remove("show"); }
+    }
+    // Notifications badge
+    const nSrc = document.getElementById("notifBadge");
+    const nDst = document.getElementById("bnavNotifBadge");
+    if (nDst && nSrc) {
+      const visible = nSrc.style.display !== "none";
+      const n = visible ? (parseInt(nSrc.textContent || "0", 10) || 0) : 0;
+      if (n > 0) { nDst.textContent = n > 99 ? "99+" : String(n); nDst.classList.add("show"); }
+      else { nDst.classList.remove("show"); }
+    }
+    // Chat badge
+    const chSrc = document.getElementById("floatingChatBadge");
+    const chDst = document.getElementById("bnavChatBadge");
+    if (chDst && chSrc) {
+      const visible = chSrc.style.display !== "none";
+      const txt = (chSrc.textContent || "0").trim();
+      const n = visible ? (txt === "9+" ? 10 : (parseInt(txt, 10) || 0)) : 0;
+      if (n > 0) { chDst.textContent = txt; chDst.classList.add("show"); }
+      else { chDst.classList.remove("show"); }
+    }
+    updateFavBadges();
+  }
+
+  window.navGoHome = function() {
+    if (typeof closeFavoritesModal === "function") closeFavoritesModal();
+    if (typeof closeLiveChatModal === "function") closeLiveChatModal();
+    if (typeof closeNotifsModal === "function") closeNotifsModal();
+    if (typeof goHome === "function") goHome();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.toggleFavoriteProduct = function(prodId, btnEl) {
+    const id = String(prodId || "").trim();
+    if (!id) return;
+    let ids = getFavIds();
+    const exists = ids.includes(id);
+    if (exists) {
+      ids = ids.filter(x => x !== id);
+    } else {
+      ids.unshift(id);
+    }
+    saveFavIds(ids);
+
+    // Update all matching heart buttons in DOM
+    document.querySelectorAll('.fav-heart-btn[data-fav-id="' + CSS.escape(id) + '"]').forEach(el => {
+      el.classList.toggle("is-fav", !exists);
+      el.textContent = !exists ? "❤️" : "🤍";
+      el.title = !exists ? "إزالة من المفضلة" : "إضافة للمفضلة";
+    });
+    if (typeof showSaveToast === "function") {
+      showSaveToast(!exists ? "❤️ أُضيف إلى المفضلة" : "تمت الإزالة من المفضلة");
+    }
+  };
+
+  function injectHeartsIntoCards() {
+    const favs = new Set(getFavIds());
+    const cards = document.querySelectorAll(".card, .compat-card");
+    cards.forEach(card => {
+      if (card.querySelector(".fav-heart-btn")) return;
+      // Extract product ID from known buttons/inputs inside the card
+      let prodId = null;
+      const editBtn = card.querySelector("[onclick*='openEditProduct']");
+      if (editBtn) {
+        const m = (editBtn.getAttribute("onclick") || "").match(/openEditProduct\(\s*['"]([^'"]+)['"]/);
+        if (m) prodId = m[1];
+      }
+      if (!prodId) {
+        const addBtn = card.querySelector("[onclick*='addToCart']");
+        if (addBtn) {
+          const m = (addBtn.getAttribute("onclick") || "").match(/addToCart\(\s*['"]([^'"]+)['"]/);
+          if (m) prodId = m[1];
+        }
+      }
+      if (!prodId) {
+        const qtyInp = card.querySelector("[id^='qty-']");
+        if (qtyInp) prodId = qtyInp.id.slice(4);
+      }
+      if (!prodId) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fav-heart-btn" + (favs.has(String(prodId)) ? " is-fav" : "");
+      btn.setAttribute("data-fav-id", String(prodId));
+      btn.textContent = favs.has(String(prodId)) ? "❤️" : "🤍";
+      btn.title = favs.has(String(prodId)) ? "إزالة من المفضلة" : "إضافة للمفضلة";
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        window.toggleFavoriteProduct(prodId, btn);
+      });
+      card.appendChild(btn);
+    });
+  }
+
+  window.openFavoritesModal = function() {
+    const modal = document.getElementById("favoritesModal");
+    const body = document.getElementById("favoritesModalBody");
+    if (!modal || !body) return;
+    const ids = getFavIds();
+    const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
+    const matched = ids.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
+
+    if (matched.length === 0) {
+      body.innerHTML = '<div style="text-align:center;color:#64748b;padding:30px 14px;font-size:13px;line-height:1.7;">لا توجد منتجات في المفضلة بعد.<br>اضغط على رمز القلب 🤍 على أي منتج لحفظه هنا والوصول إليه بسرعة.</div>';
+    } else {
+      body.innerHTML = matched.map(p => {
+        const imgHtml = p.image
+          ? '<img class="fav-item-thumb" src="' + String(p.image).replace(/"/g, "&quot;") + '" alt="">'
+          : '<div class="fav-item-thumb" style="display:flex;align-items:center;justify-content:center;font-size:20px;">📦</div>';
+        const safeId = String(p.id).replace(/"/g, "&quot;");
+        const title = String(p.name || p.title || p.compat || "منتج").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+        const sec = String(p.section || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+        return '<div class="fav-item-row">' +
+          imgHtml +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + title + '</div>' +
+            (sec ? '<div style="font-size:11px;color:#64748b;margin-top:2px;">' + sec + '</div>' : '') +
+            '<div style="display:flex;gap:6px;margin-top:7px;">' +
+              '<button type="button" data-fid="' + safeId + '" onclick="if(typeof addToCart===\'function\'){addToCart(this.getAttribute(\'data-fid\'));closeFavoritesModal();}" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">🛒 أضف للسلة</button>' +
+              '<button type="button" data-fid="' + safeId + '" onclick="toggleFavoriteProduct(this.getAttribute(\'data-fid\'));openFavoritesModal();" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:5px 10px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">حذف</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+    modal.classList.add("open");
+  };
+
+  window.closeFavoritesModal = function() {
+    document.getElementById("favoritesModal")?.classList.remove("open");
+  };
+
+  // Phone System Notifications (via Notification API + ServiceWorkerRegistration.showNotification)
+  function injectPhoneNotifBarInModal() {
+    const body = document.getElementById("notifListBody");
+    if (!body || document.getElementById("phoneNotifOptInBar")) return;
+    if (!("Notification" in window)) return;
+    const bar = document.createElement("div");
+    bar.id = "phoneNotifOptInBar";
+    if (Notification.permission === "default") {
+      bar.classList.add("show");
+    }
+    bar.innerHTML = '<span>📲 فعّل إشعارات الهاتف لتصلك العروض والردود فورًا</span>' +
+      '<button type="button" onclick="enablePhoneNotifications()">تفعيل الآن</button>';
+    body.parentNode.insertBefore(bar, body);
+  }
+
+  window.enablePhoneNotifications = async function() {
+    if (!("Notification" in window)) {
+      alert("متصفحك لا يدعم إشعارات النظام.");
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      const bar = document.getElementById("phoneNotifOptInBar");
+      if (perm === "granted") {
+        if (bar) bar.classList.remove("show");
+        sendPhoneSystemNotification("شركة علاء الدين", "تم تفعيل إشعارات الهاتف بنجاح! ستصلك العروض وردود الإدارة فورًا.");
+      } else if (perm === "denied") {
+        if (bar) bar.classList.remove("show");
+        alert("تم رفض إذن الإشعارات. يمكنك تفعيله لاحقًا من إعدادات المتصفح.");
+      }
+    } catch (e) {
+      console.warn("Notification permission error:", e);
+    }
+  };
+
+  window.sendPhoneSystemNotification = function(title, bodyText) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opts = {
+      body: String(bodyText || "").slice(0, 140),
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      dir: "rtl",
+      lang: "ar",
+      vibrate: [120, 60, 120]
+    };
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.ready.then(reg => {
+        if (reg && reg.showNotification) {
+          reg.showNotification(title || "شركة علاء الدين", opts);
+        } else {
+          new Notification(title || "شركة علاء الدين", opts);
+        }
+      }).catch(() => {
+        try { new Notification(title || "شركة علاء الدين", opts); } catch (e) {}
+      });
+    } else {
+      try { new Notification(title || "شركة علاء الدين", opts); } catch (e) {}
+    }
+  };
+
+  function checkAndAlertNewStoreNotifs() {
+    if (typeof appData === "undefined" || !Array.isArray(appData.notifications) || appData.notifications.length === 0) return;
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(SEEN_NOTIF_OS_KEY) || "[]"); } catch (e) { seen = []; }
+    const latest = appData.notifications[0];
+    if (!latest || !latest.id) return;
+    // On very first run, mark existing as seen so we don't spam old notifications
+    if (seen.length === 0 && !localStorage.getItem(SEEN_NOTIF_OS_KEY)) {
+      localStorage.setItem(SEEN_NOTIF_OS_KEY, JSON.stringify(appData.notifications.map(n => n.id).slice(0, 50)));
+      return;
+    }
+    if (!seen.includes(latest.id)) {
+      seen.unshift(latest.id);
+      localStorage.setItem(SEEN_NOTIF_OS_KEY, JSON.stringify(seen.slice(0, 50)));
+      sendPhoneSystemNotification(latest.title || "إشعار جديد من شركة علاء الدين", latest.body || "");
+    }
+  }
+
+  // Watch DOM updates for cards and badges
+  let domTimer = null;
+  function scheduleRefresh() {
+    clearTimeout(domTimer);
+    domTimer = setTimeout(() => {
+      injectHeartsIntoCards();
+      syncBottomNavBadges();
+      injectPhoneNotifBarInModal();
+      checkAndAlertNewStoreNotifs();
+    }, 180);
+  }
+
+  window.addEventListener("load", function() {
+    scheduleRefresh();
+    const obs = new MutationObserver(scheduleRefresh);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    setInterval(syncBottomNavBadges, 1500);
+  });
+})();
+</script>
+
+
+<style id="pwa-shortcut-banner-style">
+  #pwaShortcutBanner {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    max-width: 460px;
+    margin: 0 auto;
+    z-index: 10020;
+    background: linear-gradient(135deg, #2b1e38 0%, #5b3a7a 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 12px 32px rgba(43, 30, 56, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    direction: rtl;
+    animation: pwaSlideDown 0.3s ease;
+  }
+  #pwaShortcutBanner.show { display: flex; }
+  @keyframes pwaSlideDown {
+    from { opacity: 0; transform: translateY(-18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pwa-sb-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .pwa-sb-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .pwa-sb-sub {
+    font-size: 11px;
+    opacity: 0.86;
+    margin-top: 2px;
+  }
+  .pwa-sb-btn {
+    background: #fff;
+    color: #2b1e38;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+  .pwa-sb-btn:active { transform: scale(0.95); }
+  .pwa-sb-close {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+</style>
+
+<div id="pwaShortcutBanner" role="dialog" aria-label="إنشاء اختصار لسطح المكتب">
+  <img src="./icon-192.png" alt="" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,0.25);">
+  <div class="pwa-sb-text">
+    <div class="pwa-sb-title">إنشاء اختصار لسطح المكتب</div>
+    <div class="pwa-sb-sub">افتح متجر شركة علاء الدين مباشرةً كالتطبيق</div>
+  </div>
+  <button type="button" class="pwa-sb-btn" onclick="triggerPwaShortcutInstall()">إنشاء الاختصار</button>
+  <button type="button" class="pwa-sb-close" onclick="dismissPwaShortcutBanner()" aria-label="إغلاق">×</button>
+</div>
+
+<script id="pwa-shortcut-banner-script">
+(function() {
+  let deferredInstallPrompt = null;
+  const DISMISS_KEY = "ad_pwa_banner_dismiss_v1";
+
+  function isStandaloneMode() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function isIosSafari() {
+    const ua = navigator.userAgent || "";
+    const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    return isIos && isSafari;
+  }
+
+  function wasDismissedRecently() {
+    try {
+      const ts = Number(localStorage.getItem(DISMISS_KEY) || "0");
+      return ts > 0 && (Date.now() - ts) < (24 * 60 * 60 * 1000);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showBanner() {
+    if (isStandaloneMode() || wasDismissedRecently()) return;
+    const el = document.getElementById("pwaShortcutBanner");
+    if (el) el.classList.add("show");
+  }
+
+  function hideBanner() {
+    const el = document.getElementById("pwaShortcutBanner");
+    if (el) el.classList.remove("show");
+  }
+
+  window.dismissPwaShortcutBanner = function() {
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    hideBanner();
+  };
+
+  window.triggerPwaShortcutInstall = async function() {
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          hideBanner();
+        }
+      } catch (e) {}
+      deferredInstallPrompt = null;
+      return;
+    }
+    if (isIosSafari()) {
+      alert("لإنشاء اختصار على الآيفون:\n1. اضغط زر المشاركة (⎋) أسفل الشاشة.\n2. اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).");
+    } else {
+      alert("لإنشاء اختصار لسطح المكتب:\n1. اضغط قائمة المتصفح (⋮) في الأعلى.\n2. اختر «تثبيت التطبيق» أو «الإضافة إلى الشاشة الرئيسية».");
+    }
+    window.dismissPwaShortcutBanner();
+  };
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    showBanner();
+  });
+
+  window.addEventListener("appinstalled", function() {
+    deferredInstallPrompt = null;
+    hideBanner();
+  });
+
+  window.addEventListener("load", function() {
+    setTimeout(showBanner, 900);
   });
 })();
 </script>
