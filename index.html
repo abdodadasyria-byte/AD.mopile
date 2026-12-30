@@ -1445,151 +1445,125 @@
   }
 </style>
 
-<div id="adSplashScreen" role="status" aria-live="polite">
-  <div id="splashBgLayer"></div>
-  <div class="splash-bg-scrim"></div>
-  <div class="splash-orb splash-orb-1"></div>
-  <div class="splash-orb splash-orb-2"></div>
+<style id="modern-ad-intro-style">
+  #adSplashScreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+    background: radial-gradient(circle at 50% 42%, #4a2d66 0%, #2b1e38 48%, #120b1a 100%) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    opacity: 1 !important;
+    transition: opacity 0.55s ease, transform 0.55s ease !important;
+    cursor: pointer;
+  }
+  #adSplashScreen.splash-hide {
+    opacity: 0 !important;
+    transform: scale(1.04) !important;
+    pointer-events: none !important;
+  }
+  .ad-intro-glow {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217, 155, 126, 0.34) 0%, rgba(168, 85, 247, 0.14) 45%, transparent 72%);
+    filter: blur(18px);
+    animation: adGlowPulse 2.2s ease-in-out infinite alternate;
+  }
+  .ad-intro-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    user-select: none;
+  }
+  .ad-intro-letters {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: clamp(74px, 22vw, 118px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 14px;
+    padding-left: 14px;
+    background: linear-gradient(120deg, #ffffff 0%, #f3d5c0 45%, #d99b7e 72%, #ffffff 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 12px 32px rgba(217, 155, 126, 0.38));
+    animation: adLettersReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, adTextShimmer 2.4s linear infinite;
+  }
+  .ad-intro-line {
+    width: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #f3d5c0, #d99b7e, transparent);
+    animation: adLineExpand 0.75s 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .ad-intro-sub {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.9);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: adSubFade 0.65s 0.38s ease forwards;
+  }
+  @keyframes adLettersReveal {
+    from { opacity: 0; transform: scale(0.76) translateY(14px); letter-spacing: 28px; }
+    to { opacity: 1; transform: scale(1) translateY(0); letter-spacing: 10px; }
+  }
+  @keyframes adTextShimmer {
+    0% { background-position: 200% center; }
+    100% { background-position: -200% center; }
+  }
+  @keyframes adLineExpand {
+    from { width: 0; opacity: 0; }
+    to { width: 120px; opacity: 1; }
+  }
+  @keyframes adSubFade {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes adGlowPulse {
+    from { transform: scale(0.92); opacity: 0.72; }
+    to { transform: scale(1.12); opacity: 1; }
+  }
+</style>
 
-  <div class="splash-center">
-    <div class="splash-logo-wrap">
-      <div class="splash-logo-ring">
-        <div class="splash-logo-inner"><img class="brand-logo-img" src="data:image/jpeg;base64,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" alt="شعار شركة علاء الدين"></div>
-      </div>
-    </div>
-    <div class="splash-brand">شركة علاء الدين</div>
-
-    <div class="splash-slider" style="margin-bottom:14px;">
-      <div class="splash-slides-track" id="splashSlidesTrack">
-        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:8px;padding:18px 16px;">
-          <span class="launch-date-pill">اعتبارا من 1/1/2026</span>
-          <div class="launch-text-main accent" style="font-size:17.5px;">سيتم اطلاق تطبيق شركة علاء الدين</div>
-        </div>
-        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:8px;padding:18px 16px;">
-          <div class="launch-text-main" style="font-size:15.5px;">واجهة سلسلة تحتوي جميع اصناف الشركة موزعة على اقسام لسهولة التصفح</div>
-        </div>
-        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:8px;padding:18px 16px;">
-          <div class="launch-text-main" style="font-size:15.5px;">قسم خدمي يسهل عليك بحث توافق جامات الشاشات والكفرات</div>
-        </div>
-        <div class="splash-slide" style="min-height:145px;justify-content:center;gap:6px;padding:16px 14px;">
-          <div class="launch-text-main" style="font-size:14px;">امكانية التسوق من داخل التطبيق واختيار الاعداد وجمعها بسلة واحدة وارسالها واتساب</div>
-          <div class="launch-text-sub" style="font-size:12.5px;">بالاضافة لشاشة تحتوي على عروضنا المستمرة ،،تصلك باشعار فور نزولها</div>
-        </div>
-      </div>
-      <div class="splash-dots" id="splashDots">
-        <span class="splash-dot active"></span>
-        <span class="splash-dot"></span>
-        <span class="splash-dot"></span>
-        <span class="splash-dot"></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="splash-progress-box">
-    <div class="splash-progress-head">
-      <span id="splashStatusText">جاري تحميل المتجر...</span>
-      <span class="splash-pct" id="splashPercentText">0%</span>
-    </div>
-    <div class="splash-track">
-      <div class="splash-fill" id="splashProgressFill"></div>
-    </div>
+<div id="adSplashScreen" role="status" aria-live="polite" onclick="if(window._hideAdIntro) window._hideAdIntro()">
+  <div class="ad-intro-glow"></div>
+  <div class="ad-intro-wrap">
+    <div class="ad-intro-letters">AD</div>
+    <div class="ad-intro-line"></div>
+    <div class="ad-intro-sub">شركة علاء الدين</div>
   </div>
 </div>
 
 <script>
-(function initAdSplash() {
+(function initModernAdIntro() {
   const splash = document.getElementById('adSplashScreen');
   if (!splash) return;
-
-  const bgLayer = document.getElementById('splashBgLayer');
-  const fill = document.getElementById('splashProgressFill');
-  const pctText = document.getElementById('splashPercentText');
-  const statusText = document.getElementById('splashStatusText');
-
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
+  let closed = false;
 
-  let bgImgs = [];
-  let bgIdx = 0;
-  let bgTimer = null;
-  let pct = 0;
-  let done = false;
-
-  function applyOfferBackgrounds(urls) {
-    if (!bgLayer || !urls || !urls.length) return;
-    const unique = [...new Set(urls.filter(Boolean))];
-    if (!unique.length) return;
-    bgLayer.innerHTML = unique.map((src, i) =>
-      `<img class="splash-bg-img${i === 0 ? ' active' : ''}" src="${src}" alt="عرض">`
-    ).join('');
-    bgImgs = Array.from(bgLayer.querySelectorAll('.splash-bg-img'));
-    bgIdx = 0;
-    clearInterval(bgTimer);
-    if (bgImgs.length > 1) {
-      const interval = Math.max(1500, Math.floor(9600 / bgImgs.length));
-      bgTimer = setInterval(() => {
-        bgImgs[bgIdx].classList.remove('active');
-        bgIdx = (bgIdx + 1) % bgImgs.length;
-        bgImgs[bgIdx].classList.add('active');
-      }, interval);
-    }
+  function hideIntro() {
+    if (closed) return;
+    closed = true;
+    splash.classList.add('splash-hide');
+    document.body.style.overflow = prevOverflow;
+    setTimeout(() => { try { splash.remove(); } catch (e) {} }, 600);
   }
+  window._hideAdIntro = hideIntro;
 
-  function extractOfferImages(data) {
-    if (!data) return [];
-    const slides = (data.slides || data.slider || []).filter(s => s && s.image).map(s => s.image);
-    if (slides.length) return slides;
-    return (data.products || data.items || []).filter(p => p && p.image).map(p => p.image).slice(0, 6);
-  }
-
-  // قراءة صور العروض من التخزين المحلي فوراً
-  let loaded = false;
-  try {
-    const raw = localStorage.getItem('ad_store_v6');
-    if (raw) {
-      const imgs = extractOfferImages(JSON.parse(raw));
-      if (imgs.length) {
-        applyOfferBackgrounds(imgs);
-        loaded = true;
-      }
-    }
-  } catch (e) {}
-
-  // تحديث أو جلب صور العروض من data.json إن توفرت
-  if (!loaded) {
-    fetch('data.json?v=' + Date.now())
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (done || !d) return;
-        const imgs = extractOfferImages(d);
-        if (imgs.length) applyOfferBackgrounds(imgs);
-      })
-      .catch(() => {});
-  }
-
-  function finishSplash() {
-    if (done) return;
-    done = true;
-    clearInterval(progressTimer);
-    clearInterval(bgTimer);
-    fill.style.width = '100%';
-    pctText.textContent = '100%';
-    statusText.textContent = 'جاهز';
-    setTimeout(() => {
-      splash.classList.add('splash-hide');
-      document.body.style.overflow = prevOverflow;
-      setTimeout(() => splash.remove(), 550);
-    }, 180);
-  }
-
-  // شريط النسبة المئوية من 0% إلى 100% خلال 10 ثوانٍ (1% كل 100 ملي ثانية)
-  const progressTimer = setInterval(() => {
-    pct = Math.min(100, pct + 1);
-    fill.style.width = pct + '%';
-    pctText.textContent = pct + '%';
-    statusText.textContent = pct < 100 ? 'جاري التحميل...' : 'جاهز';
-    if (pct >= 100) finishSplash();
-  }, 100);
+  // Modern quick intro (~1.6s) — no progress bar, no percentage, no offer loading
+  setTimeout(hideIntro, 1600);
 })();
 </script>
 
@@ -1759,6 +1733,19 @@
       </div>
 
       <div class="apane" id="tabCustomersData">
+        <div class="box-group" id="registeredCustomersCard" style="border-color:#a7f3d0;background:#ecfdf5;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h4 style="margin:0;color:#065f46;">👥 داتا الزبائن المسجّلين (<span id="regCustCount">0</span>)</h4>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" onclick="exportRegisteredCustomersCSV()" style="background:#059669;color:#fff;border:none;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">⬇️ تصدير Excel/CSV</button>
+              <button type="button" onclick="loadRegisteredCustomersList()" style="background:#fff;color:#065f46;border:1px solid #059669;border-radius:999px;padding:5px 10px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">🔄 تحديث</button>
+            </div>
+          </div>
+          <div id="registeredCustomersList" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+            <div style="text-align:center;color:#64748b;font-size:12px;padding:12px;">جاري تحميل بيانات الزبائن...</div>
+          </div>
+        </div>
+
         <div class="box-group">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <h4 style="margin:0;">داتا الزبائن والفواتير وأسعار المبيع</h4>
@@ -2039,6 +2026,7 @@
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn btn-success" onclick="checkoutWhatsApp()">إرسال واتساب</button>
+        <button type="button" class="btn" style="background:#2b1e38;color:#fff;border:none;" onclick="sendCartOrderViaInAppChat()">💬 إرسال بالمحادثة</button>
         <button class="btn" onclick="checkoutPDF()">تحميل PDF</button>
       </div>
     </div>
@@ -4782,7 +4770,8 @@ function launchWhatsApp(num) {
     const fallbackColor = DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
     return {
       icon: typeof saved.icon === 'string' ? saved.icon : '',
-      color: saved.color || fallbackColor
+      color: saved.color || fallbackColor,
+      iconColor: saved.iconColor || '#ffffff'
     };
   }
 
@@ -4819,7 +4808,8 @@ function launchWhatsApp(num) {
     const cur = getSectionStyle(sec, appData.sections.indexOf(sec));
     appData.sectionStyles[sec] = {
       icon: (iconVal || '').trim(),
-      color: cur.color
+      color: cur.color,
+      iconColor: cur.iconColor
     };
     saveLocal();
   };
@@ -4830,7 +4820,20 @@ function launchWhatsApp(num) {
     const cur = getSectionStyle(sec, appData.sections.indexOf(sec));
     appData.sectionStyles[sec] = {
       icon: cur.icon,
-      color: colorVal || '#e86343'
+      color: colorVal || '#e86343',
+      iconColor: cur.iconColor
+    };
+    saveLocal();
+  };
+
+  window.updateSectionIconColor = function (sec, iconColorVal) {
+    if (!isAdmin) return;
+    if (!appData.sectionStyles) appData.sectionStyles = {};
+    const cur = getSectionStyle(sec, appData.sections.indexOf(sec));
+    appData.sectionStyles[sec] = {
+      icon: cur.icon,
+      color: cur.color,
+      iconColor: iconColorVal || '#ffffff'
     };
     saveLocal();
   };
@@ -4844,12 +4847,20 @@ function launchWhatsApp(num) {
       const bg = hexToRgba(st.color, 0.12);
       return `
         <div class="sec-style-row">
-          <div class="sec-style-preview" style="border-color:${st.color};background:${st.color};color:#fff;">${st.icon || '●'}</div>
-          <div class="sec-style-name">${sec}</div>
-          <input type="text" class="sec-icon-input" value="${st.icon}" title="رمز القسم"
+          <div class="sec-style-preview" style="border-color:${st.color};background:${st.color};color:${st.iconColor};">${st.icon || '●'}</div>
+          <div class="sec-style-name" style="font-weight:900;">${sec}</div>
+          <input type="text" class="sec-icon-input" value="${st.icon}" title="رمز القسم" placeholder="أيقونة"
             onchange="updateSectionIcon('${safeSec}', this.value)">
-          <input type="color" class="sec-color-input" value="${st.color}" title="لون رمز القسم"
-            oninput="updateSectionColor('${safeSec}', this.value)">
+          <label style="display:flex;flex-direction:column;align-items:center;font-size:9px;color:#475569;gap:1px;" title="لون الزر">
+            <span>الزر</span>
+            <input type="color" class="sec-color-input" value="${st.color}" title="لون زر القسم"
+              oninput="updateSectionColor('${safeSec}', this.value)">
+          </label>
+          <label style="display:flex;flex-direction:column;align-items:center;font-size:9px;color:#475569;gap:1px;" title="لون الأيقونة">
+            <span>الأيقونة</span>
+            <input type="color" class="sec-color-input" value="${st.iconColor}" title="لون أيقونة القسم"
+              oninput="updateSectionIconColor('${safeSec}', this.value)">
+          </label>
         </div>
       `;
     }).join('');
@@ -4892,7 +4903,7 @@ function launchWhatsApp(num) {
         return `
           <div class="sec-card sec-pill-modern" style="background:${st.color};border-color:${st.color};--sec-accent:${st.color};" onclick="openSection('${safeSec}')">
             <button class="del-btn" onclick="deleteSection('${safeSec}', event)">✕</button>
-            ${st.icon ? `<span class="sec-pill-icon">${st.icon}</span>` : ''}
+            ${st.icon ? `<span class="sec-pill-icon" style="color:${st.iconColor};">${st.icon}</span>` : ''}
             <div class="sec-card-title">${sec}</div>
           </div>
         `;
@@ -6562,11 +6573,13 @@ function launchWhatsApp(num) {
   }
   .sec-card.sec-pill-modern .sec-card-title {
     color: #fff !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    line-height: 1.2 !important;
+    font-size: 14.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.2px !important;
+    line-height: 1.25 !important;
     margin: 0 !important;
     white-space: nowrap !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
   }
   .sec-card.sec-pill-modern .sec-pill-icon {
     font-size: 14px !important;
@@ -6812,6 +6825,7 @@ function launchWhatsApp(num) {
       </div>
       <button type="button" onclick="closeLiveChatModal()" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;">×</button>
     </div>
+    <div id="chatAccountStrip" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#f5f3ff;border-bottom:1px solid #ddd6fe;font-size:11.5px;color:#2b1e38;"><span id="chatAccountLabel">سجّل حسابك لحفظ محادثاتك وموقعك</span><button type="button" onclick="openCustAuthModal()" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">👤 حسابي / تسجيل</button></div>
     <div class="live-chat-profile-bar">
       <input type="text" id="chatCustNameInput" placeholder="اسمك (اختياري)" oninput="saveChatProfileLocal()">
       <input type="tel" id="chatCustPhoneInput" placeholder="رقم هاتفك (اختياري)" dir="ltr" oninput="saveChatProfileLocal()">
@@ -9032,6 +9046,583 @@ function launchWhatsApp(num) {
       alert("تعذر إرسال الرسالة الصوتية.");
     }
   }
+})();
+</script>
+
+
+<style id="v20-accounts-style">
+  #custAccountFloatingBtn {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 970;
+    background: rgba(255, 255, 255, 0.94);
+    color: #2b1e38;
+    border: 1px solid rgba(43, 30, 56, 0.16);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    max-width: 170px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #custAuthModal {
+    position: fixed;
+    inset: 0;
+    z-index: 10010;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    backdrop-filter: blur(3px);
+  }
+  #custAuthModal.open { display: flex; }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 22px 55px rgba(15, 23, 42, 0.35);
+    direction: rtl;
+  }
+  .auth-head {
+    background: linear-gradient(135deg, #2b1e38 0%, #5b3a7a 100%);
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    padding: 4px;
+    margin: 12px 14px 0;
+    border-radius: 12px;
+    gap: 4px;
+  }
+  .auth-tab {
+    border: none;
+    background: transparent;
+    padding: 8px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+  }
+  .auth-tab.active {
+    background: #fff;
+    color: #2b1e38;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .auth-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .auth-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .auth-input:focus { border-color: #5b3a7a; }
+  .auth-loc-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: #334155;
+  }
+  .reg-cust-item {
+    background: #fff;
+    border: 1px solid #d1fae5;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+</style>
+
+<button type="button" id="custAccountFloatingBtn" onclick="openCustAuthModal()">
+  <span>👤</span>
+  <span id="custAccountFloatingText">دخول / تسجيل</span>
+</button>
+
+<div id="custAuthModal" onclick="if(event.target===this) closeCustAuthModal()">
+  <div class="auth-card" role="dialog" aria-label="حساب الزبون">
+    <div class="auth-head">
+      <div style="font-size:15px;font-weight:900;">👤 حساب الزبون</div>
+      <button type="button" onclick="closeCustAuthModal()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;">×</button>
+    </div>
+
+    <div id="authLoggedOutView">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="authTabLoginBtn" onclick="switchCustAuthTab('login')">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" id="authTabRegBtn" onclick="switchCustAuthTab('register')">حساب جديد</button>
+      </div>
+      <div class="auth-body">
+        <input type="text" id="authNameInput" class="auth-input" placeholder="الاسم (مطلوب) *">
+        <input type="password" id="authPassInput" class="auth-input" placeholder="كلمة السر (مطلوب) *">
+        <div id="authExtraRegFields" style="display:none;flex-direction:column;gap:9px;">
+          <input type="tel" id="authPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (اختياري)">
+          <input type="text" id="authAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
+          <div class="auth-loc-box">
+            <span id="authLocStatus">📍 لم يتم تحديد الموقع بعد</span>
+            <button type="button" onclick="captureCustomerLocation('reg')" style="background:#0ea5e9;color:#fff;border:none;border-radius:999px;padding:6px 11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">مشاركة موقعي</button>
+          </div>
+        </div>
+        <div id="authStatusMsg" style="font-size:12px;color:#b91c1c;min-height:16px;"></div>
+        <button type="button" id="authSubmitBtn" onclick="submitCustAuth()" style="background:#2b1e38;color:#fff;border:none;border-radius:12px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;">دخول</button>
+      </div>
+    </div>
+
+    <div id="authLoggedInView" style="display:none;">
+      <div class="auth-body">
+        <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px;font-size:12.5px;">
+          <strong id="profNameTitle" style="color:#2b1e38;">-</strong>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">بياناتك محفوظة وتُعبَّأ تلقائيًا عند الطلب والمحادثة</div>
+        </div>
+        <input type="tel" id="profPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (اختياري)">
+        <input type="text" id="profAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
+        <div class="auth-loc-box">
+          <span id="profLocStatus">📍 لم يتم تحديد الموقع</span>
+          <button type="button" onclick="captureCustomerLocation('prof')" style="background:#0ea5e9;color:#fff;border:none;border-radius:999px;padding:6px 11px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">تحديث موقعي</button>
+        </div>
+        <div id="profSaveMsg" style="font-size:12px;color:#15803d;min-height:16px;"></div>
+        <button type="button" onclick="saveCustProfileEdits()" style="background:#2b1e38;color:#fff;border:none;border-radius:12px;padding:10px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;">💾 حفظ تعديلات الحساب</button>
+        <button type="button" onclick="logoutCustAccount()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:12px;padding:9px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;">تسجيل الخروج</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="v20-accounts-script">
+(function() {
+  const CUST_USER_KEY = "ad_cust_user_v1";
+  let authMode = "login";
+  let pendingLocation = null;
+  let cachedRegCustomers = [];
+
+  function getDbAcc() {
+    if (typeof firebase === "undefined" || !firebase.firestore) return null;
+    try {
+      if (!firebase.apps || firebase.apps.length === 0) return null;
+      return firebase.firestore();
+    } catch (e) { return null; }
+  }
+
+  function makeUserKey(name) {
+    return String(name || "").trim().toLowerCase().replace(/\s+/g, "_").replace(/[\/\\#?%]+/g, "").slice(0, 60);
+  }
+
+  async function hashPass(raw) {
+    const str = "aladdin_salt_v1:" + String(raw || "");
+    if (window.crypto && window.crypto.subtle) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    // Lightweight fallback hash
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h) + str.charCodeAt(i);
+    return "fb_" + (h >>> 0).toString(16);
+  }
+
+  function getSavedUser() {
+    try {
+      const u = JSON.parse(localStorage.getItem(CUST_USER_KEY) || "null");
+      return (u && u.userKey) ? u : null;
+    } catch (e) { return null; }
+  }
+
+  function setSavedUser(u) {
+    if (u) {
+      localStorage.setItem(CUST_USER_KEY, JSON.stringify(u));
+      // Bind chat UID to account so messages stay linked across devices
+      localStorage.setItem("ad_chat_uid_v1", "acc_" + u.userKey);
+      localStorage.setItem("ad_chat_profile_v1", JSON.stringify({ name: u.name || "", phone: u.phone || "" }));
+      applyUserToForms(u);
+    } else {
+      localStorage.removeItem(CUST_USER_KEY);
+    }
+    updateAccountUI();
+  }
+
+  function applyUserToForms(u) {
+    if (!u) return;
+    const cn = document.getElementById("custName");
+    const cp = document.getElementById("custPhone");
+    const cm = document.getElementById("custMobile");
+    const chn = document.getElementById("chatCustNameInput");
+    const chp = document.getElementById("chatCustPhoneInput");
+    if (cn && !cn.value) cn.value = u.name || "";
+    if (cp && !cp.value) cp.value = u.area || "";
+    if (cm && !cm.value && u.phone) cm.value = u.phone;
+    if (chn) chn.value = u.name || "";
+    if (chp) chp.value = u.phone || "";
+  }
+
+  function updateAccountUI() {
+    const u = getSavedUser();
+    const fTxt = document.getElementById("custAccountFloatingText");
+    const cLbl = document.getElementById("chatAccountLabel");
+    if (fTxt) fTxt.textContent = u ? (u.name || "حسابي") : "دخول / تسجيل";
+    if (cLbl) cLbl.textContent = u ? ("👤 مسجّل باسم: " + u.name + (u.area ? " • " + u.area : "")) : "سجّل حسابك لحفظ محادثاتك وموقعك";
+  }
+
+  window.switchCustAuthTab = function(mode) {
+    authMode = mode;
+    document.getElementById("authTabLoginBtn")?.classList.toggle("active", mode === "login");
+    document.getElementById("authTabRegBtn")?.classList.toggle("active", mode === "register");
+    document.getElementById("authExtraRegFields").style.display = mode === "register" ? "flex" : "none";
+    document.getElementById("authSubmitBtn").textContent = mode === "register" ? "إنشاء الحساب" : "دخول";
+    document.getElementById("authStatusMsg").textContent = "";
+  };
+
+  window.openCustAuthModal = function() {
+    const u = getSavedUser();
+    const outView = document.getElementById("authLoggedOutView");
+    const inView = document.getElementById("authLoggedInView");
+    if (u) {
+      outView.style.display = "none";
+      inView.style.display = "block";
+      document.getElementById("profNameTitle").textContent = u.name || "-";
+      document.getElementById("profPhoneInput").value = u.phone || "";
+      document.getElementById("profAreaInput").value = u.area || "";
+      pendingLocation = u.location || null;
+      document.getElementById("profLocStatus").innerHTML = (pendingLocation && pendingLocation.mapsUrl)
+        ? '📍 <a href="' + pendingLocation.mapsUrl + '" target="_blank" style="color:#0284c7;font-weight:700;">عرض موقعك المحفوظ</a>'
+        : "📍 لم يتم تحديد الموقع";
+      document.getElementById("profSaveMsg").textContent = "";
+    } else {
+      outView.style.display = "block";
+      inView.style.display = "none";
+      pendingLocation = null;
+      document.getElementById("authStatusMsg").textContent = "";
+    }
+    document.getElementById("custAuthModal")?.classList.add("open");
+  };
+
+  window.closeCustAuthModal = function() {
+    document.getElementById("custAuthModal")?.classList.remove("open");
+  };
+
+  window.captureCustomerLocation = function(target) {
+    const statusEl = document.getElementById(target === "prof" ? "profLocStatus" : "authLocStatus");
+    if (!navigator.geolocation) {
+      if (statusEl) statusEl.textContent = "⚠️ جهازك لا يدعم تحديد الموقع";
+      return;
+    }
+    if (statusEl) statusEl.textContent = "⏳ جاري تحديد موقعك...";
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        const mapsUrl = "https://maps.google.com/?q=" + lat + "," + lng;
+        pendingLocation = { lat, lng, mapsUrl };
+        if (statusEl) {
+          statusEl.innerHTML = '✅ تم التحديد — <a href="' + mapsUrl + '" target="_blank" style="color:#0284c7;font-weight:700;">فتح الخريطة</a>';
+        }
+      },
+      () => {
+        if (statusEl) statusEl.textContent = "⚠️ يرجى السماح بصلاحية الموقع (GPS)";
+      },
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  };
+
+  window.submitCustAuth = async function() {
+    const name = (document.getElementById("authNameInput")?.value || "").trim();
+    const pass = (document.getElementById("authPassInput")?.value || "").trim();
+    const msgEl = document.getElementById("authStatusMsg");
+    if (!name || !pass) {
+      msgEl.textContent = "الاسم وكلمة السر مطلوبان.";
+      return;
+    }
+    const db = getDbAcc();
+    if (!db) {
+      msgEl.textContent = "تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت.";
+      return;
+    }
+    const userKey = makeUserKey(name);
+    if (!userKey) { msgEl.textContent = "أدخل اسمًا صالحًا."; return; }
+    const passHash = await hashPass(pass);
+    const ref = db.collection("customers").doc(userKey);
+
+    try {
+      const snap = await ref.get();
+      if (authMode === "register") {
+        if (snap.exists) {
+          msgEl.textContent = "هذا الاسم مسجّل مسبقًا، جرّب «تسجيل الدخول» أو اختر اسمًا آخر.";
+          return;
+        }
+        const phone = (document.getElementById("authPhoneInput")?.value || "").trim();
+        const area = (document.getElementById("authAreaInput")?.value || "").trim();
+        const profile = {
+          userKey, name, passHash, phone, area,
+          location: pendingLocation || null,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        await ref.set(profile);
+        setSavedUser(Object.assign({}, profile, { passHash: undefined }));
+        closeCustAuthModal();
+        if (typeof showSaveToast === "function") showSaveToast("✅ تم إنشاء حسابك بنجاح!");
+      } else {
+        if (!snap.exists) {
+          msgEl.textContent = "الحساب غير موجود. اختر «حساب جديد» للتسجيل.";
+          return;
+        }
+        const data = snap.data() || {};
+        if (data.passHash !== passHash) {
+          msgEl.textContent = "كلمة السر غير صحيحة.";
+          return;
+        }
+        setSavedUser({
+          userKey: data.userKey || userKey,
+          name: data.name || name,
+          phone: data.phone || "",
+          area: data.area || "",
+          location: data.location || null
+        });
+        closeCustAuthModal();
+        if (typeof showSaveToast === "function") showSaveToast("أهلًا بك يا " + (data.name || name) + "!");
+      }
+    } catch (e) {
+      console.error("Auth error:", e);
+      msgEl.textContent = "حدث خطأ أثناء الاتصال بـ Firebase.";
+    }
+  };
+
+  window.saveCustProfileEdits = async function() {
+    const u = getSavedUser();
+    if (!u) return;
+    const db = getDbAcc();
+    const msg = document.getElementById("profSaveMsg");
+    if (!db) { msg.textContent = "تعذر الاتصال بـ Firebase"; return; }
+    const phone = (document.getElementById("profPhoneInput")?.value || "").trim();
+    const area = (document.getElementById("profAreaInput")?.value || "").trim();
+    try {
+      await db.collection("customers").doc(u.userKey).set({
+        phone, area, location: pendingLocation || null, updatedAt: Date.now()
+      }, { merge: true });
+      setSavedUser(Object.assign({}, u, { phone, area, location: pendingLocation || null }));
+      msg.textContent = "✓ تم حفظ التعديلات بنجاح";
+    } catch (e) {
+      msg.textContent = "فشل حفظ التعديلات";
+      msg.style.color = "#b91c1c";
+    }
+  };
+
+  window.logoutCustAccount = function() {
+    setSavedUser(null);
+    closeCustAuthModal();
+    if (typeof showSaveToast === "function") showSaveToast("تم تسجيل الخروج");
+  };
+
+  // --- SEND CART ORDER / INVOICE DIRECTLY INTO IN-APP CHAT ---
+  window.sendCartOrderViaInAppChat = async function() {
+    if (typeof cart === "undefined" || !Array.isArray(cart) || cart.length === 0) {
+      alert("السلة فارغة! أضف منتجات أولًا.");
+      return;
+    }
+    const db = getDbAcc();
+    if (!db) {
+      alert("تعذر الاتصال بخدمة المحادثة. تحقق من الإنترنت.");
+      return;
+    }
+    const u = getSavedUser();
+    const name = (document.getElementById("custName")?.value || "").trim() || (u && u.name) || "زبون";
+    const area = (document.getElementById("custPhone")?.value || "").trim() || (u && u.area) || "-";
+    const mobile = (document.getElementById("custMobile")?.value || "").trim() || (u && u.phone) || "";
+    const locUrl = (u && u.location && u.location.mapsUrl) ? u.location.mapsUrl : "";
+
+    let lines = ["🧾 طلب / فاتورة جديدة (بانتظار التسعير)"];
+    lines.push("الاسم: " + name);
+    if (mobile) lines.push("الهاتف: " + mobile);
+    lines.push("المنطقة: " + area);
+    if (locUrl) lines.push("📍 الموقع: " + locUrl);
+    lines.push("────────────");
+    cart.forEach((it, idx) => {
+      lines.push((idx + 1) + ". " + (it.name || it.title || "منتج") + " × " + (it.qty || 1));
+    });
+    const orderText = lines.join("\n");
+
+    const uid = u ? ("acc_" + u.userKey) : (localStorage.getItem("ad_chat_uid_v1") || ("cust_" + Date.now().toString(36)));
+    localStorage.setItem("ad_chat_uid_v1", uid);
+    const now = Date.now();
+    const chatRef = db.collection("chats").doc(uid);
+
+    try {
+      const snap = await chatRef.get();
+      const prev = snap.exists ? (snap.data() || {}) : {};
+      await chatRef.set({
+        chatId: uid, name, phone: mobile, area, locationUrl: locUrl,
+        lastMessage: "🧾 طلب جديد (" + cart.length + " منتج)",
+        lastSender: "customer",
+        updatedAt: now,
+        unreadAdmin: (Number(prev.unreadAdmin) || 0) + 1,
+        unreadCustomer: 0
+      }, { merge: true });
+      await chatRef.collection("messages").add({
+        sender: "customer", text: orderText, ts: now, read: false
+      });
+
+      // Notify Telegram if enabled
+      try {
+        const tgDoc = await db.collection("settings").doc("telegram").get();
+        if (tgDoc.exists) {
+          const tg = tgDoc.data() || {};
+          if (tg.enabled && tg.botToken && tg.chatId) {
+            fetch("https://api.telegram.org/bot" + encodeURIComponent(tg.botToken) + "/sendMessage", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: tg.chatId, text: orderText })
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+
+      // Save invoice in local/Sheets log if available
+      if (typeof recordInvoice === "function") {
+        try { recordInvoice(); } catch (e) {}
+      }
+      // Close cart and open live chat so customer sees their sent invoice immediately!
+      document.getElementById("cartModal")?.classList.remove("open");
+      if (typeof openLiveChatModal === "function") openLiveChatModal();
+      if (typeof showSaveToast === "function") showSaveToast("🧾 تم إرسال الفاتورة في المحادثة بنجاح!");
+    } catch (e) {
+      console.error("Send invoice chat error:", e);
+      alert("تعذر إرسال الطلب عبر المحادثة.");
+    }
+  };
+
+  // --- ADMIN: REGISTERED CUSTOMERS DIRECTORY ---
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  }
+
+  window.loadRegisteredCustomersList = async function() {
+    const box = document.getElementById("registeredCustomersList");
+    const cnt = document.getElementById("regCustCount");
+    const db = getDbAcc();
+    if (!box || !db) return;
+    try {
+      const snap = await db.collection("customers").orderBy("createdAt", "desc").get();
+      cachedRegCustomers = snap.docs.map(d => d.data() || {});
+      if (cnt) cnt.textContent = String(cachedRegCustomers.length);
+      if (cachedRegCustomers.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:12px;">لا يوجد زبائن مسجّلون بعد.</div>';
+        return;
+      }
+      box.innerHTML = cachedRegCustomers.map(c => {
+        const mapsUrl = (c.location && c.location.mapsUrl) ? c.location.mapsUrl : "";
+        const dateStr = c.createdAt ? new Date(c.createdAt).toLocaleDateString("ar-SY") : "";
+        const chatId = "acc_" + (c.userKey || makeUserKey(c.name));
+        return '<div class="reg-cust-item">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
+            '<strong style="color:#065f46;font-size:13px;">👤 ' + esc(c.name) + '</strong>' +
+            '<span style="font-size:10.5px;color:#64748b;">' + esc(dateStr) + '</span>' +
+          '</div>' +
+          '<div style="color:#334155;">' +
+            (c.phone ? '📞 <span dir="ltr">' + esc(c.phone) + '</span>' : '<span style="color:#94a3b8;">بدون رقم هاتف</span>') +
+            (c.area ? ' &nbsp;•&nbsp; 🏙️ ' + esc(c.area) : '') +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
+            (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" style="background:#e0f2fe;color:#0369a1;text-decoration:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;">📍 فتح الموقع على الخريطة</a>' : '') +
+            '<button type="button" data-cid="' + esc(chatId) + '" onclick="openCustomerChatFromDirectory(this.getAttribute(\'data-cid\'))" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">💬 مراسلة الزبون</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    } catch (e) {
+      box.innerHTML = '<div style="text-align:center;color:#b91c1c;font-size:12px;padding:12px;">تعذر تحميل داتا الزبائن.</div>';
+    }
+  };
+
+  window.openCustomerChatFromDirectory = function(chatId) {
+    const btn = document.getElementById("tabChatsBtn");
+    if (btn && typeof switchAdminTab === "function") {
+      switchAdminTab("tabChats", btn);
+      if (typeof openAdminChatsTab === "function") openAdminChatsTab();
+    }
+    setTimeout(() => {
+      if (typeof selectAdminChat === "function") selectAdminChat(chatId);
+    }, 300);
+  };
+
+  window.exportRegisteredCustomersCSV = function() {
+    if (!cachedRegCustomers.length) {
+      alert("لا توجد بيانات زبائن لتصديرها بعد.");
+      return;
+    }
+    const headers = ["الاسم", "الهاتف", "المنطقة", "رابط الموقع", "تاريخ التسجيل"];
+    const rows = cachedRegCustomers.map(c => [
+      c.name || "",
+      c.phone || "",
+      c.area || "",
+      (c.location && c.location.mapsUrl) ? c.location.mapsUrl : "",
+      c.createdAt ? new Date(c.createdAt).toISOString().slice(0, 10) : ""
+    ]);
+    const csv = "\uFEFF" + [headers].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "aladdin-customers-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.click();
+  };
+
+  window.addEventListener("load", function() {
+    updateAccountUI();
+    const u = getSavedUser();
+    if (u) applyUserToForms(u);
+    if (document.body.classList.contains("admin-mode")) {
+      setTimeout(loadRegisteredCustomersList, 1200);
+    }
+    const origOpenCart = window.openCart;
+    if (typeof origOpenCart === "function") {
+      window.openCart = function() {
+        const usr = getSavedUser();
+        if (usr) applyUserToForms(usr);
+        return origOpenCart.apply(this, arguments);
+      };
+    }
+    // Load customer directory when admin opens tabCustomersData
+    document.querySelectorAll(".atab").forEach(btn => {
+      if ((btn.getAttribute("onclick") || "").includes("tabCustomersData")) {
+        btn.addEventListener("click", () => setTimeout(loadRegisteredCustomersList, 200));
+      }
+    });
+  });
 })();
 </script>
 
