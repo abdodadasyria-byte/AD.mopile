@@ -1220,6 +1220,14 @@
   }
 </style>
 
+
+<style id="v37-turbo-speed-style">
+  *, *::before, *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #adminMicBtn, #custMicBtn, #adminRecBar, #custRecBar { display: none !important; }
+</style>
 </head>
 <body>
 <style id="ad-splash-style">
@@ -1456,8 +1464,9 @@
     justify-content: center !important;
     overflow: hidden !important;
     opacity: 1 !important;
-    transition: opacity 0.55s ease, transform 0.55s ease !important;
-    cursor: pointer;
+    transition: opacity 0.6s ease, transform 0.6s ease !important;
+    direction: rtl;
+    padding: 20px;
   }
   #adSplashScreen.splash-hide {
     opacity: 0 !important;
@@ -1466,31 +1475,42 @@
   }
   .ad-intro-glow {
     position: absolute;
-    width: 280px;
-    height: 280px;
+    width: 300px;
+    height: 300px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(217, 155, 126, 0.34) 0%, rgba(168, 85, 247, 0.14) 45%, transparent 72%);
-    filter: blur(18px);
-    animation: adGlowPulse 2.2s ease-in-out infinite alternate;
+    filter: blur(20px);
+    animation: adGlowPulse 2.4s ease-in-out infinite alternate;
+    pointer-events: none;
   }
-  .ad-intro-wrap {
+  .ad-intro-screen {
     position: relative;
     z-index: 2;
-    display: flex;
+    width: 100%;
+    max-width: 440px;
+    display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
     text-align: center;
     user-select: none;
   }
+  .ad-intro-screen.active {
+    display: flex;
+    animation: adScreenFadeIn 0.55s ease forwards;
+  }
+  @keyframes adScreenFadeIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  /* Screen 1: AD Brand */
   .ad-intro-letters {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    font-size: clamp(74px, 22vw, 118px);
+    font-size: clamp(78px, 23vw, 122px);
     font-weight: 900;
     line-height: 1;
-    letter-spacing: 14px;
-    padding-left: 14px;
+    letter-spacing: 12px;
+    padding-left: 12px;
     background: linear-gradient(120deg, #ffffff 0%, #f3d5c0 45%, #d99b7e 72%, #ffffff 100%);
     background-size: 220% auto;
     -webkit-background-clip: text;
@@ -1502,19 +1522,95 @@
   .ad-intro-line {
     width: 0;
     height: 2px;
+    margin: 14px 0 12px;
     border-radius: 999px;
     background: linear-gradient(90deg, transparent, #f3d5c0, #d99b7e, transparent);
     animation: adLineExpand 0.75s 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
   .ad-intro-sub {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.9);
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: rgba(255, 255, 255, 0.94);
     opacity: 0;
     transform: translateY(10px);
-    animation: adSubFade 0.65s 0.38s ease forwards;
+    animation: adSubFade 0.65s 0.4s ease forwards;
   }
+
+  /* Screen 2: Promotional Highlights */
+  .ad-promo-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(243, 213, 192, 0.16);
+    border: 1px solid rgba(243, 213, 192, 0.35);
+    color: #f3d5c0;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .ad-promo-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .ad-promo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: right;
+    padding: 13px 15px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    opacity: 0;
+    transform: translateX(18px);
+    animation: adPromoSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .ad-promo-item:nth-child(1) { animation-delay: 0.12s; }
+  .ad-promo-item:nth-child(2) { animation-delay: 0.55s; }
+  .ad-promo-item:nth-child(3) { animation-delay: 0.98s; }
+  .ad-promo-item:nth-child(4) { animation-delay: 1.41s; border-color: rgba(243, 213, 192, 0.45); background: rgba(217, 155, 126, 0.16); }
+  .ad-promo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .ad-promo-text {
+    font-size: 13.8px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.95);
+  }
+  .ad-promo-text b {
+    color: #ffd5bf;
+  }
+  .ad-intro-skip-btn {
+    margin-top: 22px;
+    background: linear-gradient(135deg, #f3d5c0 0%, #d99b7e 100%);
+    color: #2b1e38;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 26px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(217, 155, 126, 0.35);
+    opacity: 0;
+    animation: adSubFade 0.5s 1.6s ease forwards;
+  }
+  .ad-intro-skip-btn:active { transform: scale(0.95); }
+
   @keyframes adLettersReveal {
     from { opacity: 0; transform: scale(0.76) translateY(14px); letter-spacing: 28px; }
     to { opacity: 1; transform: scale(1) translateY(0); letter-spacing: 10px; }
@@ -1525,45 +1621,90 @@
   }
   @keyframes adLineExpand {
     from { width: 0; opacity: 0; }
-    to { width: 120px; opacity: 1; }
+    to { width: 130px; opacity: 1; }
   }
   @keyframes adSubFade {
     to { opacity: 1; transform: translateY(0); }
   }
+  @keyframes adPromoSlideIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
   @keyframes adGlowPulse {
     from { transform: scale(0.92); opacity: 0.72; }
-    to { transform: scale(1.12); opacity: 1; }
+    to { transform: scale(1.14); opacity: 1; }
   }
 </style>
 
-<div id="adSplashScreen" role="status" aria-live="polite" onclick="if(window._hideAdIntro) window._hideAdIntro()">
+<div id="adSplashScreen" role="status" aria-live="polite">
   <div class="ad-intro-glow"></div>
-  <div class="ad-intro-wrap">
+
+  <!-- Screen 1: AD Opening (5 seconds) -->
+  <div class="ad-intro-screen active" id="adIntroScreen1" onclick="if(window._showAdScreen2) window._showAdScreen2()" style="cursor:pointer;">
     <div class="ad-intro-letters">AD</div>
     <div class="ad-intro-line"></div>
-    <div class="ad-intro-sub">شركة علاء الدين</div>
+    <div class="ad-intro-sub">متجر علاء الدين</div>
+  </div>
+
+  <!-- Screen 2: Animated Text-Only Commercial Highlights (no emojis/icons) -->
+  <div class="ad-intro-screen" id="adIntroScreen2">
+    <div class="ad-promo-badge">كل ما تحتاجه في مكان واحد</div>
+    <div class="ad-promo-list">
+      <div class="ad-promo-item ad-kinetic-line">
+        <div class="ad-promo-text ad-shimmer-text">تسوّق بضائعك أونلاين بكل سهولة... وبأفضل العروض</div>
+      </div>
+      <div class="ad-promo-item ad-kinetic-line">
+        <div class="ad-promo-text">فعّل <b>زر الجرس</b> لتصلك العروض اللحظية فور نزولها</div>
+      </div>
+      <div class="ad-promo-item ad-kinetic-line">
+        <div class="ad-promo-text">توصيل سريع <b>لكافة الأماكن في حلب</b> وشحن آمن للمحافظات</div>
+      </div>
+      <div class="ad-promo-item ad-kinetic-line ad-warranty-line">
+        <div class="ad-promo-text ad-shimmer-text">جميع منتجاتنا بكفالة AD</div>
+      </div>
+    </div>
+    <button type="button" class="ad-intro-skip-btn" onclick="if(window._hideAdIntro) window._hideAdIntro()">دخول المتجر الآن</button>
   </div>
 </div>
 
 <script>
 (function initModernAdIntro() {
   const splash = document.getElementById('adSplashScreen');
-  if (!splash) return;
+  const s1 = document.getElementById('adIntroScreen1');
+  const s2 = document.getElementById('adIntroScreen2');
+  if (!splash || !s1 || !s2) return;
+
   const prevOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
   let closed = false;
+  let onScreen2 = false;
+  let t1 = null;
+  let t2 = null;
 
   function hideIntro() {
     if (closed) return;
     closed = true;
+    clearTimeout(t1);
+    clearTimeout(t2);
     splash.classList.add('splash-hide');
     document.body.style.overflow = prevOverflow;
-    setTimeout(() => { try { splash.remove(); } catch (e) {} }, 600);
+    setTimeout(() => { try { splash.remove(); } catch (e) {} }, 650);
   }
+
+  function showScreen2() {
+    if (closed || onScreen2) return;
+    onScreen2 = true;
+    clearTimeout(t1);
+    s1.classList.remove('active');
+    s2.classList.add('active');
+    // 7.5 seconds so every promotional line is read comfortably
+    t2 = setTimeout(hideIntro, 7500);
+  }
+
+  window._showAdScreen2 = showScreen2;
   window._hideAdIntro = hideIntro;
 
-  // Modern quick intro (~1.6s) — no progress bar, no percentage, no offer loading
-  setTimeout(hideIntro, 1600);
+  // Screen 1 shows for 5 seconds, then transitions smoothly to Screen 2
+  t1 = setTimeout(showScreen2, 5000);
 })();
 </script>
 
@@ -1589,6 +1730,8 @@
         </svg>
       </button>
 
+      <button type="button" class="icon-btn" id="custAccountHeaderBtn" onclick="openCustAuthModal()" title="دخول / حسابي" style="position:relative;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span id="custAccountHeaderDot" style="display:none;position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#22c55e;border:1.5px solid #2b1e38;"></span></button>
+      <button type="button" class="icon-btn" id="headerChatBtn" onclick="if(document.body.classList.contains('admin-mode')){if(typeof toggleAdminPreviewStore==='function')toggleAdminPreviewStore(false);var _b=document.getElementById('tabChatsBtn');if(_b&&typeof switchAdminTab==='function'){switchAdminTab('tabChats',_b);if(typeof openAdminChatsTab==='function')openAdminChatsTab();}}else if(typeof openLiveChatModal==='function'){openLiveChatModal();}" title="الرسائل والمحادثة" style="position:relative;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span class="cart-badge" id="headerChatBadge" style="display:none;background:#ef4444;">0</span></button>
       <button class="icon-btn cart-icon-btn" id="notifBellBtn" onclick="openNotifsModal()" title="الإشعارات والعروض" style="position:relative;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -1809,7 +1952,7 @@
                   <div id="adminChatCustName" style="font-size:13px;font-weight:800;">-</div>
                   <div id="adminChatCustPhone" style="font-size:11px;opacity:.85;direction:ltr;text-align:right;"></div>
                 </div>
-                <button type="button" onclick="deleteSelectedAdminChat()" style="background:rgba(239,68,68,.9);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">حذف</button>
+                <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="adminChatFsBtn" onclick="toggleAdminChatFullscreen()" title="توسيع لشاشة كاملة" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1;">⛶</button><button type="button" onclick="deleteSelectedAdminChat()" style="background:rgba(239,68,68,.9);color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;">حذف</button></div>
               </div>
               <div id="adminChatMessages" class="chat-messages-area">
                 <div style="text-align:center;color:#94a3b8;font-size:12.5px;margin:auto;">اختر محادثة من القائمة لعرض الرسائل والرد مباشرة.</div>
@@ -1818,7 +1961,8 @@
               <div id="adminRecBar" class="chat-rec-bar" style="display:none;"><span class="rec-dot"></span><span id="adminRecTimer">0:00</span><span style="flex:1;font-size:11.5px;opacity:.8;">جاري التسجيل...</span><button type="button" onclick="cancelVoiceRecord()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">إلغاء</button><button type="button" onclick="stopAndSendVoiceRecord()" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;cursor:pointer;">إرسال</button></div>
               <div id="adminChatInputBar" style="display:none;gap:6px;padding:8px;border-top:1px solid #e2e8f0;background:#fff;border-radius:0 0 10px 10px;">
                 <input type="text" id="adminChatInput" placeholder="اكتب ردك للزبون..." style="flex:1;border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();sendAdminChatReply();}">
-                <button type="button" id="adminMicBtn" class="chat-mic-btn" onclick="toggleVoiceRecord('admin')" title="تسجيل رسالة صوتية">🎤</button>
+                <input type="file" id="adminAttachInput" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" style="display:none;" onchange="handleChatFileAttach(event, 'admin')"><button type="button" class="chat-mic-btn" onclick="document.getElementById('adminAttachInput').click()" title="إرسال صورة أو فيديو أو مستند">📎</button>
+                
                 <button type="button" onclick="sendAdminChatReply()" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">إرسال</button>
               </div>
             </div>
@@ -2103,13 +2247,14 @@
       appData.instagram = data.instagram || '';
       appData.style = data.style || appData.style;
       appData.slides = data.slides || data.slider || [];
-      let secs = data.sections || data.categories || [];
-      DEFAULT_SECS.forEach(ds => { if (!secs.includes(ds)) secs.unshift(ds); });
+      let secs = Array.isArray(data.sections) ? [...data.sections] : (Array.isArray(data.categories) ? [...data.categories] : [...DEFAULT_SECS]);
       appData.sections = secs;
       appData.sectionFields = data.sectionFields || {};
       appData.products = data.products || data.items || [];
       appData.invoices = data.invoices || [];
       appData.notifications = Array.isArray(data.notifications) ? data.notifications : [];
+      if (data.uiLayout && typeof data.uiLayout === "object") { appData.uiLayout = data.uiLayout; }
+      if (typeof window.applyUiLayoutControls === "function") setTimeout(window.applyUiLayoutControls, 30);
     }
 
     function saveLocal() {
@@ -2146,7 +2291,7 @@
             document.body.classList.add('admin-mode');
             document.getElementById('igUrlInput').value = appData.instagram;
             document.getElementById('secColorPicker').value = appData.style.color;
-            try { sessionStorage.setItem('ad_gs_admin_key', trimmed); } catch(e) {}
+            try { localStorage.setItem('ad_gs_admin_key', trimmed); try { sessionStorage.setItem('ad_gs_admin_key', trimmed); } catch(e) {} } catch(e) {}
             appData.invoices = Array.isArray(data.invoices) ? data.invoices : [];
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             renderAdminWaList();
@@ -2170,6 +2315,7 @@
     }
 
     function exitAdmin() {
+      try { localStorage.removeItem('ad_gs_admin_key'); sessionStorage.removeItem('ad_gs_admin_key'); } catch(e) {}
       isAdmin = false;
       try { sessionStorage.removeItem('ad_gs_admin_key'); } catch(e) {}
       document.body.classList.remove('admin-mode');
@@ -4512,7 +4658,7 @@ function launchWhatsApp(num) {
   const priceTimers = {};
 
   function getAdminKey() {
-    try { return sessionStorage.getItem('ad_gs_admin_key') || ''; } catch (e) { return ''; }
+    try { return (localStorage.getItem('ad_gs_admin_key') || sessionStorage.getItem('ad_gs_admin_key')) || ''; } catch (e) { return ''; }
   }
 
   function notify(msg) {
@@ -4847,6 +4993,7 @@ function launchWhatsApp(num) {
       const bg = hexToRgba(st.color, 0.12);
       return `
         <div class="sec-style-row">
+          <div style="display:flex;flex-direction:column;gap:2px;"><button type="button" onclick="moveSectionOrder(${idx}, -1)" title="تحريك لأعلى" style="border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:1px 5px;font-size:10px;cursor:pointer;line-height:1.2;">▲</button><button type="button" onclick="moveSectionOrder(${idx}, 1)" title="تحريك لأسفل" style="border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:1px 5px;font-size:10px;cursor:pointer;line-height:1.2;">▼</button></div>
           <div class="sec-style-preview" style="border-color:${st.color};background:${st.color};color:${st.iconColor};">${st.icon || '●'}</div>
           <div class="sec-style-name" style="font-weight:900;">${sec}</div>
           <input type="text" class="sec-icon-input" value="${st.icon}" title="رمز القسم" placeholder="أيقونة"
@@ -4854,12 +5001,12 @@ function launchWhatsApp(num) {
           <label style="display:flex;flex-direction:column;align-items:center;font-size:9px;color:#475569;gap:1px;" title="لون الزر">
             <span>الزر</span>
             <input type="color" class="sec-color-input" value="${st.color}" title="لون زر القسم"
-              oninput="updateSectionColor('${safeSec}', this.value)">
+              onchange="updateSectionColor('${safeSec}', this.value)">
           </label>
           <label style="display:flex;flex-direction:column;align-items:center;font-size:9px;color:#475569;gap:1px;" title="لون الأيقونة">
             <span>الأيقونة</span>
             <input type="color" class="sec-color-input" value="${st.iconColor}" title="لون أيقونة القسم"
-              oninput="updateSectionIconColor('${safeSec}', this.value)">
+              onchange="updateSectionIconColor('${safeSec}', this.value)">
           </label>
         </div>
       `;
@@ -5024,14 +5171,14 @@ function launchWhatsApp(num) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       } catch (quotaErr) {}
       // الحفظ الأساسي في IndexedDB بمساحة كبيرة في ذاكرة الهاتف
-      idbSet(DATA_KEY, { ts: now, data: JSON.parse(JSON.stringify(appData)) });
+      idbSet(DATA_KEY, { ts: now, data: appData });
       persistCart();
     } catch (e) {}
   }
 
   function schedulePersist() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(persistAllNow, 150);
+    saveTimer = setTimeout(persistAllNow, 1200);
   }
 
   // استرجاع البيانات المحفوظة في ذاكرة الهاتف عند فتح التطبيق
@@ -5348,7 +5495,7 @@ function launchWhatsApp(num) {
 
   function syncItemsToSheets(inv) {
     try {
-      const key = sessionStorage.getItem('ad_gs_admin_key') || '';
+      const key = (localStorage.getItem('ad_gs_admin_key') || sessionStorage.getItem('ad_gs_admin_key')) || '';
       if (!key || !inv) return;
       fetch(GS_URL, {
         method: 'POST',
@@ -6823,7 +6970,7 @@ function launchWhatsApp(num) {
         </div>
         <div id="custChatSubStatus" style="font-size:11px;opacity:.85;margin-top:2px;">رد فوري مباشر</div>
       </div>
-      <button type="button" onclick="closeLiveChatModal()" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;">×</button>
+      <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="custChatFsBtn" onclick="toggleCustChatFullscreen()" title="توسيع لشاشة كاملة" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;line-height:1;">⛶</button><button type="button" onclick="closeLiveChatModal()" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;">×</button></div>
     </div>
     <div id="chatAccountStrip" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#f5f3ff;border-bottom:1px solid #ddd6fe;font-size:11.5px;color:#2b1e38;"><span id="chatAccountLabel">سجّل حسابك لحفظ محادثاتك وموقعك</span><button type="button" onclick="openCustAuthModal()" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">👤 حسابي / تسجيل</button></div>
     <div class="live-chat-profile-bar">
@@ -6839,7 +6986,8 @@ function launchWhatsApp(num) {
     <div id="custRecBar" class="chat-rec-bar" style="display:none;"><span class="rec-dot"></span><span id="custRecTimer">0:00</span><span style="flex:1;font-size:11.5px;opacity:.8;">جاري التسجيل...</span><button type="button" onclick="cancelVoiceRecord()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">إلغاء</button><button type="button" onclick="stopAndSendVoiceRecord()" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;cursor:pointer;">إرسال</button></div>
     <div class="live-chat-input-bar">
       <input type="text" id="custChatInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendCustomerChatMsg();}">
-      <button type="button" id="custMicBtn" class="chat-mic-btn" onclick="toggleVoiceRecord('customer')" title="تسجيل رسالة صوتية">🎤</button>
+      <input type="file" id="custAttachInput" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" style="display:none;" onchange="handleChatFileAttach(event, 'customer')"><button type="button" class="chat-mic-btn" onclick="document.getElementById('custAttachInput').click()" title="إرسال صورة أو فيديو أو مستند">📎</button>
+      
       <button type="button" id="custChatSendBtn" class="live-chat-send-btn" onclick="sendCustomerChatMsg()">إرسال</button>
     </div>
   </div>
@@ -6954,6 +7102,11 @@ function launchWhatsApp(num) {
       nb.textContent = txt;
       nb.classList.toggle("show", count > 0);
     }
+    const hb = document.getElementById("headerChatBadge");
+    if (hb && !document.body.classList.contains("admin-mode")) {
+      hb.textContent = txt;
+      hb.style.display = count > 0 ? "inline-flex" : "none";
+    }
   }
 
   function setAdminBadge(n) {
@@ -6969,6 +7122,11 @@ function launchWhatsApp(num) {
       nb.textContent = txt;
       nb.classList.toggle("show", count > 0);
     }
+    const hb = document.getElementById("headerChatBadge");
+    if (hb && document.body.classList.contains("admin-mode")) {
+      hb.textContent = txt;
+      hb.style.display = count > 0 ? "inline-flex" : "none";
+    }
   }
 
   function renderCustMessages(msgs) {
@@ -6981,9 +7139,7 @@ function launchWhatsApp(num) {
     box.innerHTML = msgs.map(m => {
       const cls = m.sender === "customer" ? "from-me" : (m.sender === "auto" ? "from-auto" : "from-other");
       const label = m.sender === "customer" ? "أنت" : (m.sender === "auto" ? "🤖 رد تلقائي" : "الإدارة");
-      const contentHtml = m.audio
-        ? '<audio controls preload="metadata" class="chat-audio-player" src="' + String(m.audio).replace(/"/g, '&quot;') + '"></audio>' + (m.text ? '<div style="margin-top:4px;">' + escapeChatHtml(m.text) + '</div>' : '')
-        : escapeChatHtml(m.text);
+      const contentHtml = (window._renderChatMsgContent ? window._renderChatMsgContent(m, escapeChatHtml) : escapeChatHtml(m.text));
       const tickHtml = m.sender === "customer"
         ? (m.read ? ' <span class="chat-tick read" title="تمت القراءة">✓✓</span>' : ' <span class="chat-tick" title="تم الإرسال">✓</span>')
         : '';
@@ -7184,9 +7340,7 @@ function launchWhatsApp(num) {
     box.innerHTML = msgs.map(m => {
       const cls = m.sender === "admin" ? "from-me" : (m.sender === "auto" ? "from-auto" : "from-other");
       const label = m.sender === "admin" ? "أنت (الإدارة)" : (m.sender === "auto" ? "🤖 رد تلقائي" : "الزبون");
-      const contentHtml = m.audio
-        ? '<audio controls preload="metadata" class="chat-audio-player" src="' + String(m.audio).replace(/"/g, '&quot;') + '"></audio>' + (m.text ? '<div style="margin-top:4px;">' + escapeChatHtml(m.text) + '</div>' : '')
-        : escapeChatHtml(m.text);
+      const contentHtml = (window._renderChatMsgContent ? window._renderChatMsgContent(m, escapeChatHtml) : escapeChatHtml(m.text));
       const tickHtml = m.sender === "admin"
         ? (m.read ? ' <span class="chat-tick read" title="تمت القراءة">✓✓</span>' : ' <span class="chat-tick" title="تم الإرسال">✓</span>')
         : '';
@@ -7404,13 +7558,10 @@ function launchWhatsApp(num) {
 
   function quickHash(obj) {
     try {
-      const str = JSON.stringify(obj);
-      let h = 0;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) - h) + str.charCodeAt(i);
-        h |= 0;
-      }
-      return str.length + ":" + h;
+      if (!obj || typeof obj !== "object") return String(obj);
+      const img = obj.image || obj.img || "";
+      const imgSig = img ? (img.length + ":" + img.slice(0, 24) + ":" + img.slice(-24)) : "0";
+      return [obj.id, obj.section, obj.name, obj.title, obj.price, obj.compat, imgSig, obj.updatedAt || ""].join("|");
     } catch (e) {
       return String(Date.now());
     }
@@ -7453,14 +7604,15 @@ function launchWhatsApp(num) {
       jam3dSections: Array.isArray(appData.jam3dSections) ? appData.jam3dSections : [],
       sectionBanners: appData.sectionBanners || {},
       notifications: Array.isArray(appData.notifications) ? appData.notifications : [],
+      uiLayout: (appData.uiLayout && typeof appData.uiLayout === "object") ? appData.uiLayout : {},
       updatedAt: Date.now()
     };
   }
 
   function applyRemoteStateIfReady() {
     if (!storeMetaExists || !remoteMeta) return;
-    // Skip overwriting active admin edits if a push is pending
-    if (typeof isAdmin !== "undefined" && isAdmin && pushTimer) return;
+    // Skip overwriting active admin edits/deletes if a push is pending or just ran
+    if (typeof isAdmin !== "undefined" && isAdmin && (pushTimer || (Date.now() - (window._adLastLocalEditTs || 0) < 5000))) return;
 
     isApplyingRemote = true;
     try {
@@ -7474,8 +7626,8 @@ function launchWhatsApp(num) {
       } else {
         Object.assign(appData, merged);
       }
-      if (typeof STORAGE_KEY !== "undefined") {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      if (typeof STORAGE_KEY !== "undefined" && typeof schedulePersist === "function") {
+        schedulePersist();
       }
       if (typeof applyAppearance === "function") applyAppearance();
       if (typeof renderAll === "function") renderAll();
@@ -7511,7 +7663,8 @@ function launchWhatsApp(num) {
     }
 
     if (!unsubProducts) {
-      unsubProducts = db.collection("store_products").onSnapshot(snap => {
+      unsubProducts = true;
+      db.collection("store_products").get().then(snap => {
         if (!storeMetaExists && snap.empty) return;
         const arr = snap.docs
           .map(d => {
@@ -7529,13 +7682,14 @@ function launchWhatsApp(num) {
           });
           applyRemoteStateIfReady();
         }
-      }, err => {
-        console.warn("store_products snapshot error:", err);
+      }).catch(err => {
+        console.warn("store_products get error:", err);
       });
     }
 
     if (!unsubSlides) {
-      unsubSlides = db.collection("store_slides").onSnapshot(snap => {
+      unsubSlides = true;
+      db.collection("store_slides").get().then(snap => {
         if (!storeMetaExists && snap.empty) return;
         const arr = snap.docs
           .map(d => {
@@ -7553,18 +7707,25 @@ function launchWhatsApp(num) {
           });
           applyRemoteStateIfReady();
         }
-      }, err => {
-        console.warn("store_slides snapshot error:", err);
+      }).catch(err => {
+        console.warn("store_slides get error:", err);
       });
     }
   }
 
+  let isPushingCloud = false;
+  let pendingFollowupPush = false;
   window.pushStoreToFirestore = async function(manualForce) {
+    if (isPushingCloud) {
+      pendingFollowupPush = true;
+      return false;
+    }
     const db = getDb();
     if (!db) {
       if (manualForce) alert("تعذر الاتصال بـ Firebase. تأكد من الاتصال بالإنترنت.");
       return false;
     }
+    isPushingCloud = true;
     const btn = document.getElementById("adBtnCloudPush");
     if (btn) btn.disabled = true;
     setCloudStatus("☁️ جاري الحفظ والمزامنة مع السحابة...", "#0369a1");
@@ -7663,7 +7824,12 @@ function launchWhatsApp(num) {
       if (manualForce) alert("تعذر النشر للسحابة: " + (err && err.message ? err.message : "خطأ غير معروف"));
       return false;
     } finally {
+      isPushingCloud = false;
       if (btn) btn.disabled = false;
+      if (pendingFollowupPush) {
+        pendingFollowupPush = false;
+        setTimeout(() => window.pushStoreToFirestore(false), 600);
+      }
     }
   };
 
@@ -7675,12 +7841,13 @@ function launchWhatsApp(num) {
       setCloudStatus("☁️ اضغط «نشر فوري للسحابة» لأول مرة لتفعيل المزامنة التلقائية", "#b45309");
       return;
     }
+    window._adLastLocalEditTs = Date.now();
     clearTimeout(pushTimer);
     setCloudStatus("⏳ جاري تحضير التحديث الفوري للسحابة...", "#0369a1");
     pushTimer = setTimeout(() => {
       pushTimer = null;
       window.pushStoreToFirestore(false);
-    }, 1200);
+    }, 900);
   }
 
   // Wrap saveLocal so every admin edit auto-syncs to Firestore
@@ -7933,7 +8100,7 @@ function launchWhatsApp(num) {
   </button>
   <button type="button" class="bnav-btn" id="bnavChat" onclick="if(typeof openLiveChatModal==='function') openLiveChatModal();">
     <span class="bnav-icon">💬</span>
-    <span>الإدارة</span>
+    <span>الرسائل</span>
     <span class="bnav-badge" id="bnavChatBadge">0</span>
   </button>
 </nav>
@@ -8192,21 +8359,44 @@ function launchWhatsApp(num) {
 
   // Watch DOM updates for cards and badges
   let domTimer = null;
+  let isRefreshing = false;
   function scheduleRefresh() {
+    if (isRefreshing) return;
+    if (document.body.classList.contains("admin-mode") && !document.body.classList.contains("admin-preview-store")) return;
     clearTimeout(domTimer);
     domTimer = setTimeout(() => {
-      injectHeartsIntoCards();
-      syncBottomNavBadges();
-      injectPhoneNotifBarInModal();
-      checkAndAlertNewStoreNotifs();
-    }, 180);
+      isRefreshing = true;
+      try {
+        injectHeartsIntoCards();
+        syncBottomNavBadges();
+        injectPhoneNotifBarInModal();
+        checkAndAlertNewStoreNotifs();
+      } finally {
+        setTimeout(() => { isRefreshing = false; }, 120);
+      }
+    }, 450);
   }
 
   window.addEventListener("load", function() {
     scheduleRefresh();
-    const obs = new MutationObserver(scheduleRefresh);
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
-    setInterval(syncBottomNavBadges, 1500);
+    // Hook into renderAll/openSection instead of observing the entire document.body DOM continuously
+    ['renderAll', 'renderProducts', 'openSection'].forEach(fnName => {
+      if (typeof window[fnName] === 'function' && !window[fnName]._v37Wrapped) {
+        const orig = window[fnName];
+        const wrapped = function() {
+          const r = orig.apply(this, arguments);
+          scheduleRefresh();
+          return r;
+        };
+        wrapped._v37Wrapped = true;
+        window[fnName] = wrapped;
+      }
+    });
+    setInterval(() => {
+      if (!document.body.classList.contains("admin-mode") || document.body.classList.contains("admin-preview-store")) {
+        syncBottomNavBadges();
+      }
+    }, 5000);
   });
 })();
 </script>
@@ -8916,6 +9106,7 @@ function launchWhatsApp(num) {
   }
 
   window.toggleVoiceRecord = async function(role) {
+    return; /* v38: voice messages disabled for faster performance */
     if (activeRecorder && activeRecorder.state === "recording") {
       window.stopAndSendVoiceRecord();
       return;
@@ -9173,10 +9364,7 @@ function launchWhatsApp(num) {
   }
 </style>
 
-<button type="button" id="custAccountFloatingBtn" onclick="openCustAuthModal()">
-  <span>👤</span>
-  <span id="custAccountFloatingText">دخول / تسجيل</span>
-</button>
+
 
 <div id="custAuthModal" onclick="if(event.target===this) closeCustAuthModal()">
   <div class="auth-card" role="dialog" aria-label="حساب الزبون">
@@ -9191,8 +9379,8 @@ function launchWhatsApp(num) {
         <button type="button" class="auth-tab" id="authTabRegBtn" onclick="switchCustAuthTab('register')">حساب جديد</button>
       </div>
       <div class="auth-body">
-        <input type="text" id="authNameInput" class="auth-input" placeholder="الاسم (مطلوب) *">
-        <input type="password" id="authPassInput" class="auth-input" placeholder="كلمة السر (مطلوب) *">
+        <input type="text" id="authNameInput" class="auth-input" autocomplete="username" placeholder="الاسم (مطلوب) *">
+        <input type="password" id="authPassInput" class="auth-input" autocomplete="current-password" placeholder="كلمة السر (مطلوب) *">
         <div id="authExtraRegFields" style="display:none;flex-direction:column;gap:9px;">
           <input type="tel" id="authPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (اختياري)">
           <input type="text" id="authAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
@@ -9294,9 +9482,11 @@ function launchWhatsApp(num) {
 
   function updateAccountUI() {
     const u = getSavedUser();
-    const fTxt = document.getElementById("custAccountFloatingText");
+    const hBtn = document.getElementById("custAccountHeaderBtn");
+    const hDot = document.getElementById("custAccountHeaderDot");
     const cLbl = document.getElementById("chatAccountLabel");
-    if (fTxt) fTxt.textContent = u ? (u.name || "حسابي") : "دخول / تسجيل";
+    if (hBtn) hBtn.title = u ? ("حسابي: " + (u.name || "")) : "دخول / تسجيل";
+    if (hDot) hDot.style.display = u ? "block" : "none";
     if (cLbl) cLbl.textContent = u ? ("👤 مسجّل باسم: " + u.name + (u.area ? " • " + u.area : "")) : "سجّل حسابك لحفظ محادثاتك وموقعك";
   }
 
@@ -9561,11 +9751,30 @@ function launchWhatsApp(num) {
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
             (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" style="background:#e0f2fe;color:#0369a1;text-decoration:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;">📍 فتح الموقع على الخريطة</a>' : '') +
             '<button type="button" data-cid="' + esc(chatId) + '" onclick="openCustomerChatFromDirectory(this.getAttribute(\'data-cid\'))" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">💬 مراسلة الزبون</button>' +
+            '<button type="button" data-ukey="' + esc(c.userKey || makeUserKey(c.name)) + '" data-uname="' + esc(c.name || "") + '" onclick="deleteRegisteredCustomer(this.getAttribute(\'data-ukey\'), this.getAttribute(\'data-uname\'))" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">🗑️ حذف المستخدم</button>' +
           '</div>' +
         '</div>';
       }).join("");
     } catch (e) {
       box.innerHTML = '<div style="text-align:center;color:#b91c1c;font-size:12px;padding:12px;">تعذر تحميل داتا الزبائن.</div>';
+    }
+  };
+
+  window.deleteRegisteredCustomer = async function(userKey, userName) {
+    if (!userKey) return;
+    if (!confirm('هل أنت متأكد من حذف حساب المستخدم "' + (userName || userKey) + '" نهائيًا؟')) return;
+    const db = getDbAcc();
+    if (!db) { alert("تعذر الاتصال بـ Firebase."); return; }
+    try {
+      await db.collection("customers").doc(userKey).delete();
+      // Refresh directory immediately
+      await window.loadRegisteredCustomersList();
+      if (typeof showSaveToast === "function") {
+        showSaveToast("🗑️ تم حذف المستخدم بنجاح");
+      }
+    } catch (e) {
+      console.error("Delete customer error:", e);
+      alert("تعذر حذف المستخدم. تحقق من الإنترنت وصلاحيات Firestore.");
     }
   };
 
@@ -9625,6 +9834,1211 @@ function launchWhatsApp(num) {
   });
 })();
 </script>
+
+
+<style id="v23-whatsapp-style">
+  /* Authentic WhatsApp-style theme for both Customer & Admin chat */
+  .live-chat-header,
+  #adminChatHeader {
+    background: linear-gradient(135deg, #075e54 0%, #128c7e 100%) !important;
+    color: #fff !important;
+  }
+  .chat-messages-area {
+    background-color: #efeae2 !important;
+    background-image: radial-gradient(rgba(7, 94, 84, 0.06) 1px, transparent 1px) !important;
+    background-size: 18px 18px !important;
+  }
+  .chat-bubble.from-me {
+    background: #d9fdd3 !important;
+    color: #111b21 !important;
+    border-bottom-right-radius: 4px !important;
+    box-shadow: 0 1px 2px rgba(11, 20, 26, 0.14) !important;
+  }
+  .chat-bubble.from-other {
+    background: #ffffff !important;
+    color: #111b21 !important;
+    border: none !important;
+    border-bottom-left-radius: 4px !important;
+    box-shadow: 0 1px 2px rgba(11, 20, 26, 0.12) !important;
+  }
+  .chat-bubble.from-auto {
+    background: #fff8dc !important;
+    color: #5c4308 !important;
+    border: 1px solid #f5e2a8 !important;
+  }
+  .chat-bubble.from-me .chat-tick.read {
+    color: #0284c7 !important;
+  }
+  .live-chat-input-bar,
+  #adminChatInputBar {
+    background: #f0f2f5 !important;
+  }
+  .live-chat-send-btn {
+    background: #00a884 !important;
+  }
+  .chat-file-img {
+    max-width: 220px;
+    max-height: 240px;
+    border-radius: 10px;
+    display: block;
+    cursor: pointer;
+    object-fit: cover;
+  }
+  .chat-file-video {
+    max-width: 230px;
+    max-height: 220px;
+    border-radius: 10px;
+    display: block;
+    background: #000;
+  }
+  .chat-doc-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(11, 20, 26, 0.05);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-decoration: none;
+    color: inherit;
+    min-width: 170px;
+    max-width: 240px;
+  }
+  .chat-doc-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .chat-doc-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .chat-doc-name {
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-doc-size {
+    font-size: 10px;
+    opacity: 0.72;
+  }
+
+  /* Voice Call Overlay (WhatsApp-style) */
+  #voiceCallOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10100;
+    background: linear-gradient(160deg, #0b141a 0%, #075e54 58%, #128c7e 100%);
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 60px 24px 52px;
+    text-align: center;
+  }
+  #voiceCallOverlay.open { display: flex; }
+  .vc-avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    margin: 0 auto 18px;
+    box-shadow: 0 0 0 12px rgba(255, 255, 255, 0.06);
+    animation: vcPulse 1.8s infinite;
+  }
+  @keyframes vcPulse {
+    0%, 100% { box-shadow: 0 0 0 8px rgba(255,255,255,0.08); }
+    50% { box-shadow: 0 0 0 22px rgba(255,255,255,0.01); }
+  }
+  .vc-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .vc-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    font-size: 26px;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+  .vc-btn.accept { background: #22c55e; }
+  .vc-btn.hangup { background: #ef4444; }
+  .vc-btn.mute { background: rgba(255, 255, 255, 0.2); font-size: 22px; width: 54px; height: 54px; }
+</style>
+
+<div id="voiceCallOverlay" role="dialog" aria-label="مكالمة صوتية">
+  <div>
+    <div class="vc-avatar">📞</div>
+    <div id="vcPeerName" style="font-size:22px;font-weight:900;">مكالمة صوتية</div>
+    <div id="vcStatusText" style="font-size:14px;opacity:0.88;margin-top:6px;">جاري الاتصال...</div>
+    <div id="vcTimerText" style="font-size:16px;font-weight:800;margin-top:8px;display:none;direction:ltr;">0:00</div>
+  </div>
+  <audio id="vcRemoteAudio" autoplay playsinline></audio>
+  <div class="vc-controls">
+    <button type="button" id="vcMuteBtn" class="vc-btn mute" onclick="toggleVoiceCallMute()" title="كتم الصوت" style="display:none;">🔇</button>
+    <button type="button" id="vcAcceptBtn" class="vc-btn accept" onclick="acceptIncomingVoiceCall()" title="قبول" style="display:none;">📞</button>
+    <button type="button" id="vcHangupBtn" class="vc-btn hangup" onclick="endWebRtcVoiceCall()" title="إنهاء">✖</button>
+  </div>
+</div>
+
+<script id="v23-whatsapp-script">
+(function() {
+  const MAX_RAW_FILE_BYTES = 700 * 1024; // ~700 KB safe for Firestore free Spark plan
+
+  function getDbWA() {
+    if (typeof firebase === "undefined" || !firebase.firestore) return null;
+    try {
+      if (!firebase.apps || firebase.apps.length === 0) return null;
+      return firebase.firestore();
+    } catch (e) { return null; }
+  }
+
+  function fmtSize(bytes) {
+    const b = Number(bytes) || 0;
+    if (b < 1024) return b + " B";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+    return (b / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  // Unified rich content renderer (text, voice, image, video, document)
+  window._renderChatMsgContent = function(m, escFn) {
+    const esc = escFn || (s => String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])));
+    if (m.audio) {
+      return '<audio controls preload="metadata" class="chat-audio-player" src="' + String(m.audio).replace(/"/g, '&quot;') + '"></audio>' +
+        (m.text ? '<div style="margin-top:4px;">' + esc(m.text) + '</div>' : '');
+    }
+    if (m.fileData && m.fileType) {
+      const safeData = String(m.fileData).replace(/"/g, '&quot;');
+      const safeName = esc(m.fileName || "ملف");
+      if (m.fileType.startsWith("image/")) {
+        return '<img class="chat-file-img" src="' + safeData + '" alt="' + safeName + '" onclick="window.open(this.src, \'_blank\')">' +
+          (m.text ? '<div style="margin-top:4px;">' + esc(m.text) + '</div>' : '');
+      }
+      if (m.fileType.startsWith("video/")) {
+        return '<video class="chat-file-video" controls playsinline preload="metadata" src="' + safeData + '"></video>' +
+          (m.text ? '<div style="margin-top:4px;">' + esc(m.text) + '</div>' : '');
+      }
+      return '<a class="chat-doc-card" href="' + safeData + '" download="' + safeName + '">' +
+        '<span class="chat-doc-icon">📄</span>' +
+        '<span class="chat-doc-meta"><div class="chat-doc-name">' + safeName + '</div><div class="chat-doc-size">' + fmtSize(m.fileSize) + ' • اضغط للتحميل</div></span>' +
+        '</a>';
+    }
+    return esc(m.text || "");
+  };
+
+  function compressImageToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxW = 900;
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  window.handleChatFileAttach = async function(ev, role) {
+    const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+    if (ev && ev.target) ev.target.value = "";
+    if (!file) return;
+
+    const db = getDbWA();
+    if (!db) { alert("تعذر الاتصال بـ Firebase."); return; }
+
+    let dataUrl = "";
+    let fileType = file.type || "application/octet-stream";
+    let fileSize = file.size || 0;
+
+    try {
+      if (fileType.startsWith("image/")) {
+        dataUrl = await compressImageToDataUrl(file);
+        fileType = "image/jpeg";
+        fileSize = Math.round((dataUrl.length * 3) / 4);
+      } else {
+        if (file.size > MAX_RAW_FILE_BYTES) {
+          alert("على الخطة المجانية يُسمح بإرسال فيديو أو مستند حتى 700 كيلوبايت.\n(يمكن ربط Firebase Storage لاحقًا لدعم الملفات الكبيرة).");
+          return;
+        }
+        dataUrl = await readFileAsDataUrl(file);
+      }
+
+      const now = Date.now();
+      const preview = fileType.startsWith("image/") ? "🖼️ صورة" : (fileType.startsWith("video/") ? "🎥 فيديو" : ("📄 " + file.name));
+
+      if (role === "customer") {
+        let uid = localStorage.getItem("ad_chat_uid_v1");
+        if (!uid) {
+          uid = "cust_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem("ad_chat_uid_v1", uid);
+        }
+        const name = (document.getElementById("chatCustNameInput")?.value || "").trim() || "زبون";
+        const phone = (document.getElementById("chatCustPhoneInput")?.value || "").trim();
+        const chatRef = db.collection("chats").doc(uid);
+        const snap = await chatRef.get();
+        const prev = snap.exists ? (snap.data() || {}) : {};
+        await chatRef.set({
+          chatId: uid, name, phone,
+          lastMessage: preview, lastSender: "customer",
+          updatedAt: now,
+          unreadAdmin: (Number(prev.unreadAdmin) || 0) + 1,
+          unreadCustomer: 0
+        }, { merge: true });
+        await chatRef.collection("messages").add({
+          sender: "customer", text: "",
+          fileData: dataUrl, fileType, fileName: file.name, fileSize,
+          ts: now, read: false
+        });
+      } else {
+        const active = document.querySelector(".admin-chat-item.active");
+        const cid = active ? (active.getAttribute("data-chat-id") || "") : "";
+        if (!cid) { alert("اختر محادثة أولًا."); return; }
+        const chatRef = db.collection("chats").doc(cid);
+        const snap = await chatRef.get();
+        const prev = snap.exists ? (snap.data() || {}) : {};
+        await chatRef.collection("messages").add({
+          sender: "admin", text: "",
+          fileData: dataUrl, fileType, fileName: file.name, fileSize,
+          ts: now, read: false
+        });
+        await chatRef.set({
+          lastMessage: preview, lastSender: "admin",
+          updatedAt: now, unreadAdmin: 0,
+          unreadCustomer: (Number(prev.unreadCustomer) || 0) + 1
+        }, { merge: true });
+      }
+    } catch (e) {
+      console.error("File attach error:", e);
+      alert("تعذر إرسال الملف. تأكد من الحجم والاتصال بالإنترنت.");
+    }
+  };
+
+  // --- WEBRTC VOICE CALLING VIA FIRESTORE SIGNALING ---
+  let pc = null;
+  let localCallStream = null;
+  let activeCallDocId = null;
+  let activeCallRole = null;
+  let unsubCallDoc = null;
+  let unsubCallCands = null;
+  let vcTimerInt = null;
+  let vcStartTs = 0;
+  let isMuted = false;
+
+  const RTC_CFG = {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" }
+    ]
+  };
+
+  function showCallUI(peerName, status, showAccept, showMute) {
+    const ov = document.getElementById("voiceCallOverlay");
+    if (!ov) return;
+    document.getElementById("vcPeerName").textContent = peerName || "مكالمة صوتية";
+    document.getElementById("vcStatusText").textContent = status || "";
+    document.getElementById("vcAcceptBtn").style.display = showAccept ? "inline-flex" : "none";
+    document.getElementById("vcMuteBtn").style.display = showMute ? "inline-flex" : "none";
+    ov.classList.add("open");
+  }
+
+  function startCallTimer() {
+    clearInterval(vcTimerInt);
+    vcStartTs = Date.now();
+    const el = document.getElementById("vcTimerText");
+    if (el) { el.style.display = "block"; el.textContent = "0:00"; }
+    vcTimerInt = setInterval(() => {
+      const s = Math.floor((Date.now() - vcStartTs) / 1000);
+      const m = Math.floor(s / 60);
+      if (el) el.textContent = m + ":" + String(s % 60).padStart(2, "0");
+    }, 1000);
+  }
+
+  function cleanupCallResources() {
+    clearInterval(vcTimerInt); vcTimerInt = null;
+    if (unsubCallDoc) { unsubCallDoc(); unsubCallDoc = null; }
+    if (unsubCallCands) { unsubCallCands(); unsubCallCands = null; }
+    if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+    if (localCallStream) { localCallStream.getTracks().forEach(t => t.stop()); localCallStream = null; }
+    const ov = document.getElementById("voiceCallOverlay");
+    if (ov) ov.classList.remove("open");
+    const tm = document.getElementById("vcTimerText");
+    if (tm) tm.style.display = "none";
+    isMuted = false;
+    activeCallDocId = null;
+  }
+
+  window.toggleVoiceCallMute = function() {
+    if (!localCallStream) return;
+    isMuted = !isMuted;
+    localCallStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+    const btn = document.getElementById("vcMuteBtn");
+    if (btn) btn.style.background = isMuted ? "#ef4444" : "rgba(255,255,255,0.2)";
+  };
+
+  window.startWebRtcVoiceCall = async function(role) {
+    const db = getDbWA();
+    if (!db) { alert("تعذر الاتصال بـ Firebase."); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof RTCPeerConnection === "undefined") {
+      alert("متصفحك لا يدعم الاتصال الصوتي المباشر.");
+      return;
+    }
+
+    let chatId = "";
+    let peerName = "";
+    if (role === "customer") {
+      chatId = localStorage.getItem("ad_chat_uid_v1") || "";
+      if (!chatId) {
+        chatId = "cust_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem("ad_chat_uid_v1", chatId);
+      }
+      peerName = "إدارة شركة علاء الدين";
+    } else {
+      const active = document.querySelector(".admin-chat-item.active");
+      chatId = active ? (active.getAttribute("data-chat-id") || "") : "";
+      if (!chatId) { alert("اختر محادثة زبون أولًا للاتصال به."); return; }
+      peerName = document.getElementById("adminChatCustName")?.textContent || "زبون";
+    }
+
+    try {
+      localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      activeCallDocId = chatId;
+      activeCallRole = role;
+      showCallUI(peerName, "جاري الاتصال...", false, true);
+
+      pc = new RTCPeerConnection(RTC_CFG);
+      localCallStream.getTracks().forEach(t => pc.addTrack(t, localCallStream));
+      pc.ontrack = (ev) => {
+        const audio = document.getElementById("vcRemoteAudio");
+        if (audio && ev.streams && ev.streams[0]) audio.srcObject = ev.streams[0];
+      };
+
+      const callRef = db.collection("calls").doc(chatId);
+      const callerCands = callRef.collection("callerCandidates");
+      const calleeCands = callRef.collection("calleeCandidates");
+
+      // Clean old candidates if any
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) callerCands.add(ev.candidate.toJSON()).catch(() => {});
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      const callerName = role === "admin" ? "إدارة شركة علاء الدين" : ((document.getElementById("chatCustNameInput")?.value || "").trim() || "زبون");
+      await callRef.set({
+        callerRole: role,
+        callerName,
+        offer: { type: offer.type, sdp: offer.sdp },
+        answer: null,
+        status: "ringing",
+        ts: Date.now()
+      });
+
+      unsubCallDoc = callRef.onSnapshot(async doc => {
+        if (!doc.exists) return;
+        const d = doc.data() || {};
+        if (d.status === "ended") { cleanupCallResources(); return; }
+        if (d.answer && pc && !pc.currentRemoteDescription) {
+          await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+          document.getElementById("vcStatusText").textContent = "متصل الآن";
+          startCallTimer();
+        }
+      });
+
+      unsubCallCands = calleeCands.onSnapshot(snap => {
+        snap.docChanges().forEach(ch => {
+          if (ch.type === "added" && pc) {
+            pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(() => {});
+          }
+        });
+      });
+    } catch (e) {
+      console.error("Call start error:", e);
+      alert("يرجى السماح بصلاحية الميكروفون لإجراء الاتصال الصوتي.");
+      cleanupCallResources();
+    }
+  };
+
+  window.acceptIncomingVoiceCall = async function() {
+    const db = getDbWA();
+    if (!db || !activeCallDocId) return;
+    try {
+      localCallStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const callRef = db.collection("calls").doc(activeCallDocId);
+      const doc = await callRef.get();
+      if (!doc.exists) { cleanupCallResources(); return; }
+      const d = doc.data() || {};
+      if (!d.offer) { cleanupCallResources(); return; }
+
+      pc = new RTCPeerConnection(RTC_CFG);
+      localCallStream.getTracks().forEach(t => pc.addTrack(t, localCallStream));
+      pc.ontrack = (ev) => {
+        const audio = document.getElementById("vcRemoteAudio");
+        if (audio && ev.streams && ev.streams[0]) audio.srcObject = ev.streams[0];
+      };
+
+      const callerCands = callRef.collection("callerCandidates");
+      const calleeCands = callRef.collection("calleeCandidates");
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) calleeCands.add(ev.candidate.toJSON()).catch(() => {});
+      };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await callRef.set({
+        answer: { type: answer.type, sdp: answer.sdp },
+        status: "connected"
+      }, { merge: true });
+
+      document.getElementById("vcAcceptBtn").style.display = "none";
+      document.getElementById("vcMuteBtn").style.display = "inline-flex";
+      document.getElementById("vcStatusText").textContent = "متصل الآن";
+      startCallTimer();
+
+      unsubCallCands = callerCands.onSnapshot(snap => {
+        snap.docChanges().forEach(ch => {
+          if (ch.type === "added" && pc) {
+            pc.addIceCandidate(new RTCIceCandidate(ch.doc.data())).catch(() => {});
+          }
+        });
+      });
+    } catch (e) {
+      console.error("Accept call error:", e);
+      alert("تعذر قبول المكالمة. تأكد من صلاحية الميكروفون.");
+      cleanupCallResources();
+    }
+  };
+
+  window.endWebRtcVoiceCall = async function() {
+    const db = getDbWA();
+    const id = activeCallDocId;
+    cleanupCallResources();
+    if (db && id) {
+      db.collection("calls").doc(id).set({ status: "ended", endedAt: Date.now() }, { merge: true }).catch(() => {});
+    }
+  };
+
+  /* v38: Incoming WebRTC call background listeners and MutationObserver disabled for faster browsing */
+})();
+</script>
+
+
+<style id="v26-standalone-admin-style">
+  /* Turn #adminPanel into a clean, completely separate full-screen window */
+  body.admin-mode:not(.admin-preview-store) .admin-panel {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9920 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 0 80px 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    background: #f1f5f9 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: none !important;
+  }
+  body.admin-mode.admin-preview-store .admin-panel {
+    display: none !important;
+  }
+  body.admin-mode:not(.admin-preview-store) #modernBottomNav {
+    display: none !important;
+  }
+  #adminStandaloneHeader {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(135deg, #2b1e38 0%, #4c2f69 100%);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+    direction: rtl;
+  }
+  #adminStandaloneHeader .adm-hdr-title {
+    font-size: 15px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  #adminStandaloneHeader .adm-hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #adminStandaloneHeader .adm-hdr-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #adminStandaloneHeader .adm-hdr-btn.preview {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+  }
+  #adminStandaloneHeader .adm-hdr-btn.logout {
+    background: #ef4444;
+    color: #fff;
+  }
+  /* Floating pill to return to Admin panel while previewing storefront */
+  #adminReturnPill {
+    display: none;
+    position: fixed;
+    bottom: 76px;
+    right: 14px;
+    z-index: 9910;
+    background: linear-gradient(135deg, #2b1e38 0%, #5b3a7a 100%);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(43, 30, 56, 0.36);
+    cursor: pointer;
+  }
+  body.admin-mode.admin-preview-store #adminReturnPill {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Polished modern layout inside standalone Admin window */
+  #adminPanel .ad-save-bar {
+    margin: 10px 12px 6px !important;
+    border-radius: 14px !important;
+    padding: 10px 12px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+  }
+  #adminPanel .admin-tabs {
+    position: sticky;
+    top: 56px;
+    z-index: 40;
+    background: #f1f5f9 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    padding: 8px 12px 10px !important;
+    margin: 0 0 8px 0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    scrollbar-width: none;
+  }
+  #adminPanel .admin-tabs::-webkit-scrollbar { display: none; }
+  #adminPanel .admin-tabs .atab {
+    flex: 0 0 auto !important;
+    padding: 8px 13px !important;
+    border-radius: 999px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #fff !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+    transition: all 0.15s ease !important;
+  }
+  #adminPanel .admin-tabs .atab.active {
+    background: #2b1e38 !important;
+    color: #fff !important;
+    border-color: #2b1e38 !important;
+    box-shadow: 0 4px 12px rgba(43, 30, 56, 0.25) !important;
+  }
+  #adminPanel .apane {
+    max-width: 920px;
+    margin: 0 auto !important;
+    padding: 6px 12px 24px !important;
+  }
+  #adminPanel .box-group {
+    background: #fff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 14px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+  }
+  #adminPanel .box-group h4 {
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    color: #1e1b4b !important;
+    margin: 0 0 8px 0 !important;
+  }
+</style>
+
+<button type="button" id="adminReturnPill" onclick="toggleAdminPreviewStore(false)">
+  ⚙️ العودة للوحة التحكم
+</button>
+
+<script id="v26-standalone-admin-script">
+(function() {
+  window.toggleAdminPreviewStore = function(showStore) {
+    document.body.classList.toggle("admin-preview-store", Boolean(showStore));
+    if (!showStore) {
+      const p = document.getElementById("adminPanel");
+      if (p) p.scrollTop = 0;
+    }
+  };
+
+  function ensureAdminStandaloneHeader() {
+    const panel = document.getElementById("adminPanel");
+    if (!panel || document.getElementById("adminStandaloneHeader")) return;
+    const hdr = document.createElement("div");
+    hdr.id = "adminStandaloneHeader";
+    hdr.innerHTML =
+      '<div class="adm-hdr-title">⚙️ لوحة تحكم علاء الدين</div>' +
+      '<div class="adm-hdr-actions">' +
+        '<button type="button" class="adm-hdr-btn preview" onclick="var _b=document.getElementById(\'tabChatsBtn\');if(_b&&typeof switchAdminTab===\'function\'){switchAdminTab(\'tabChats\',_b);if(typeof openAdminChatsTab===\'function\')openAdminChatsTab();}">💬 الرسائل</button>' + '<button type="button" class="adm-hdr-btn preview" onclick="toggleAdminPreviewStore(true)">👁️ عرض المتجر</button>' +
+        '<button type="button" class="adm-hdr-btn logout" onclick="if(typeof exitAdmin===\'function\'){document.body.classList.remove(\'admin-preview-store\');exitAdmin();}">خروج</button>' +
+      '</div>';
+    panel.insertBefore(hdr, panel.firstChild);
+  }
+
+  window.addEventListener("load", function() {
+    ensureAdminStandaloneHeader();
+    // Always open the full-screen admin window when entering admin mode
+    const obs = new MutationObserver(() => {
+      if (!document.body.classList.contains("admin-mode")) {
+        document.body.classList.remove("admin-preview-store");
+      } else {
+        ensureAdminStandaloneHeader();
+      }
+    });
+    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  });
+})();
+</script>
+
+
+<style id="v27-dynamic-ui-layout-style"></style>
+<script id="v27-layout-search-ctrl-script">
+(function() {
+  const DEFAULT_UI_LAYOUT = {
+    secLayout: "flex-center", // flex-center | flex-start | flex-end | grid-2 | grid-3 | scroll-row
+    secFontSize: 14,
+    secIconSize: 15,
+    secPadY: 9,
+    secPadX: 18,
+    secRadius: 999,
+    secGap: 8,
+    searchVisible: true,
+    searchPlaceholder: "ابحث في جميع الأقسام والمنتجات...",
+    secSearchPlaceholder: "ابحث داخل القسم...",
+    searchPadY: 11,
+    searchRadius: 999,
+    searchBg: "#ffffff",
+    searchBorder: "#cbd5e1",
+    searchColor: "#0f172a"
+  };
+
+  function getLayout() {
+    const saved = (typeof appData !== "undefined" && appData.uiLayout && typeof appData.uiLayout === "object")
+      ? appData.uiLayout : {};
+    return Object.assign({}, DEFAULT_UI_LAYOUT, saved);
+  }
+
+  window.moveSectionOrder = function(idx, delta) {
+    if (typeof isAdmin === "undefined" || !isAdmin) return;
+    if (!Array.isArray(appData.sections)) return;
+    const target = idx + delta;
+    if (target < 0 || target >= appData.sections.length) return;
+    const arr = appData.sections;
+    const tmp = arr[idx];
+    arr[idx] = arr[target];
+    arr[target] = tmp;
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof renderSectionsGrid === "function") renderSectionsGrid();
+    if (typeof renderSectionStylesEditor === "function") renderSectionStylesEditor();
+  };
+
+  window.applyUiLayoutControls = function() {
+    const cfg = getLayout();
+    const stEl = document.getElementById("v27-dynamic-ui-layout-style");
+    if (!stEl) return;
+
+    let gridCss = "display:flex !important;flex-wrap:wrap !important;justify-content:center !important;gap:" + cfg.secGap + "px !important;";
+    let cardWidthCss = "width:auto !important;";
+    if (cfg.secLayout === "flex-start") {
+      gridCss = "display:flex !important;flex-wrap:wrap !important;justify-content:flex-start !important;gap:" + cfg.secGap + "px !important;";
+    } else if (cfg.secLayout === "flex-end") {
+      gridCss = "display:flex !important;flex-wrap:wrap !important;justify-content:flex-end !important;gap:" + cfg.secGap + "px !important;";
+    } else if (cfg.secLayout === "grid-2") {
+      gridCss = "display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:" + cfg.secGap + "px !important;";
+      cardWidthCss = "width:100% !important;box-sizing:border-box !important;";
+    } else if (cfg.secLayout === "grid-3") {
+      gridCss = "display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:" + cfg.secGap + "px !important;";
+      cardWidthCss = "width:100% !important;box-sizing:border-box !important;";
+    } else if (cfg.secLayout === "scroll-row") {
+      gridCss = "display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;justify-content:flex-start !important;gap:" + cfg.secGap + "px !important;padding-bottom:6px !important;";
+      cardWidthCss = "flex:0 0 auto !important;width:auto !important;";
+    }
+
+    stEl.textContent =
+      "#sectionsGrid { " + gridCss + " }\n" +
+      ".sec-card.sec-pill-modern { " +
+        cardWidthCss +
+        "padding:" + cfg.secPadY + "px " + cfg.secPadX + "px !important;" +
+        "border-radius:" + cfg.secRadius + "px !important;" +
+      "}\n" +
+      ".sec-card.sec-pill-modern .sec-card-title { font-size:" + cfg.secFontSize + "px !important; }\n" +
+      ".sec-card.sec-pill-modern .sec-pill-icon { font-size:" + cfg.secIconSize + "px !important; }\n" +
+      ".global-search-wrap { " + (cfg.searchVisible ? "" : "display:none !important;") + " }\n" +
+      "#globalHeroSearch, #sectionSearchInput { " +
+        "padding-top:" + cfg.searchPadY + "px !important;" +
+        "padding-bottom:" + cfg.searchPadY + "px !important;" +
+        "border-radius:" + cfg.searchRadius + "px !important;" +
+        "background:" + cfg.searchBg + " !important;" +
+        "border-color:" + cfg.searchBorder + " !important;" +
+        "color:" + cfg.searchColor + " !important;" +
+      "}";
+
+    const gs = document.getElementById("globalHeroSearch");
+    if (gs && cfg.searchPlaceholder) gs.placeholder = cfg.searchPlaceholder;
+    const ss = document.getElementById("sectionSearchInput");
+    if (ss && cfg.secSearchPlaceholder) ss.placeholder = cfg.secSearchPlaceholder;
+  };
+
+  window.updateUiLayoutField = function(key, val, skipSave) {
+    if (typeof appData === "undefined") return;
+    if (!appData.uiLayout || typeof appData.uiLayout !== "object") {
+      appData.uiLayout = Object.assign({}, DEFAULT_UI_LAYOUT);
+    }
+    appData.uiLayout[key] = val;
+    window.applyUiLayoutControls();
+    // Update live numeric readouts
+    const lbl = document.getElementById("lbl_" + key);
+    if (lbl) lbl.textContent = String(val) + "px";
+    if (!skipSave && typeof saveLocal === "function") saveLocal();
+  };
+
+  window.resetUiLayoutDefaults = function() {
+    if (typeof appData === "undefined") return;
+    appData.uiLayout = Object.assign({}, DEFAULT_UI_LAYOUT);
+    window.applyUiLayoutControls();
+    renderLayoutControlsBox();
+    if (typeof saveLocal === "function") saveLocal();
+  };
+
+  function renderLayoutControlsBox() {
+    const tabSecs = document.getElementById("tabSecs");
+    if (!tabSecs) return;
+    let box = document.getElementById("sectionsAndSearchControlBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "sectionsAndSearchControlBox";
+      box.className = "box-group";
+      tabSecs.appendChild(box);
+    }
+    const c = getLayout();
+    box.innerHTML =
+      '<h4>📐 تحكم كامل بحجم وتموضع الأقسام</h4>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">' +
+        '<div style="grid-column:1/-1;">' +
+          '<label style="font-weight:800;display:block;margin-bottom:4px;">التموضع والتوزيع على الواجهة</label>' +
+          '<select onchange="updateUiLayoutField(\'secLayout\', this.value)" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;">' +
+            '<option value="flex-center"' + (c.secLayout==='flex-center'?' selected':'') + '>أزرار بيضوية بالوسط</option>' +
+            '<option value="flex-start"' + (c.secLayout==='flex-start'?' selected':'') + '>محاذاة لليمين</option>' +
+            '<option value="flex-end"' + (c.secLayout==='flex-end'?' selected':'') + '>محاذاة لليسار</option>' +
+            '<option value="grid-2"' + (c.secLayout==='grid-2'?' selected':'') + '>شبكة عمودين متساويين</option>' +
+            '<option value="grid-3"' + (c.secLayout==='grid-3'?' selected':'') + '>شبكة 3 أعمدة</option>' +
+            '<option value="scroll-row"' + (c.secLayout==='scroll-row'?' selected':'') + '>صف أفقي قابل للتمرير</option>' +
+          '</select>' +
+        '</div>' +
+        '<div><label>حجم الخط (<b id="lbl_secFontSize">' + c.secFontSize + 'px</b>)</label><input type="range" min="11" max="22" value="' + c.secFontSize + '" style="width:100%;" oninput="updateUiLayoutField(\'secFontSize\', Number(this.value), true)" onchange="updateUiLayoutField(\'secFontSize\', Number(this.value))"></div>' +
+        '<div><label>حجم الأيقونة (<b id="lbl_secIconSize">' + c.secIconSize + 'px</b>)</label><input type="range" min="12" max="28" value="' + c.secIconSize + '" style="width:100%;" oninput="updateUiLayoutField(\'secIconSize\', Number(this.value), true)" onchange="updateUiLayoutField(\'secIconSize\', Number(this.value))"></div>' +
+        '<div><label>الارتفاع (<b id="lbl_secPadY">' + c.secPadY + 'px</b>)</label><input type="range" min="5" max="20" value="' + c.secPadY + '" style="width:100%;" oninput="updateUiLayoutField(\'secPadY\', Number(this.value), true)" onchange="updateUiLayoutField(\'secPadY\', Number(this.value))"></div>' +
+        '<div><label>العرض الداخلي (<b id="lbl_secPadX">' + c.secPadX + 'px</b>)</label><input type="range" min="10" max="34" value="' + c.secPadX + '" style="width:100%;" oninput="updateUiLayoutField(\'secPadX\', Number(this.value), true)" onchange="updateUiLayoutField(\'secPadX\', Number(this.value))"></div>' +
+        '<div><label>استدارة الحواف (<b id="lbl_secRadius">' + c.secRadius + 'px</b>)</label><input type="range" min="4" max="50" value="' + Math.min(50, c.secRadius) + '" style="width:100%;" oninput="updateUiLayoutField(\'secRadius\', Number(this.value), true)" onchange="updateUiLayoutField(\'secRadius\', Number(this.value))"></div>' +
+        '<div><label>المسافة بين الأقسام (<b id="lbl_secGap">' + c.secGap + 'px</b>)</label><input type="range" min="4" max="24" value="' + c.secGap + '" style="width:100%;" oninput="updateUiLayoutField(\'secGap\', Number(this.value), true)" onchange="updateUiLayoutField(\'secGap\', Number(this.value))"></div>' +
+      '</div>' +
+      '<h4 style="margin-top:16px !important;">🔍 تحكم كامل بأشرطة البحث</h4>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">' +
+        '<label style="grid-column:1/-1;display:flex;align-items:center;gap:6px;font-weight:800;cursor:pointer;">' +
+          '<input type="checkbox" ' + (c.searchVisible ? 'checked' : '') + ' onchange="updateUiLayoutField(\'searchVisible\', this.checked)" style="width:16px;height:16px;accent-color:#2b1e38;"> إظهار شريط البحث الرئيسي' +
+        '</label>' +
+        '<div style="grid-column:1/-1;"><label>نص البحث الرئيسي</label><input type="text" value="' + String(c.searchPlaceholder).replace(/"/g, '&quot;') + '" onchange="updateUiLayoutField(\'searchPlaceholder\', this.value)" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;margin-top:3px;"></div>' +
+        '<div style="grid-column:1/-1;"><label>نص البحث داخل القسم</label><input type="text" value="' + String(c.secSearchPlaceholder).replace(/"/g, '&quot;') + '" onchange="updateUiLayoutField(\'secSearchPlaceholder\', this.value)" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;margin-top:3px;"></div>' +
+        '<div><label>ارتفاع البحث (<b id="lbl_searchPadY">' + c.searchPadY + 'px</b>)</label><input type="range" min="6" max="20" value="' + c.searchPadY + '" style="width:100%;" oninput="updateUiLayoutField(\'searchPadY\', Number(this.value), true)" onchange="updateUiLayoutField(\'searchPadY\', Number(this.value))"></div>' +
+        '<div><label>استدارة البحث (<b id="lbl_searchRadius">' + c.searchRadius + 'px</b>)</label><input type="range" min="4" max="50" value="' + Math.min(50, c.searchRadius) + '" style="width:100%;" oninput="updateUiLayoutField(\'searchRadius\', Number(this.value), true)" onchange="updateUiLayoutField(\'searchRadius\', Number(this.value))"></div>' +
+        '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-around;gap:8px;padding-top:4px;">' +
+          '<label style="display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;">الخلفية<input type="color" value="' + c.searchBg + '" oninput="updateUiLayoutField(\'searchBg\', this.value)"></label>' +
+          '<label style="display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;">الإطار<input type="color" value="' + c.searchBorder + '" oninput="updateUiLayoutField(\'searchBorder\', this.value)"></label>' +
+          '<label style="display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;">النص<input type="color" value="' + c.searchColor + '" oninput="updateUiLayoutField(\'searchColor\', this.value)"></label>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" onclick="resetUiLayoutDefaults()" style="margin-top:12px;width:100%;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;">↺ استعادة الإعدادات الافتراضية</button>';
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(() => {
+      window.applyUiLayoutControls();
+      renderLayoutControlsBox();
+    }, 350);
+  });
+})();
+</script>
+
+
+<script id="v28-persistent-login-script">
+(function() {
+  // Auto-restore remembered Admin session silently on app load (no password prompt until explicit logout)
+  window.addEventListener("load", async function() {
+    let savedKey = "";
+    try { savedKey = localStorage.getItem("ad_gs_admin_key") || ""; } catch (e) {}
+    if (!savedKey) return;
+    if (typeof isAdmin !== "undefined" && isAdmin) return;
+    try { sessionStorage.setItem("ad_gs_admin_key", savedKey); } catch (e) {}
+    const gsUrl = window.ALADDIN_GS_URL || 'https://script.google.com/macros/s/AKfycbyKfBFAsYIRovQAnbW8M8MGrj7yPrMdvzMafiT25FpqRrepV0pH9eYRsF0j4WoheDpE/exec';
+    try {
+      const res = await fetch(gsUrl + "?key=" + encodeURIComponent(savedKey) + "&v=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok) {
+        isAdmin = true;
+        document.body.classList.add("admin-mode");
+        // Keep user on storefront view unless they open admin panel, OR open standalone admin directly via return pill
+        document.body.classList.add("admin-preview-store");
+        if (Array.isArray(data.invoices)) {
+          appData.invoices = data.invoices;
+          if (typeof STORAGE_KEY !== "undefined") {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+          }
+        }
+        if (typeof renderAdminWaList === "function") renderAdminWaList();
+        if (typeof renderInvoices === "function") renderInvoices();
+        const ig = document.getElementById("igUrlInput");
+        if (ig && appData.instagram) ig.value = appData.instagram;
+        const cp = document.getElementById("secColorPicker");
+        if (cp && appData.style && appData.style.color) cp.value = appData.style.color;
+      } else {
+        // Saved key no longer valid — clear it
+        try { localStorage.removeItem("ad_gs_admin_key"); sessionStorage.removeItem("ad_gs_admin_key"); } catch (e) {}
+      }
+    } catch (e) {
+      // Offline — keep saved key so it restores next time internet returns
+    }
+  });
+})();
+</script>
+
+
+<style id="v30-chat-fullscreen-style">
+  #liveChatModal.chat-fs {
+    padding: 0 !important;
+  }
+  #liveChatModal.chat-fs .live-chat-card {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+  #adminChatThreadBox.chat-fs {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10040 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+  #adminChatThreadBox.chat-fs #adminChatHeader,
+  #adminChatThreadBox.chat-fs #adminChatInputBar {
+    border-radius: 0 !important;
+  }
+</style>
+
+<script id="v30-chat-fullscreen-script">
+(function() {
+  window.toggleCustChatFullscreen = function() {
+    const modal = document.getElementById("liveChatModal");
+    const btn = document.getElementById("custChatFsBtn");
+    if (!modal) return;
+    const isFs = modal.classList.toggle("chat-fs");
+    if (btn) {
+      btn.textContent = isFs ? "🗗" : "⛶";
+      btn.title = isFs ? "تصغير المحادثة" : "توسيع لشاشة كاملة";
+    }
+    const box = document.getElementById("custChatMessages");
+    if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 60);
+  };
+
+  window.toggleAdminChatFullscreen = function() {
+    const box = document.getElementById("adminChatThreadBox");
+    const btn = document.getElementById("adminChatFsBtn");
+    if (!box) return;
+    const isFs = box.classList.toggle("chat-fs");
+    if (btn) {
+      btn.textContent = isFs ? "🗗" : "⛶";
+      btn.title = isFs ? "تصغير المحادثة" : "توسيع لشاشة كاملة";
+    }
+    const msgs = document.getElementById("adminChatMessages");
+    if (msgs) setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 60);
+  };
+
+  // Exit admin chat fullscreen cleanly if thread is deleted
+  const origDel = window.deleteSelectedAdminChat;
+  if (typeof origDel === "function") {
+    window.deleteSelectedAdminChat = async function() {
+      const box = document.getElementById("adminChatThreadBox");
+      if (box) box.classList.remove("chat-fs");
+      return origDel.apply(this, arguments);
+    };
+  }
+})();
+</script>
+
+
+<style id="v35-mobile-fit-style">
+  /* Global anti-overflow & responsive box sizing for all phone screens */
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+  }
+  html, body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  img, video, svg, canvas, iframe {
+    max-width: 100%;
+  }
+
+  /* Wrap top header & actions cleanly so zero icons ever go off-screen */
+  header, .header-bar, .topbar {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    max-width: 100% !important;
+  }
+  .header-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+  .header-actions .icon-btn {
+    flex: 0 0 auto !important;
+  }
+
+  /* Standalone Admin header wraps cleanly on narrow phones */
+  #adminStandaloneHeader {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  #adminStandaloneHeader .adm-hdr-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+
+  /* Admin tabs & save-bar buttons wrap onto a second line instead of clipping */
+  #adminPanel .admin-tabs {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    justify-content: flex-start !important;
+    position: static !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+  #adminPanel .admin-tabs .atab {
+    flex: 0 1 auto !important;
+    white-space: normal !important;
+    text-align: center !important;
+    padding: 7px 11px !important;
+    font-size: 11.5px !important;
+  }
+  .ad-save-bar,
+  .ad-save-actions {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    gap: 6px !important;
+  }
+  .ad-save-btn {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    text-align: center !important;
+    font-size: 11.5px !important;
+    padding: 8px 10px !important;
+  }
+
+  /* Section style editor rows wrap gracefully on mobile */
+  .sec-style-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+  .sec-style-name {
+    min-width: 90px !important;
+    flex: 1 1 auto !important;
+    word-break: break-word !important;
+  }
+  .sec-icon-input {
+    max-width: 78px !important;
+  }
+
+  /* Buttons, inputs, modals & chat bars stay strictly inside viewport */
+  .modal-card, .box-group, .live-chat-card, .auth-card, .fav-modal-card {
+    max-width: 100% !important;
+  }
+  .cart-actions, .modal-actions, .btn-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .cart-actions .btn, .modal-actions .btn {
+    flex: 1 1 140px !important;
+    min-width: 0 !important;
+  }
+  .live-chat-input-bar,
+  #adminChatInputBar {
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+    padding: 8px !important;
+    max-width: 100% !important;
+  }
+  .live-chat-input-bar input,
+  #adminChatInputBar input {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .live-chat-send-btn {
+    padding: 8px 12px !important;
+    flex-shrink: 0 !important;
+  }
+  .chat-mic-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
+  }
+  .live-chat-profile-bar {
+    flex-wrap: wrap !important;
+  }
+  .live-chat-profile-bar input {
+    flex: 1 1 130px !important;
+    min-width: 0 !important;
+  }
+  #pwaShortcutBanner {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 10px 12px !important;
+  }
+
+  /* Ensure tables scroll inside their box rather than widening the whole page */
+  table {
+    max-width: 100%;
+    display: block;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 480px) {
+    .container, main, .content {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+    .sec-card.sec-pill-modern .sec-card-title {
+      white-space: normal !important;
+      text-align: center !important;
+    }
+    .bnav-btn {
+      font-size: 9.8px !important;
+      padding: 4px 1px !important;
+    }
+    .bnav-icon {
+      font-size: 18px !important;
+    }
+  }
+</style>
+
+
+<style id="v36-kinetic-promo-style">
+  #adIntroScreen2 .ad-promo-item.ad-kinetic-line {
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 13px 16px !important;
+    transform: translateY(22px) scale(0.95);
+    opacity: 0;
+    animation: adKineticIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards, adGentleFloat 3.4s ease-in-out infinite !important;
+  }
+  #adIntroScreen2 .ad-promo-item.ad-kinetic-line:nth-child(1) { animation-delay: 0.1s, 0.8s !important; }
+  #adIntroScreen2 .ad-promo-item.ad-kinetic-line:nth-child(2) { animation-delay: 0.65s, 1.35s !important; }
+  #adIntroScreen2 .ad-promo-item.ad-kinetic-line:nth-child(3) { animation-delay: 1.2s, 1.9s !important; }
+  #adIntroScreen2 .ad-promo-item.ad-kinetic-line:nth-child(4) { animation-delay: 1.75s, 2.45s !important; }
+  #adIntroScreen2 .ad-promo-text {
+    font-size: 14.8px !important;
+    font-weight: 900 !important;
+    line-height: 1.55 !important;
+    letter-spacing: 0.15px;
+  }
+  #adIntroScreen2 .ad-shimmer-text {
+    background: linear-gradient(110deg, #ffffff 0%, #f3d5c0 40%, #ffd5bf 55%, #ffffff 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    animation: adTextShimmer 2.8s linear infinite !important;
+  }
+  #adIntroScreen2 .ad-warranty-line {
+    border-color: rgba(243, 213, 192, 0.6) !important;
+    background: rgba(217, 155, 126, 0.2) !important;
+    box-shadow: 0 6px 20px rgba(217, 155, 126, 0.22);
+  }
+  @keyframes adKineticIn {
+    0% { opacity: 0; transform: translateY(22px) scale(0.94); filter: blur(4px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  @keyframes adGentleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+</style>
 
 </body>
 </html>
