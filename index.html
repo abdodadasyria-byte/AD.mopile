@@ -561,7 +561,7 @@
     gap: 10px !important;
     border: 1.5px solid #ece6ef !important;
     border-bottom: 3px solid var(--sec-accent, var(--accent, #e86343)) !important;
-    background: #ffffff !important;
+    background: var(--sec-accent, #2b1e38);
     box-shadow: 0 5px 14px rgba(43, 30, 56, 0.06) !important;
   }
   .sec-card-icon {
@@ -932,8 +932,8 @@
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 9px 18px !important;
-    border-radius: 999px !important;
+    padding: 9px 18px;
+    border-radius: 999px;
     border: 1.5px solid var(--sec-accent, var(--accent, #e86343)) !important;
     border-top: 1.5px solid var(--sec-accent, var(--accent, #e86343)) !important;
     border-bottom: 2.5px solid var(--sec-accent, var(--accent, #e86343)) !important;
@@ -1227,6 +1227,83 @@
     -webkit-backdrop-filter: none !important;
   }
   #adminMicBtn, #custMicBtn, #adminRecBar, #custRecBar { display: none !important; }
+</style>
+
+<style id="v39-fixes-style">
+  /* Ensure jam3d / list-section product names always display full width above stepper & add button */
+  .jam3d-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .jam3d-name-wrap {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: block !important;
+  }
+  .jam3d-name {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #2b1e38 !important;
+    line-height: 1.45 !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+  }
+  .jam3d-btn.btn-add {
+    flex: 1 1 auto !important;
+    min-width: 105px !important;
+  }
+  /* Guarantee regular section product card titles are always clearly visible */
+  .card .card-title {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #2b1e38 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.4 !important;
+    word-break: break-word !important;
+  }
+</style>
+
+<style id="v43-sec-colors-and-names-fix">
+  /* Guarantee section title allows inline contrast color & never white-on-white */
+  .sec-card.sec-pill-modern .sec-card-title {
+    color: inherit;
+    text-shadow: none !important;
+  }
+  /* Ensure .compat-text & .card-title are ALWAYS readable inside sections */
+  .compat-card .compat-text,
+  .card .card-title,
+  .jam3d-row .jam3d-name {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #2b1e38 !important;
+    font-weight: 800 !important;
+    line-height: 1.45 !important;
+    word-break: break-word !important;
+  }
+  /* Keep stepper + add button from clipping or squeezing inside narrow product cards */
+  .card .add-cart-row {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  .card .add-cart-row .btn-add {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+  .jam3d-row { position: relative !important; }
+  .jam3d-row .fav-heart-btn { top: 8px !important; left: 8px !important; position: absolute !important; }
+  .jam3d-row .jam3d-name-wrap { padding-left: 38px !important; }
+  .card .fav-heart-btn { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; }
 </style>
 </head>
 <body>
@@ -1732,6 +1809,7 @@
 
       <button type="button" class="icon-btn" id="custAccountHeaderBtn" onclick="openCustAuthModal()" title="دخول / حسابي" style="position:relative;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span id="custAccountHeaderDot" style="display:none;position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#22c55e;border:1.5px solid #2b1e38;"></span></button>
       <button type="button" class="icon-btn" id="headerChatBtn" onclick="if(document.body.classList.contains('admin-mode')){if(typeof toggleAdminPreviewStore==='function')toggleAdminPreviewStore(false);var _b=document.getElementById('tabChatsBtn');if(_b&&typeof switchAdminTab==='function'){switchAdminTab('tabChats',_b);if(typeof openAdminChatsTab==='function')openAdminChatsTab();}}else if(typeof openLiveChatModal==='function'){openLiveChatModal();}" title="الرسائل والمحادثة" style="position:relative;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span class="cart-badge" id="headerChatBadge" style="display:none;background:#ef4444;">0</span></button>
+      <button type="button" class="icon-btn" id="headerHelpBtn" onclick="openHelpGuideModal()" title="شرح طريقة الطلب والمساعدة" style="font-weight:900;font-size:16px;line-height:1;">؟</button>
       <button class="icon-btn cart-icon-btn" id="notifBellBtn" onclick="openNotifsModal()" title="الإشعارات والعروض" style="position:relative;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -2012,102 +2090,8 @@
       <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary);">تصفح الأقسام</h3>
       <div class="sections-grid" id="sectionsGrid"></div>
 
-      <div class="order-guide-box" id="orderGuideSection">
-        <div class="order-guide-head">
-          <div class="order-guide-title">📖 كيف ترسل طلبية؟</div>
-          <span class="order-guide-badge">4 خطوات سريعة</span>
-        </div>
-        <div class="order-guide-grid">
-
-          <div class="og-step">
-            <div class="og-visual">
-              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="اختيار المنتج والضغط على إضافة للسلة">
-                <rect width="220" height="112" fill="#f6f4f7"/>
-                <rect x="28" y="10" width="164" height="92" rx="12" fill="#ffffff" stroke="#e5deea" stroke-width="1.5"/>
-                <rect x="40" y="18" width="140" height="32" rx="8" fill="#ece6ef"/>
-                <rect x="86" y="25" width="48" height="18" rx="6" fill="#d9c6e2"/>
-                <rect x="52" y="56" width="116" height="8" rx="4" fill="#2b1e38" opacity="0.22"/>
-                <rect x="136" y="71" width="44" height="22" rx="11" fill="#ffffff" stroke="#dfd7e5" stroke-width="1.5"/>
-                <text x="158" y="86" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#2b1e38">2</text>
-                <rect x="40" y="71" width="90" height="22" rx="11" fill="#e86343"/>
-                <text x="85" y="86" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">+ للسلة</text>
-                <circle cx="62" cy="82" r="11" fill="#e86343" opacity="0.25"/>
-                <circle cx="62" cy="82" r="5" fill="#ffffff" stroke="#2b1e38" stroke-width="1.5"/>
-              </svg>
-            </div>
-            <div class="og-step-row">
-              <span class="og-num">1</span>
-              <span class="og-step-title">اختر المنتج والكمية</span>
-            </div>
-            <div class="og-step-desc">افتح القسم المطلوب، حدد العدد المطلوب ثم اضغط زر <b>+ للسلة</b>.</div>
-          </div>
-
-          <div class="og-step">
-            <div class="og-visual">
-              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على أيقونة السلة أعلى الشاشة">
-                <rect width="220" height="112" fill="#f6f4f7"/>
-                <rect x="14" y="28" width="192" height="56" rx="14" fill="#2b1e38"/>
-                <circle cx="174" cy="56" r="16" fill="#0d1526" stroke="#d4af37" stroke-width="1.5"/>
-                <text x="174" y="61" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#e5c158">AD</text>
-                <rect x="108" y="49" width="44" height="8" rx="4" fill="#ffffff" opacity="0.85"/>
-                <rect x="118" y="61" width="34" height="5" rx="2.5" fill="#e2c7b8" opacity="0.7"/>
-                <circle cx="52" cy="56" r="18" fill="#ffffff" opacity="0.14" stroke="#f8b496" stroke-width="1.5"/>
-                <path d="M43 49h4l3 11h10l2-7H49" fill="none" stroke="#f8b496" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="50" cy="64" r="1.8" fill="#f8b496"/>
-                <circle cx="59" cy="64" r="1.8" fill="#f8b496"/>
-                <circle cx="65" cy="43" r="9" fill="#e86343"/>
-                <text x="65" y="47" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="10" font-weight="bold" fill="#ffffff">1</text>
-                <circle cx="52" cy="56" r="24" fill="none" stroke="#e86343" stroke-width="2" stroke-dasharray="4 3"/>
-              </svg>
-            </div>
-            <div class="og-step-row">
-              <span class="og-num">2</span>
-              <span class="og-step-title">افتح سلة المشتريات</span>
-            </div>
-            <div class="og-step-desc">اضغط على أيقونة السلة أعلى الشاشة لمراجعة المنتجات والكميات.</div>
-          </div>
-
-          <div class="og-step">
-            <div class="og-visual">
-              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="إدخال اسم الزبون والمنطقة">
-                <rect width="220" height="112" fill="#f6f4f7"/>
-                <rect x="24" y="12" width="172" height="88" rx="14" fill="#ffffff" stroke="#e5deea" stroke-width="1.5"/>
-                <rect x="24" y="12" width="172" height="6" rx="3" fill="#e86343"/>
-                <text x="182" y="34" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" font-weight="bold" fill="#2b1e38">بيانات الزبون *</text>
-                <rect x="38" y="42" width="144" height="22" rx="8" fill="#f8f6fa" stroke="#e86343" stroke-width="1.3"/>
-                <text x="172" y="57" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" fill="#2b1e38">اسم الزبون</text>
-                <rect x="38" y="70" width="144" height="22" rx="8" fill="#f8f6fa" stroke="#dfd7e5" stroke-width="1.3"/>
-                <text x="172" y="85" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" fill="#7c6f85">المنطقة</text>
-              </svg>
-            </div>
-            <div class="og-step-row">
-              <span class="og-num">3</span>
-              <span class="og-step-title">أدخل الاسم والمنطقة</span>
-            </div>
-            <div class="og-step-desc">اكتب اسم الزبون والمنطقة المطلوب التوصيل إليها في الحقول المخصصة.</div>
-          </div>
-
-          <div class="og-step">
-            <div class="og-visual">
-              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على زر إرسال واتساب">
-                <rect width="220" height="112" fill="#f0fdf4"/>
-                <rect x="32" y="16" width="156" height="40" rx="12" fill="#dcfce7" stroke="#86efac" stroke-width="1.3"/>
-                <text x="176" y="33" text-anchor="end" font-family="Tahoma, sans-serif" font-size="9.5" font-weight="bold" fill="#166534">✓ تم تجهيز الفاتورة</text>
-                <text x="176" y="47" text-anchor="end" font-family="Tahoma, sans-serif" font-size="8.5" fill="#15803d">الاسم • المنطقة • الأصناف</text>
-                <rect x="38" y="66" width="144" height="30" rx="15" fill="#16a34a"/>
-                <text x="110" y="85" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">إرسال واتساب ↗</text>
-              </svg>
-            </div>
-            <div class="og-step-row">
-              <span class="og-num">4</span>
-              <span class="og-step-title">أرسل عبر واتساب</span>
-            </div>
-            <div class="og-step-desc">اضغط <b>إرسال واتساب</b> ليفتح التطبيق برسالة طلبك الجاهزة واضغط إرسال.</div>
-          </div>
-
-        </div>
+      <div id="homePreviewShowcase" class="home-preview-showcase"></div>
       </div>
-    </div>
 
     <div id="sectionView" style="display:none;">
       <div class="sec-topbar">
@@ -2317,8 +2301,12 @@
     function exitAdmin() {
       try { localStorage.removeItem('ad_gs_admin_key'); sessionStorage.removeItem('ad_gs_admin_key'); } catch(e) {}
       isAdmin = false;
-      try { sessionStorage.removeItem('ad_gs_admin_key'); } catch(e) {}
+      document.body.classList.remove('admin-preview-store');
       document.body.classList.remove('admin-mode');
+      try {
+        if (typeof goHome === 'function') goHome();
+        window.scrollTo(0, 0);
+      } catch(e) {}
     }
 
     function switchAdminTab(id, btn) {
@@ -2422,7 +2410,7 @@
       pendingOrderMessage = null;
     }
 
-    function compressImage(file, maxW = 700, q = 0.72) {
+    function compressImage(file, maxW = 550, q = 0.62) {
       return new Promise(res => {
         const r = new FileReader();
         r.onload = e => {
@@ -2433,7 +2421,13 @@
             if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
             c.width = w; c.height = h;
             c.getContext('2d').drawImage(img, 0, 0, w, h);
-            res(c.toDataURL('image/jpeg', q));
+            // v42: Prefer lightweight WebP format with automatic JPEG fallback
+            let out = '';
+            try { out = c.toDataURL('image/webp', q); } catch (err) {}
+            if (!out || !out.startsWith('data:image/webp')) {
+              out = c.toDataURL('image/jpeg', q);
+            }
+            res(out);
           };
           img.src = e.target.result;
         };
@@ -2445,7 +2439,7 @@
       if (!isAdmin) return;
       const f = document.getElementById('slideFile');
       if (!f.files.length) return alert('اختر صورة من الاستوديو');
-      const image = await compressImage(f.files[0], 850, 0.75);
+      const image = await compressImage(f.files[0], 800, 0.66);
       appData.slides.unshift({
         id: Date.now(),
         tag: document.getElementById('slideTag').value.trim() || 'جديد',
@@ -2612,7 +2606,7 @@
         if (inp.value.trim()) custom[inp.dataset.fname] = inp.value.trim();
       });
       let image = '';
-      if (fileInput.files.length) image = await compressImage(fileInput.files[0], 550, 0.72);
+      if (fileInput.files.length) image = await compressImage(fileInput.files[0], 500, 0.62);
 
       appData.products.unshift({ id: Date.now(), section, name, price, custom, image });
       document.getElementById('prodName').value = '';
@@ -2653,7 +2647,8 @@
       if (!currentSection) return;
       const box = document.getElementById('sectionContentBox');
       const q = document.getElementById('sectionSearchInput').value.trim().toLowerCase();
-      let list = appData.products.filter(p => p.section === currentSection);
+      const _nSec = s => String(s || '').replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+      let list = (appData.products || []).filter(p => _nSec(p.section) === _nSec(currentSection));
 
       if (q) {
         list = list.filter(p =>
@@ -2672,7 +2667,7 @@
           <div class="compat-card">
             <button class="del-btn" style="position:static;flex-shrink:0;" onclick="deleteProduct(${item.id})">✕</button>
             <button class="edit-prod-btn" style="position:static;flex-shrink:0;" title="تعديل" onclick="openEditProduct(${item.id})">✎</button>
-            <div class="compat-text">${item.name}</div>
+            <div class="compat-text">${item.name || item.title || item.compat || "صنف"}</div>
             <button class="copy-mini" onclick="navigator.clipboard.writeText(\`${item.name.replace(/`/g,'')}\`);this.textContent='تم النسخ'">نسخ</button>
           </div>
         `).join('') + `</div>`;
@@ -2688,7 +2683,7 @@
             ${p.image ? `<img src="${p.image}" onclick="openZoom('${p.image}')">` : ''}
             <div class="card-body">
               <div>
-                <div class="card-title">${p.name}</div>
+                <div class="card-title">${p.name || p.title || p.compat || (p.custom && Object.values(p.custom)[0]) || "منتج بدون اسم"}</div>
                 ${meta ? `<div class="card-meta">${meta}</div>` : ''}
                 <div class="card-price">${p.price ? p.price : 'حسب الطلب'}</div>
               </div>
@@ -3507,8 +3502,8 @@ function launchWhatsApp(num) {
   }
 
   .sec-card {
-    border-radius: 999px !important;
-    padding: 16px 20px !important;
+    border-radius: 999px;
+    padding: 16px 20px;
     border: 1.5px solid #e2e8f0;
     border-top: 1.5px solid #e2e8f0 !important;
     border-bottom: 3px solid var(--accent, #e86343) !important;
@@ -4955,9 +4950,11 @@ function launchWhatsApp(num) {
     appData.sectionStyles[sec] = {
       icon: (iconVal || '').trim(),
       color: cur.color,
-      iconColor: cur.iconColor
+      iconColor: cur.iconColor || '#ffffff'
     };
     saveLocal();
+    if (typeof renderSectionsGrid === 'function') renderSectionsGrid();
+    if (typeof applyUiLayoutControls === 'function') applyUiLayoutControls();
   };
 
   window.updateSectionColor = function (sec, colorVal) {
@@ -4967,9 +4964,11 @@ function launchWhatsApp(num) {
     appData.sectionStyles[sec] = {
       icon: cur.icon,
       color: colorVal || '#e86343',
-      iconColor: cur.iconColor
+      iconColor: cur.iconColor || '#ffffff'
     };
     saveLocal();
+    if (typeof renderSectionsGrid === 'function') renderSectionsGrid();
+    if (typeof applyUiLayoutControls === 'function') applyUiLayoutControls();
   };
 
   window.updateSectionIconColor = function (sec, iconColorVal) {
@@ -4982,6 +4981,8 @@ function launchWhatsApp(num) {
       iconColor: iconColorVal || '#ffffff'
     };
     saveLocal();
+    if (typeof renderSectionsGrid === 'function') renderSectionsGrid();
+    if (typeof applyUiLayoutControls === 'function') applyUiLayoutControls();
   };
 
   window.renderSectionStylesEditor = function () {
@@ -5030,7 +5031,7 @@ function launchWhatsApp(num) {
     const color = document.getElementById('newSectionColor')?.value || '#e86343';
     if (name && !appData.sections.includes(name)) {
       if (!appData.sectionStyles) appData.sectionStyles = {};
-      appData.sectionStyles[name] = { icon, color };
+      appData.sectionStyles[name] = { icon, color, iconColor: '#ffffff' };
     }
     if (typeof _origAddSection === 'function') _origAddSection();
     if (document.getElementById('newSectionIcon')) document.getElementById('newSectionIcon').value = '';
@@ -5048,10 +5049,10 @@ function launchWhatsApp(num) {
         const bg = hexToRgba(st.color, 0.12);
         const safeSec = sec.replace(/'/g, "\'");
         return `
-          <div class="sec-card sec-pill-modern" style="background:${st.color};border-color:${st.color};--sec-accent:${st.color};" onclick="openSection('${safeSec}')">
+          <div class="sec-card sec-pill-modern" style="background:${st.color} !important;background-color:${st.color} !important;border-color:${st.color} !important;--sec-accent:${st.color};" onclick="openSection('${safeSec}')">
             <button class="del-btn" onclick="deleteSection('${safeSec}', event)">✕</button>
-            ${st.icon ? `<span class="sec-pill-icon" style="color:${st.iconColor};">${st.icon}</span>` : ''}
-            <div class="sec-card-title">${sec}</div>
+            ${st.icon ? `<span class="sec-pill-icon" style="color:${st.iconColor} !important;background:${hexToRgba(st.iconColor, 0.2)};border:1.5px solid ${hexToRgba(st.iconColor, 0.72)};">${st.icon}</span>` : ''}
+            <div class="sec-card-title" style="color:${((c => { const h = String(c||'').replace('#',''); if(h.length!==6) return '#ffffff'; const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16); return (r*299+g*587+b*114)/1000 > 180 ? '#0f172a' : '#ffffff'; })(st.color))} !important;">${sec}</div>
           </div>
         `;
       }).join('');
@@ -5822,7 +5823,7 @@ function launchWhatsApp(num) {
     if (!fileInp || !fileInp.files || !fileInp.files.length) {
       return alert('اختر صورة من جهازك أولاً.');
     }
-    const dataUrl = await compressImage(fileInp.files[0], 900, 0.78);
+    const dataUrl = await compressImage(fileInp.files[0], 800, 0.66);
     ensureListStores();
     appData.sectionBanners[secName] = dataUrl;
     fileInp.value = '';
@@ -5987,7 +5988,8 @@ function launchWhatsApp(num) {
     const safeSec = activeSec.replace(/'/g, "\'");
     const box = document.getElementById('sectionContentBox');
     const q = (document.getElementById('sectionSearchInput')?.value || '').trim().toLowerCase();
-    let list = (appData.products || []).filter(p => p.section === activeSec);
+    const _nSecL = s => String(s || '').replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+    let list = (appData.products || []).filter(p => _nSecL(p.section) === _nSecL(activeSec));
     if (q) {
       list = list.filter(p => (p.name || '').toLowerCase().includes(q));
     }
@@ -6057,7 +6059,7 @@ function launchWhatsApp(num) {
       return `
         <div class="jam3d-row${out ? ' is-out' : ''}">
           <div class="jam3d-name-wrap">
-            <div class="jam3d-name">${esc(item.name)}</div>
+            <div class="jam3d-name">${esc(item.name || item.title || item.compat || "صنف")}</div>
             <div class="jam3d-meta">
               ${item.price ? `<span style="color:var(--accent-dark);">السعر: ${item.price}</span>` : ''}
               ${out ? '<span class="jam3d-badge-out">نفذت</span>' : '<span class="jam3d-badge-ok">متوفر</span>'}
@@ -6358,7 +6360,7 @@ function launchWhatsApp(num) {
 
       const fileInput = document.getElementById('epFile');
       if (fileInput.files && fileInput.files.length) {
-        prod.image = await compressImage(fileInput.files[0], 550, 0.72);
+        prod.image = await compressImage(fileInput.files[0], 500, 0.62);
       } else if (removeImgFlag) {
         prod.image = '';
       }
@@ -6703,8 +6705,8 @@ function launchWhatsApp(num) {
     min-height: 36px !important;
     height: auto !important;
     width: auto !important;
-    padding: 8px 18px !important;
-    border-radius: 999px !important;
+    padding: 8px 18px;
+    border-radius: 999px;
     border: none !important;
     box-shadow: 0 4px 12px rgba(15,23,42,0.16) !important;
     transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease !important;
@@ -6719,7 +6721,7 @@ function launchWhatsApp(num) {
     transform: scale(0.95) !important;
   }
   .sec-card.sec-pill-modern .sec-card-title {
-    color: #fff !important;
+    color: #fff;
     font-size: 14.5px !important;
     font-weight: 900 !important;
     letter-spacing: 0.2px !important;
@@ -7612,7 +7614,7 @@ function launchWhatsApp(num) {
   function applyRemoteStateIfReady() {
     if (!storeMetaExists || !remoteMeta) return;
     // Skip overwriting active admin edits/deletes if a push is pending or just ran
-    if (typeof isAdmin !== "undefined" && isAdmin && (pushTimer || (Date.now() - (window._adLastLocalEditTs || 0) < 5000))) return;
+    if (typeof isAdmin !== "undefined" && isAdmin && (localStorage.getItem('ad_store_has_unsaved_backup') === '1' || (Date.now() - (window._adLastLocalEditTs || 0) < 15000))) return;
 
     isApplyingRemote = true;
     try {
@@ -7649,7 +7651,7 @@ function launchWhatsApp(num) {
           applyRemoteStateIfReady();
           if (typeof isAdmin !== "undefined" && isAdmin && !pushTimer) {
             const last = localStorage.getItem(CLOUD_LAST_SYNC_KEY);
-            setCloudStatus("☁️ متصل بالسحابة — تحديث فوري تلقائي" + (last ? " (آخر مزامنة: " + last + ")" : ""), "#15803d");
+            setCloudStatus("💾 وضع الحفظ المحلي فقط — النشر يدوي عبر زر «نشر فوري للسحابة»" + (last ? " (آخر نشر: " + last + ")" : ""), "#15803d");
           }
         } else {
           storeMetaExists = false;
@@ -7826,28 +7828,17 @@ function launchWhatsApp(num) {
     } finally {
       isPushingCloud = false;
       if (btn) btn.disabled = false;
-      if (pendingFollowupPush) {
-        pendingFollowupPush = false;
-        setTimeout(() => window.pushStoreToFirestore(false), 600);
-      }
+      pendingFollowupPush = false; /* v41: no background auto-push */
     }
   };
 
   function scheduleCloudPush() {
     if (isApplyingRemote) return;
     if (typeof isAdmin === "undefined" || !isAdmin) return;
-    if (!storeMetaExists) {
-      // Wait until admin pushes once manually so empty/local state never overwrites live store
-      setCloudStatus("☁️ اضغط «نشر فوري للسحابة» لأول مرة لتفعيل المزامنة التلقائية", "#b45309");
-      return;
-    }
+    // v41: Local-only saving — never auto-push to Firestore until user clicks the publish button
     window._adLastLocalEditTs = Date.now();
-    clearTimeout(pushTimer);
-    setCloudStatus("⏳ جاري تحضير التحديث الفوري للسحابة...", "#0369a1");
-    pushTimer = setTimeout(() => {
-      pushTimer = null;
-      window.pushStoreToFirestore(false);
-    }, 900);
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    setCloudStatus("💾 محفوظ محلياً — اضغط «نشر فوري للسحابة» عند الانتهاء لإرسال التعديلات", "#b45309");
   }
 
   // Wrap saveLocal so every admin edit auto-syncs to Firestore
@@ -8202,25 +8193,32 @@ function launchWhatsApp(num) {
 
   function injectHeartsIntoCards() {
     const favs = new Set(getFavIds());
-    const cards = document.querySelectorAll(".card, .compat-card");
+    const cards = document.querySelectorAll(".card, .compat-card, .jam3d-row");
     cards.forEach(card => {
       if (card.querySelector(".fav-heart-btn")) return;
-      // Extract product ID from known buttons/inputs inside the card
+      // v44: Match both quoted and unquoted numeric IDs, plus both qty_ and qty- inputs
       let prodId = null;
       const editBtn = card.querySelector("[onclick*='openEditProduct']");
       if (editBtn) {
-        const m = (editBtn.getAttribute("onclick") || "").match(/openEditProduct\(\s*['"]([^'"]+)['"]/);
+        const m = (editBtn.getAttribute("onclick") || "").match(/openEditProduct\(\s*['"]?([^'",)\s]+)['"]?/);
         if (m) prodId = m[1];
       }
       if (!prodId) {
         const addBtn = card.querySelector("[onclick*='addToCart']");
         if (addBtn) {
-          const m = (addBtn.getAttribute("onclick") || "").match(/addToCart\(\s*['"]([^'"]+)['"]/);
+          const m = (addBtn.getAttribute("onclick") || "").match(/addToCart\(\s*['"]?([^'",)\s]+)['"]?/);
           if (m) prodId = m[1];
         }
       }
       if (!prodId) {
-        const qtyInp = card.querySelector("[id^='qty-']");
+        const delBtn = card.querySelector("[onclick*='deleteProduct']");
+        if (delBtn) {
+          const m = (delBtn.getAttribute("onclick") || "").match(/deleteProduct\(\s*['"]?([^'",)\s]+)['"]?/);
+          if (m) prodId = m[1];
+        }
+      }
+      if (!prodId) {
+        const qtyInp = card.querySelector("[id^='qty_'], [id^='qty-']");
         if (qtyInp) prodId = qtyInp.id.slice(4);
       }
       if (!prodId) return;
@@ -8380,7 +8378,7 @@ function launchWhatsApp(num) {
   window.addEventListener("load", function() {
     scheduleRefresh();
     // Hook into renderAll/openSection instead of observing the entire document.body DOM continuously
-    ['renderAll', 'renderProducts', 'openSection'].forEach(fnName => {
+    ['renderAll', 'renderInsideSection', 'openSection', 'renderSectionsGrid', 'renderHomePreviewShowcase'].forEach(fnName => {
       if (typeof window[fnName] === 'function' && !window[fnName]._v37Wrapped) {
         const orig = window[fnName];
         const wrapped = function() {
@@ -8673,7 +8671,7 @@ function launchWhatsApp(num) {
     }
   };
 
-  async function notifyTelegramNewCustomerMsg(custName, custPhone, text) {
+  window.notifyTelegramNewCustomerMsg = async function notifyTelegramNewCustomerMsg(custName, custPhone, text) {
     const cfg = await loadTelegramSettings();
     if (!cfg || !cfg.enabled || !cfg.botToken || !cfg.chatId) return;
     const bodyText = "💬 رسالة جديدة في متجر علاء الدين\n" +
@@ -8798,13 +8796,7 @@ function launchWhatsApp(num) {
       startAdminBackgroundWatcher();
       watchCustomerUnreadBadge();
     }, 1000);
-    // Watch body.class for when admin logs in dynamically
-    const classObs = new MutationObserver(() => {
-      if (document.body.classList.contains("admin-mode")) {
-        startAdminBackgroundWatcher();
-      }
-    });
-    classObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    /* v39: Removed classObs MutationObserver to prevent body class loops */
   });
 })();
 </script>
@@ -9382,6 +9374,16 @@ function launchWhatsApp(num) {
         <input type="text" id="authNameInput" class="auth-input" autocomplete="username" placeholder="الاسم (مطلوب) *">
         <input type="password" id="authPassInput" class="auth-input" autocomplete="current-password" placeholder="كلمة السر (مطلوب) *">
         <div id="authExtraRegFields" style="display:none;flex-direction:column;gap:9px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label for="authRoleSelect" style="font-size:12px;font-weight:800;color:#2b1e38;">الصفة / نوع الحساب (مطلوب) *</label>
+            <select id="authRoleSelect" class="auth-input" onchange="onAuthRoleChange()" style="background:#fff;cursor:pointer;">
+              <option value="">-- اختر الصفة --</option>
+              <option value="retail">مفرق (تفعيل فوري — الرقم اختياري)</option>
+              <option value="wholesale">محل مفرق (يحتاج موافقة الإدارة — الرقم إجباري)</option>
+              <option value="distributor">موزع (يحتاج موافقة الإدارة — الرقم إجباري)</option>
+            </select>
+            <div id="authRoleHint" style="font-size:11px;color:#b45309;display:none;line-height:1.45;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;"></div>
+          </div>
           <input type="tel" id="authPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (اختياري)">
           <input type="text" id="authAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
           <div class="auth-loc-box">
@@ -9397,8 +9399,15 @@ function launchWhatsApp(num) {
     <div id="authLoggedInView" style="display:none;">
       <div class="auth-body">
         <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px;font-size:12.5px;">
-          <strong id="profNameTitle" style="color:#2b1e38;">-</strong>
-          <div style="font-size:11px;color:#64748b;margin-top:2px;">بياناتك محفوظة وتُعبَّأ تلقائيًا عند الطلب والمحادثة</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <strong id="profNameTitle" style="color:#2b1e38;">-</strong>
+            <span id="profRoleBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#e2e8f0;color:#1e293b;">مفرق</span>
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-top:4px;">بياناتك محفوظة وتُعبَّأ تلقائيًا عند الطلب والمحادثة</div>
+        </div>
+        <div id="profActivationBox" style="display:none;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px;font-size:12px;">
+          <div style="font-weight:800;color:#92400e;margin-bottom:8px;line-height:1.5;">⏳ حسابك بانتظار موافقة وتفعيل الإدارة. يمكنك التواصل مباشرةً مع قسم المبيعات لتسريع التفعيل:</div>
+          <button type="button" onclick="contactSalesForActivation()" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📲 تواصل مع قسم المبيعات للتفعيل</button>
         </div>
         <input type="tel" id="profPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (اختياري)">
         <input type="text" id="profAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
@@ -9572,22 +9581,49 @@ function launchWhatsApp(num) {
     try {
       const snap = await ref.get();
       if (authMode === "register") {
+        const requestedRole = (document.getElementById("authRoleSelect")?.value || "").trim();
+        if (!requestedRole) {
+          msgEl.textContent = "يرجى اختيار الصفة (مفرق / محل مفرق / موزع).";
+          return;
+        }
+        const phone = (document.getElementById("authPhoneInput")?.value || "").trim();
+        const needsApproval = (requestedRole === "wholesale" || requestedRole === "distributor");
+        if (needsApproval && !phone) {
+          msgEl.textContent = "رقم الهاتف إجباري لطلبات محل مفرق والموزع لتفعيل الحساب والتواصل.";
+          return;
+        }
         if (snap.exists) {
           msgEl.textContent = "هذا الاسم مسجّل مسبقًا، جرّب «تسجيل الدخول» أو اختر اسمًا آخر.";
           return;
         }
-        const phone = (document.getElementById("authPhoneInput")?.value || "").trim();
         const area = (document.getElementById("authAreaInput")?.value || "").trim();
+        const roleLabels = { retail: "مفرق", wholesale: "محل مفرق", distributor: "موزع" };
+        const roleLabel = roleLabels[requestedRole] || "مفرق";
         const profile = {
           userKey, name, passHash, phone, area,
+          requestedRole,
+          roleLabel,
+          approved: !needsApproval,
           location: pendingLocation || null,
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
         await ref.set(profile);
         setSavedUser(Object.assign({}, profile, { passHash: undefined }));
-        closeCustAuthModal();
-        if (typeof showSaveToast === "function") showSaveToast("✅ تم إنشاء حسابك بنجاح!");
+        if (needsApproval) {
+          const alertText = "🆕 طلب حساب " + roleLabel + " (بانتظار التفعيل)\nالاسم: " + name + "\nالهاتف: " + phone + (area ? "\nالمنطقة: " + area : "");
+          try {
+            if (typeof window.notifyTelegramNewCustomerMsg === "function") {
+              window.notifyTelegramNewCustomerMsg(name, phone, alertText);
+            }
+          } catch (e) {}
+          if (typeof renderCustProfileView === "function") renderCustProfileView();
+          if (typeof watchPendingCustomerApproval === "function") watchPendingCustomerApproval();
+          if (typeof showSaveToast === "function") showSaveToast("⏳ تم تسجيل طلبك — تواصل مع قسم المبيعات للتفعيل");
+        } else {
+          closeCustAuthModal();
+          if (typeof showSaveToast === "function") showSaveToast("✅ تم إنشاء حساب مفرق بنجاح!");
+        }
       } else {
         if (!snap.exists) {
           msgEl.textContent = "الحساب غير موجود. اختر «حساب جديد» للتسجيل.";
@@ -9603,6 +9639,9 @@ function launchWhatsApp(num) {
           name: data.name || name,
           phone: data.phone || "",
           area: data.area || "",
+          requestedRole: data.requestedRole || "retail",
+          roleLabel: data.roleLabel || "مفرق",
+          approved: data.approved !== false,
           location: data.location || null
         });
         closeCustAuthModal();
@@ -9739,19 +9778,38 @@ function launchWhatsApp(num) {
         const mapsUrl = (c.location && c.location.mapsUrl) ? c.location.mapsUrl : "";
         const dateStr = c.createdAt ? new Date(c.createdAt).toLocaleDateString("ar-SY") : "";
         const chatId = "acc_" + (c.userKey || makeUserKey(c.name));
+        const uKey = c.userKey || makeUserKey(c.name);
+        const rRole = c.requestedRole || "retail";
+        const rLabel = c.roleLabel || (rRole === "wholesale" ? "محل مفرق" : (rRole === "distributor" ? "موزع" : "مفرق"));
+        const isApproved = c.approved !== false;
+        const appCode = c.approvalCode || "";
+        const cleanWa = String(c.phone || "").replace(/\D/g, "");
+        const waMsg = encodeURIComponent("أهلاً بك " + (c.name || "") + " في متجر علاء الدين.\nتمت مراجعة طلبك بصفة (" + rLabel + ").\nرمز التفعيل الخاص بك هو: " + appCode);
+        const waUrl = cleanWa ? ("https://wa.me/" + cleanWa + "?text=" + waMsg) : "";
+        const roleBadgeBg = rRole === "distributor" ? "#ede9fe" : (rRole === "wholesale" ? "#dbeafe" : "#f1f5f9");
+        const roleBadgeClr = rRole === "distributor" ? "#5b21b6" : (rRole === "wholesale" ? "#1e40af" : "#334155");
         return '<div class="reg-cust-item">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
-            '<strong style="color:#065f46;font-size:13px;">👤 ' + esc(c.name) + '</strong>' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<strong style="color:#065f46;font-size:13px;">👤 ' + esc(c.name) + '</strong>' +
+              '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:' + roleBadgeBg + ';color:' + roleBadgeClr + ';">' + esc(rLabel) + '</span>' +
+              (isApproved
+                ? '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;">✅ مفعّل</span>'
+                : '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;">⏳ بانتظار التفعيل</span>') +
+            '</div>' +
             '<span style="font-size:10.5px;color:#64748b;">' + esc(dateStr) + '</span>' +
           '</div>' +
           '<div style="color:#334155;">' +
             (c.phone ? '📞 <span dir="ltr">' + esc(c.phone) + '</span>' : '<span style="color:#94a3b8;">بدون رقم هاتف</span>') +
             (c.area ? ' &nbsp;•&nbsp; 🏙️ ' + esc(c.area) : '') +
           '</div>' +
+          (!isApproved ? '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 9px;font-size:11.5px;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span>⏳ بانتظار موافقة وتفعيل الإدارة</span>' +
+            '<button type="button" data-ukey="' + esc(uKey) + '" onclick="approveCustomerDirect(this.getAttribute(\'data-ukey\'))" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:4px 12px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">✅ تفعيل الحساب</button>' +
+          '</div>' : '') +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">' +
             (mapsUrl ? '<a href="' + esc(mapsUrl) + '" target="_blank" style="background:#e0f2fe;color:#0369a1;text-decoration:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;">📍 فتح الموقع على الخريطة</a>' : '') +
             '<button type="button" data-cid="' + esc(chatId) + '" onclick="openCustomerChatFromDirectory(this.getAttribute(\'data-cid\'))" style="background:#2b1e38;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">💬 مراسلة الزبون</button>' +
-            '<button type="button" data-ukey="' + esc(c.userKey || makeUserKey(c.name)) + '" data-uname="' + esc(c.name || "") + '" onclick="deleteRegisteredCustomer(this.getAttribute(\'data-ukey\'), this.getAttribute(\'data-uname\'))" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">🗑️ حذف المستخدم</button>' +
+            '<button type="button" data-ukey="' + esc(uKey) + '" data-uname="' + esc(c.name || "") + '" onclick="deleteRegisteredCustomer(this.getAttribute(\'data-ukey\'), this.getAttribute(\'data-uname\'))" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:4px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">🗑️ حذف المستخدم</button>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -9759,6 +9817,201 @@ function launchWhatsApp(num) {
       box.innerHTML = '<div style="text-align:center;color:#b91c1c;font-size:12px;padding:12px;">تعذر تحميل داتا الزبائن.</div>';
     }
   };
+
+
+  function generateApprovalCode4() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 4; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  }
+
+  window.onAuthRoleChange = function() {
+    const role = (document.getElementById("authRoleSelect")?.value || "").trim();
+    const phoneInp = document.getElementById("authPhoneInput");
+    const hint = document.getElementById("authRoleHint");
+    const needs = (role === "wholesale" || role === "distributor");
+    if (phoneInp) {
+      phoneInp.placeholder = needs ? "رقم الهاتف (إجباري للتفعيل) *" : "رقم الهاتف (اختياري)";
+      phoneInp.style.borderColor = needs ? "#f59e0b" : "";
+    }
+    if (hint) {
+      if (needs) {
+        hint.style.display = "block";
+        hint.textContent = "هذا النوع من الحسابات يحتاج موافقة وتفعيل الإدارة. بعد التسجيل يمكنك الضغط على زر التواصل مع قسم المبيعات للتفعيل مباشرةً.";
+      } else {
+        hint.style.display = "none";
+      }
+    }
+  };
+
+  function syncRoleInProfileModal() {
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(CUST_USER_KEY) || "null"); } catch (e) {}
+    const badge = document.getElementById("profRoleBadge");
+    const box = document.getElementById("profActivationBox");
+    if (!u) return;
+    const roleLabel = u.roleLabel || (u.requestedRole === "wholesale" ? "محل مفرق" : (u.requestedRole === "distributor" ? "موزع" : "مفرق"));
+    const isApproved = u.approved !== false;
+    if (badge) {
+      badge.textContent = isApproved ? ("✅ " + roleLabel) : ("⏳ " + roleLabel + " (بانتظار التفعيل)");
+      badge.style.background = isApproved ? "#dcfce7" : "#fef3c7";
+      badge.style.color = isApproved ? "#166534" : "#92400e";
+    }
+    if (box) {
+      box.style.display = isApproved ? "none" : "block";
+    }
+  }
+
+  window.verifyCustActivationCode = async function() {
+    const codeInp = (document.getElementById("profActivationCodeInput")?.value || "").trim().toUpperCase();
+    const msgEl = document.getElementById("profActivationMsg");
+    if (codeInp.length !== 4) {
+      if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "أدخل الرمز المكوّن من 4 حروف/أرقام."; }
+      return;
+    }
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(CUST_USER_KEY) || "null"); } catch (e) {}
+    if (!u || !u.userKey) return;
+    const db = getDbAcc();
+    if (!db) {
+      if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "تعذر الاتصال بقاعدة البيانات."; }
+      return;
+    }
+    try {
+      const ref = db.collection("customers").doc(u.userKey);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "لم يتم العثور على الحساب."; }
+        return;
+      }
+      const d = snap.data() || {};
+      const realCode = String(d.approvalCode || "").trim().toUpperCase();
+      if (realCode && codeInp === realCode) {
+        await ref.set({ approved: true, approvalCode: "", approvedAt: Date.now() }, { merge: true });
+        u.approved = true;
+        localStorage.setItem(CUST_USER_KEY, JSON.stringify(u));
+        syncRoleInProfileModal();
+        if (typeof showSaveToast === "function") showSaveToast("✅ تم تفعيل حسابك بنجاح!");
+      } else {
+        if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "الرمز غير صحيح، تأكد منه وأعد المحاولة."; }
+      }
+    } catch (e) {
+      if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "حدث خطأ أثناء التحقق."; }
+    }
+  };
+
+
+  window.contactSalesForActivation = function() {
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(CUST_USER_KEY) || "null"); } catch (e) {}
+    const roleLabel = (u && (u.roleLabel || (u.requestedRole === "wholesale" ? "محل مفرق" : (u.requestedRole === "distributor" ? "موزع" : "مفرق")))) || "موزع";
+    const name = (u && u.name) ? u.name : "";
+    const phone = (u && u.phone) ? u.phone : "";
+    let salesNum = "963981952072";
+    try {
+      if (typeof appData !== "undefined" && Array.isArray(appData.whatsappList) && appData.whatsappList.length && appData.whatsappList[0].number) {
+        salesNum = String(appData.whatsappList[0].number).replace(/\D/g, "") || salesNum;
+      } else if (typeof STORE_WA_NUMBER !== "undefined" && STORE_WA_NUMBER) {
+        salesNum = String(STORE_WA_NUMBER).replace(/\D/g, "") || salesNum;
+      }
+    } catch (e) {}
+    const msg = "مرحباً قسم المبيعات في متجر علاء الدين،\nأرغب بتفعيل حسابي:\nالاسم: " + name + "\nالصفة: " + roleLabel + (phone ? "\nرقم التواصل: " + phone : "");
+    window.open("https://wa.me/" + salesNum + "?text=" + encodeURIComponent(msg), "_blank");
+  };
+
+  window.approveCustomerDirect = async function(userKey) {
+    if (!userKey) return;
+    const db = getDbAcc();
+    if (!db) return;
+    try {
+      const custRef = db.collection("customers").doc(userKey);
+      const snap = await custRef.get();
+      const c = snap.exists ? (snap.data() || {}) : {};
+      const roleLabel = c.roleLabel || (c.requestedRole === "wholesale" ? "محل مفرق" : (c.requestedRole === "distributor" ? "موزع" : "مفرق"));
+      const now = Date.now();
+      await custRef.set({ approved: true, approvalCode: "", approvedAt: now, updatedAt: now }, { merge: true });
+
+      // v47: Automatically send "تم تفعيل حسابك" message in customer's in-app chat
+      const chatId = "acc_" + userKey;
+      const actMsg = "✅ تم تفعيل حسابك بنجاح بصفة (" + roleLabel + ")! يمكنك الآن الاستفادة من مزايا حسابك مباشرةً.";
+      try {
+        const chatRef = db.collection("chats").doc(chatId);
+        await chatRef.set({
+          name: c.name || "زبون",
+          phone: c.phone || "",
+          lastMessage: actMsg,
+          updatedAt: now,
+          unreadCustomer: firebase.firestore.FieldValue.increment(1)
+        }, { merge: true });
+        await chatRef.collection("messages").add({
+          sender: "admin",
+          text: actMsg,
+          ts: now,
+          createdAt: now,
+          read: false
+        });
+      } catch (chatErr) {
+        console.warn("Activation chat message error:", chatErr);
+      }
+
+      await window.loadRegisteredCustomersList();
+      if (typeof showSaveToast === "function") showSaveToast("✅ تم تفعيل الحساب وإرسال رسالة التفعيل للزبون");
+    } catch (e) {}
+  };
+
+  // v47: Lightweight single-doc watcher ONLY while customer account is pending approval.
+  // Automatically logs them in, shows "تم تفعيل حسابك", and unsubscribes immediately!
+  let _unsubPendingApproval = null;
+  function watchPendingCustomerApproval() {
+    if (_unsubPendingApproval) { try { _unsubPendingApproval(); } catch (e) {} _unsubPendingApproval = null; }
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(CUST_USER_KEY) || "null"); } catch (e) {}
+    if (!u || !u.userKey || u.approved !== false) return;
+    const db = getDbAcc();
+    if (!db) { setTimeout(watchPendingCustomerApproval, 1200); return; }
+    _unsubPendingApproval = db.collection("customers").doc(u.userKey).onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data() || {};
+      if (d.approved === true) {
+        const updatedUser = Object.assign({}, u, {
+          name: d.name || u.name,
+          phone: d.phone || u.phone || "",
+          area: d.area || u.area || "",
+          requestedRole: d.requestedRole || u.requestedRole || "retail",
+          roleLabel: d.roleLabel || u.roleLabel || "مفرق",
+          approved: true,
+          location: d.location || u.location || null
+        });
+        setSavedUser(updatedUser);
+        if (typeof syncRoleInProfileModal === "function") syncRoleInProfileModal();
+        const roleTxt = updatedUser.roleLabel || "عضو";
+        const msg = "✅ تم تفعيل حسابك بنجاح بصفة (" + roleTxt + ")! تم تسجيل دخولك تلقائياً.";
+        if (typeof showSaveToast === "function") showSaveToast(msg);
+        if (typeof sendPhoneSystemNotification === "function") {
+          sendPhoneSystemNotification("متجر علاء الدين", msg);
+        }
+        try {
+          if (_unsubPendingApproval) { _unsubPendingApproval(); _unsubPendingApproval = null; }
+        } catch (e) {}
+      }
+    }, () => {});
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(watchPendingCustomerApproval, 1500);
+  });
+
+  const _origOpenCustAuthV45 = window.openCustAuthModal;
+  if (typeof _origOpenCustAuthV45 === "function") {
+    window.openCustAuthModal = function() {
+      const r = _origOpenCustAuthV45.apply(this, arguments);
+      syncRoleInProfileModal();
+      return r;
+    };
+  }
 
   window.deleteRegisteredCustomer = async function(userKey, userName) {
     if (!userKey) return;
@@ -10046,13 +10299,18 @@ function launchWhatsApp(num) {
       const url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const maxW = 900;
+        const maxW = 720;
         let w = img.width, h = img.height;
         if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
         const c = document.createElement("canvas");
         c.width = w; c.height = h;
         c.getContext("2d").drawImage(img, 0, 0, w, h);
-        resolve(c.toDataURL("image/jpeg", 0.72));
+        let out = "";
+        try { out = c.toDataURL("image/webp", 0.62); } catch (err) {}
+        if (!out || !out.startsWith("data:image/webp")) {
+          out = c.toDataURL("image/jpeg", 0.62);
+        }
+        resolve(out);
       };
       img.onerror = reject;
       img.src = url;
@@ -10536,15 +10794,7 @@ function launchWhatsApp(num) {
 
   window.addEventListener("load", function() {
     ensureAdminStandaloneHeader();
-    // Always open the full-screen admin window when entering admin mode
-    const obs = new MutationObserver(() => {
-      if (!document.body.classList.contains("admin-mode")) {
-        document.body.classList.remove("admin-preview-store");
-      } else {
-        ensureAdminStandaloneHeader();
-      }
-    });
-    obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    /* v39: Removed document.body class MutationObserver to eliminate logout freeze loop */
   });
 })();
 </script>
@@ -11039,6 +11289,315 @@ function launchWhatsApp(num) {
     50% { transform: translateY(-3px); }
   }
 </style>
+
+
+<div class="modal" id="helpGuideModal" onclick="if(event.target===this)closeHelpGuideModal()">
+  <div class="modal-card" style="max-width:520px;max-height:86vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--primary,#2b1e38);font-size:16px;">❓ شرح طريقة الطلب والمساعدة</h3>
+      <button type="button" onclick="closeHelpGuideModal()" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;font-weight:900;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div class="order-guide-box" id="orderGuideSection">
+        <div class="order-guide-head">
+          <div class="order-guide-title">📖 كيف ترسل طلبية؟</div>
+          <span class="order-guide-badge">4 خطوات سريعة</span>
+        </div>
+        <div class="order-guide-grid">
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="اختيار المنتج والضغط على إضافة للسلة">
+                <rect width="220" height="112" fill="#f6f4f7"/>
+                <rect x="28" y="10" width="164" height="92" rx="12" fill="#ffffff" stroke="#e5deea" stroke-width="1.5"/>
+                <rect x="40" y="18" width="140" height="32" rx="8" fill="#ece6ef"/>
+                <rect x="86" y="25" width="48" height="18" rx="6" fill="#d9c6e2"/>
+                <rect x="52" y="56" width="116" height="8" rx="4" fill="#2b1e38" opacity="0.22"/>
+                <rect x="136" y="71" width="44" height="22" rx="11" fill="#ffffff" stroke="#dfd7e5" stroke-width="1.5"/>
+                <text x="158" y="86" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#2b1e38">2</text>
+                <rect x="40" y="71" width="90" height="22" rx="11" fill="#e86343"/>
+                <text x="85" y="86" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#ffffff">+ للسلة</text>
+                <circle cx="62" cy="82" r="11" fill="#e86343" opacity="0.25"/>
+                <circle cx="62" cy="82" r="5" fill="#ffffff" stroke="#2b1e38" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">1</span>
+              <span class="og-step-title">اختر المنتج والكمية</span>
+            </div>
+            <div class="og-step-desc">افتح القسم المطلوب، حدد العدد المطلوب ثم اضغط زر <b>+ للسلة</b>.</div>
+          </div>
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على أيقونة السلة أعلى الشاشة">
+                <rect width="220" height="112" fill="#f6f4f7"/>
+                <rect x="14" y="28" width="192" height="56" rx="14" fill="#2b1e38"/>
+                <circle cx="174" cy="56" r="16" fill="#0d1526" stroke="#d4af37" stroke-width="1.5"/>
+                <text x="174" y="61" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="11" font-weight="bold" fill="#e5c158">AD</text>
+                <rect x="108" y="49" width="44" height="8" rx="4" fill="#ffffff" opacity="0.85"/>
+                <rect x="118" y="61" width="34" height="5" rx="2.5" fill="#e2c7b8" opacity="0.7"/>
+                <circle cx="52" cy="56" r="18" fill="#ffffff" opacity="0.14" stroke="#f8b496" stroke-width="1.5"/>
+                <path d="M43 49h4l3 11h10l2-7H49" fill="none" stroke="#f8b496" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="50" cy="64" r="1.8" fill="#f8b496"/>
+                <circle cx="59" cy="64" r="1.8" fill="#f8b496"/>
+                <circle cx="65" cy="43" r="9" fill="#e86343"/>
+                <text x="65" y="47" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="10" font-weight="bold" fill="#ffffff">1</text>
+                <circle cx="52" cy="56" r="24" fill="none" stroke="#e86343" stroke-width="2" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">2</span>
+              <span class="og-step-title">افتح سلة المشتريات</span>
+            </div>
+            <div class="og-step-desc">اضغط على أيقونة السلة أعلى الشاشة لمراجعة المنتجات والكميات.</div>
+          </div>
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="إدخال اسم الزبون والمنطقة">
+                <rect width="220" height="112" fill="#f6f4f7"/>
+                <rect x="24" y="12" width="172" height="88" rx="14" fill="#ffffff" stroke="#e5deea" stroke-width="1.5"/>
+                <rect x="24" y="12" width="172" height="6" rx="3" fill="#e86343"/>
+                <text x="182" y="34" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" font-weight="bold" fill="#2b1e38">بيانات الزبون *</text>
+                <rect x="38" y="42" width="144" height="22" rx="8" fill="#f8f6fa" stroke="#e86343" stroke-width="1.3"/>
+                <text x="172" y="57" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" fill="#2b1e38">اسم الزبون</text>
+                <rect x="38" y="70" width="144" height="22" rx="8" fill="#f8f6fa" stroke="#dfd7e5" stroke-width="1.3"/>
+                <text x="172" y="85" text-anchor="end" font-family="Tahoma, sans-serif" font-size="10" fill="#7c6f85">المنطقة</text>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">3</span>
+              <span class="og-step-title">أدخل الاسم والمنطقة</span>
+            </div>
+            <div class="og-step-desc">اكتب اسم الزبون والمنطقة المطلوب التوصيل إليها في الحقول المخصصة.</div>
+          </div>
+
+          <div class="og-step">
+            <div class="og-visual">
+              <svg viewBox="0 0 220 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الضغط على زر إرسال واتساب">
+                <rect width="220" height="112" fill="#f0fdf4"/>
+                <rect x="32" y="16" width="156" height="40" rx="12" fill="#dcfce7" stroke="#86efac" stroke-width="1.3"/>
+                <text x="176" y="33" text-anchor="end" font-family="Tahoma, sans-serif" font-size="9.5" font-weight="bold" fill="#166534">✓ تم تجهيز الفاتورة</text>
+                <text x="176" y="47" text-anchor="end" font-family="Tahoma, sans-serif" font-size="8.5" fill="#15803d">الاسم • المنطقة • الأصناف</text>
+                <rect x="38" y="66" width="144" height="30" rx="15" fill="#16a34a"/>
+                <text x="110" y="85" text-anchor="middle" font-family="Tahoma, sans-serif" font-size="12" font-weight="bold" fill="#ffffff">إرسال واتساب ↗</text>
+              </svg>
+            </div>
+            <div class="og-step-row">
+              <span class="og-num">4</span>
+              <span class="og-step-title">أرسل عبر واتساب</span>
+            </div>
+            <div class="og-step-desc">اضغط <b>إرسال واتساب</b> ليفتح التطبيق برسالة طلبك الجاهزة واضغط إرسال.</div>
+          </div>
+
+        </div>
+      </div>
+  </div>
+</div>
+
+
+<style id="v40-home-preview-and-icons-style">
+  .sec-card.sec-pill-modern .sec-pill-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+  .home-preview-showcase {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hps-section-block {
+    background: #fff;
+    border: 1px solid #ece6ef;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 2px 10px rgba(43, 30, 56, 0.05);
+  }
+  .hps-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .hps-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--primary, #2b1e38);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .hps-more-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--primary, #2b1e38);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hps-card {
+    background: #f8f6fa;
+    border: 1px solid #ece6ef;
+    border-radius: 11px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  }
+  .hps-card-img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    background: #ede9f2;
+    display: block;
+  }
+  .hps-card-placeholder {
+    width: 100%;
+    height: 82px;
+    background: linear-gradient(135deg, #f3eef7 0%, #e7dff0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--primary, #2b1e38);
+    opacity: 0.55;
+  }
+  .hps-card-body {
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .hps-card-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #2b1e38;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .hps-card-price {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--accent-dark, #c44a2d);
+  }
+  #helpGuideModal .order-guide-box {
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 0 !important;
+  }
+</style>
+<script id="v40-home-preview-and-help-script">
+(function() {
+  window.openHelpGuideModal = function() {
+    const m = document.getElementById('helpGuideModal');
+    if (m) m.classList.add('open');
+  };
+  window.closeHelpGuideModal = function() {
+    const m = document.getElementById('helpGuideModal');
+    if (m) m.classList.remove('open');
+  };
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  window.renderHomePreviewShowcase = function() {
+    const box = document.getElementById('homePreviewShowcase');
+    if (!box || typeof appData === 'undefined') return;
+    const secs = Array.isArray(appData.sections) ? appData.sections : [];
+    const prods = Array.isArray(appData.products) ? appData.products : [];
+    if (!secs.length || !prods.length) {
+      box.innerHTML = '';
+      return;
+    }
+
+    const blocks = [];
+    secs.forEach(sec => {
+      const secKey = String(sec || '').trim();
+      const items = prods.filter(p => String(p.section || '').trim() === secKey).slice(0, 2);
+      if (!items.length) return;
+      const safeSec = sec.replace(/'/g, "\\'");
+      const st = (typeof getSectionStyle === 'function')
+        ? getSectionStyle(sec, secs.indexOf(sec))
+        : { color: '#2b1e38', icon: '', iconColor: '#ffffff' };
+      const dotColor = st.color || '#2b1e38';
+      const cardsHtml = items.map(p => {
+        const imgHtml = p.image
+          ? `<img class="hps-card-img" src="${escHtml(p.image)}" alt="${escHtml(p.name)}" loading="lazy">`
+          : `<div class="hps-card-placeholder">🛍️</div>`;
+        return `
+          <div class="hps-card" onclick="openSection('${safeSec}')">
+            ${imgHtml}
+            <div class="hps-card-body">
+              <div class="hps-card-name">${escHtml(p.name || 'منتج')}</div>
+              <div class="hps-card-price">${p.price ? escHtml(p.price) : 'حسب الطلب'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      blocks.push(`
+        <div class="hps-section-block" style="border-right:4px solid ${escHtml(dotColor)};">
+          <div class="hps-head">
+            <div class="hps-title">
+              ${st.icon ? `<span style="color:${escHtml(st.iconColor || dotColor)};background:${escHtml(dotColor)};display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;">${escHtml(st.icon)}</span>` : ''}
+              <span>${escHtml(sec)}</span>
+            </div>
+            <button type="button" class="hps-more-btn" style="background:${escHtml(dotColor)};" onclick="openSection('${safeSec}')">عرض القسم ←</button>
+          </div>
+          <div class="hps-grid">${cardsHtml}</div>
+        </div>
+      `);
+    });
+
+    box.innerHTML = blocks.length
+      ? `<div style="font-size:14.5px;font-weight:900;color:var(--primary,#2b1e38);margin-bottom:2px;">لمحة من منتجات الأقسام</div>` + blocks.join('')
+      : '';
+  };
+
+  // Hook into renderSectionsGrid & renderAll
+  const _origRSG = window.renderSectionsGrid;
+  if (typeof _origRSG === 'function' && !_origRSG._v40Preview) {
+    window.renderSectionsGrid = function() {
+      const r = _origRSG.apply(this, arguments);
+      window.renderHomePreviewShowcase();
+      return r;
+    };
+    window.renderSectionsGrid._v40Preview = true;
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(() => {
+      if (typeof window.applyUiLayoutControls === 'function') window.applyUiLayoutControls();
+      window.renderHomePreviewShowcase();
+    }, 350);
+  });
+})();
+</script>
 
 </body>
 </html>
