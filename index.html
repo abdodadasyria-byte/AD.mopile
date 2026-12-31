@@ -1186,17 +1186,20 @@
   .list-sec-banner-wrap {
     position: relative;
     width: 100%;
+    max-width: 450px;
     border-radius: 16px;
     overflow: hidden;
-    margin-bottom: 12px;
+    margin: 0 auto 12px;
     border: 1.5px solid #ece6ef;
-    background: #140d1d;
+    background-color: #ffffff;
     box-shadow: 0 5px 15px rgba(43, 30, 56, 0.08);
   }
   .list-sec-banner-img {
     width: 100%;
-    max-height: 220px;
-    object-fit: cover;
+    aspect-ratio: 450 / 500;
+    max-height: 500px;
+    object-fit: contain;
+    background-color: #ffffff;
     display: block;
     cursor: zoom-in;
   }
@@ -1342,6 +1345,25 @@
   }
   .prod-move-btns button:active {
     transform: scale(0.9);
+  }
+</style>
+
+<style id="v58-unified-media-frames-style">
+  .card img,
+  .hps-card-img,
+  .hps-card-placeholder {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3 !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    display: block !important;
+    background-color: #ffffff !important;
+  }
+  .hps-card-placeholder {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 </style>
 </head>
@@ -2479,17 +2501,32 @@
       pendingOrderMessage = null;
     }
 
-    function compressImage(file, maxW = 550, q = 0.62) {
+    function compressImage(file, maxW = 480, q = 0.64, targetH = 0) {
       return new Promise(res => {
         const r = new FileReader();
         r.onload = e => {
           const img = new Image();
           img.onload = () => {
             const c = document.createElement('canvas');
-            let w = img.width, h = img.height;
-            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
-            c.width = w; c.height = h;
-            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const ctx = c.getContext('2d');
+            if (targetH > 0) {
+              // v59: Fit entire image (contain) on white background with no cropping
+              c.width = maxW;
+              c.height = targetH;
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, maxW, targetH);
+              const scale = Math.min(maxW / img.width, targetH / img.height);
+              const dw = Math.round(img.width * scale);
+              const dh = Math.round(img.height * scale);
+              const dx = Math.round((maxW - dw) / 2);
+              const dy = Math.round((targetH - dh) / 2);
+              ctx.drawImage(img, dx, dy, dw, dh);
+            } else {
+              let w = img.width, h = img.height;
+              if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+              c.width = w; c.height = h;
+              ctx.drawImage(img, 0, 0, w, h);
+            }
             // v42: Prefer lightweight WebP format with automatic JPEG fallback
             let out = '';
             try { out = c.toDataURL('image/webp', q); } catch (err) {}
@@ -2677,7 +2714,7 @@
         if (inp.value.trim()) custom[inp.dataset.fname] = inp.value.trim();
       });
       let image = '';
-      if (fileInput.files.length) image = await compressImage(fileInput.files[0], 500, 0.62);
+      if (fileInput.files.length) image = await compressImage(fileInput.files[0], 480, 0.64, 360);
 
       appData.products.unshift({ id: Date.now(), section, name, price, priceWholesale, priceDistributor, custom, image });
       if (document.getElementById('prodPriceWholesale')) document.getElementById('prodPriceWholesale').value = '';
@@ -5950,7 +5987,7 @@ function launchWhatsApp(num) {
     if (!fileInp || !fileInp.files || !fileInp.files.length) {
       return alert('اختر صورة من جهازك أولاً.');
     }
-    const dataUrl = await compressImage(fileInp.files[0], 800, 0.66);
+    const dataUrl = await compressImage(fileInp.files[0], 450, 0.66, 500);
     ensureListStores();
     appData.sectionBanners[secName] = dataUrl;
     fileInp.value = '';
@@ -6498,7 +6535,7 @@ function launchWhatsApp(num) {
 
       const fileInput = document.getElementById('epFile');
       if (fileInput.files && fileInput.files.length) {
-        prod.image = await compressImage(fileInput.files[0], 500, 0.62);
+        prod.image = await compressImage(fileInput.files[0], 480, 0.64, 360);
       } else if (removeImgFlag) {
         prod.image = '';
       }

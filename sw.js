@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aladdin-app-v56';
+const CACHE_NAME = 'aladdin-app-v59';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
