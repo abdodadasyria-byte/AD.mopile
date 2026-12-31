@@ -1305,6 +1305,45 @@
   .jam3d-row .jam3d-name-wrap { padding-left: 38px !important; }
   .card .fav-heart-btn { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; }
 </style>
+
+<style id="v51-prod-reorder-style">
+  .prod-move-btns {
+    display: none;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 7;
+    gap: 4px;
+    align-items: center;
+  }
+  body.admin-mode .prod-move-btns {
+    display: flex;
+  }
+  .prod-move-btns.prod-move-inline {
+    position: static !important;
+    flex-shrink: 0;
+  }
+  .prod-move-btns button {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+    padding: 0;
+  }
+  .prod-move-btns button:active {
+    transform: scale(0.9);
+  }
+</style>
 </head>
 <body>
 <style id="ad-splash-style">
@@ -1792,7 +1831,8 @@
       <div>
       </div>
     </div>
-    <button type="button" id="headerAuthPillBtn" class="hdr-auth-pill" onclick="openCustAuthModal()"><span id="headerAuthAvatar" class="hdr-auth-avatar">👤</span><span id="headerAuthText">تسجيل / دخول</span></button>
+    <button type="button" id="headerMenuDrawerBtn" class="icon-btn" onclick="openAppSideDrawer()" title="القائمة الجانبية" style="font-size:19px;font-weight:900;line-height:1;">☰</button>
+    <button type="button" id="headerAuthPillBtn" class="hdr-auth-pill" onclick="openCustAuthModal()"><span id="headerAuthAvatar" class="hdr-auth-avatar">👤</span><span id="headerAuthText">دخول</span></button>
     <div class="header-actions">
       <button class="icon-btn wa-btn" onclick="openWhatsAppDirectory()" title="تواصل واتساب">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1865,7 +1905,7 @@
 
           <div id="regularInputBox">
             <input type="text" id="prodName" placeholder="اسم المنتج">
-            <input type="number" id="prodPrice" placeholder="السعر (رقم)">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><input type="number" step="any" min="0" id="prodPrice" placeholder="سعر المفرق (الزبون)" style="margin:0;"><input type="number" step="any" min="0" id="prodPriceWholesale" placeholder="سعر محل مفرق" style="margin:0;"><input type="number" step="any" min="0" id="prodPriceDistributor" placeholder="سعر الموزع" style="margin:0;"></div>
             <div id="dynamicFieldsBox"></div>
             <input type="file" id="prodFile" accept="image/*">
           </div>
@@ -2199,6 +2239,31 @@
       notifications: []
     };
 
+    // v52: 3-tier membership pricing helper (retail / wholesale = محل مفرق / distributor = موزع)
+    window.getActivePriceTier = function() {
+      try {
+        const u = JSON.parse(localStorage.getItem('ad_cust_user_v1') || 'null');
+        if (!u || u.approved === false) return 'retail';
+        if (u.requestedRole === 'distributor') return 'distributor';
+        if (u.requestedRole === 'wholesale') return 'wholesale';
+      } catch (e) {}
+      return 'retail';
+    };
+    window.getEffectivePrice = function(p) {
+      if (!p) return 0;
+      const tier = window.getActivePriceTier();
+      const base = parseFloat(p.price) || 0;
+      if (tier === 'distributor') {
+        const d = parseFloat(p.priceDistributor);
+        return (d > 0) ? d : base;
+      }
+      if (tier === 'wholesale') {
+        const w = parseFloat(p.priceWholesale);
+        return (w > 0) ? w : base;
+      }
+      return base;
+    };
+
     function isCompatSection(sec) {
       return sec && sec.includes('توافق');
     }
@@ -2239,6 +2304,9 @@
       appData.invoices = data.invoices || [];
       appData.notifications = Array.isArray(data.notifications) ? data.notifications : [];
       if (data.uiLayout && typeof data.uiLayout === "object") { appData.uiLayout = data.uiLayout; }
+      if (typeof data.headerCover === "string") { appData.headerCover = data.headerCover; }
+      if (data.qtyDiscount && typeof data.qtyDiscount === "object") { appData.qtyDiscount = data.qtyDiscount; }
+      if (typeof window.applyHeaderCover === "function") setTimeout(window.applyHeaderCover, 15);
       if (typeof window.applyUiLayoutControls === "function") setTimeout(window.applyUiLayoutControls, 30);
     }
 
@@ -2599,6 +2667,8 @@
 
       const name = document.getElementById('prodName').value.trim();
       const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      const priceWholesale = parseFloat(document.getElementById('prodPriceWholesale')?.value) || 0;
+      const priceDistributor = parseFloat(document.getElementById('prodPriceDistributor')?.value) || 0;
       const fileInput = document.getElementById('prodFile');
       if (!name) return alert('أدخل اسم المنتج');
 
@@ -2609,13 +2679,39 @@
       let image = '';
       if (fileInput.files.length) image = await compressImage(fileInput.files[0], 500, 0.62);
 
-      appData.products.unshift({ id: Date.now(), section, name, price, custom, image });
+      appData.products.unshift({ id: Date.now(), section, name, price, priceWholesale, priceDistributor, custom, image });
+      if (document.getElementById('prodPriceWholesale')) document.getElementById('prodPriceWholesale').value = '';
+      if (document.getElementById('prodPriceDistributor')) document.getElementById('prodPriceDistributor').value = '';
       document.getElementById('prodName').value = '';
       document.getElementById('prodPrice').value = '';
       fileInput.value = '';
       renderDynamicProductInputs();
       saveLocal();
     }
+
+    window.moveProductInSection = function(id, delta) {
+      if (!isAdmin) return;
+      const arr = Array.isArray(appData.products) ? appData.products : [];
+      const curIdx = arr.findIndex(p => String(p.id) === String(id));
+      if (curIdx === -1) return;
+      const secKey = String(arr[curIdx].section || '').replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+      // Collect indices of products inside the same section
+      const sameSec = [];
+      for (let i = 0; i < arr.length; i++) {
+        const k = String(arr[i].section || '').replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+        if (k === secKey) sameSec.push(i);
+      }
+      const pos = sameSec.indexOf(curIdx);
+      const targetPos = pos + delta;
+      if (pos === -1 || targetPos < 0 || targetPos >= sameSec.length) return;
+      const targetIdx = sameSec[targetPos];
+      const tmp = arr[curIdx];
+      arr[curIdx] = arr[targetIdx];
+      arr[targetIdx] = tmp;
+      if (typeof saveLocal === 'function') saveLocal();
+      if (typeof renderInsideSection === 'function') renderInsideSection();
+      if (typeof renderHomePreviewShowcase === 'function') renderHomePreviewShowcase();
+    };
 
     function deleteProduct(id) {
       if (!isAdmin || !confirm('حذف هذا العنصر؟')) return;
@@ -2668,6 +2764,10 @@
           <div class="compat-card">
             <button class="del-btn" style="position:static;flex-shrink:0;" onclick="deleteProduct(${item.id})">✕</button>
             <button class="edit-prod-btn" style="position:static;flex-shrink:0;" title="تعديل" onclick="openEditProduct(${item.id})">✎</button>
+            <div class="prod-move-btns prod-move-inline">
+              <button type="button" onclick="moveProductInSection(${item.id}, -1)" title="تحريك لأعلى">▲</button>
+              <button type="button" onclick="moveProductInSection(${item.id}, 1)" title="تحريك لأسفل">▼</button>
+            </div>
             <div class="compat-text">${item.name || item.title || item.compat || "صنف"}</div>
             <button class="copy-mini" onclick="navigator.clipboard.writeText(\`${item.name.replace(/`/g,'')}\`);this.textContent='تم النسخ'">نسخ</button>
           </div>
@@ -2681,12 +2781,16 @@
           <div class="card">
             <button class="del-btn" onclick="deleteProduct(${p.id})">✕</button>
             <button class="edit-prod-btn" title="تعديل المنتج" onclick="openEditProduct(${p.id})">✎</button>
+            <div class="prod-move-btns">
+              <button type="button" onclick="moveProductInSection(${p.id}, -1)" title="تقديم المنتج">▲</button>
+              <button type="button" onclick="moveProductInSection(${p.id}, 1)" title="تأخير المنتج">▼</button>
+            </div>
             ${p.image ? `<img src="${p.image}" onclick="openZoom('${p.image}')">` : ''}
             <div class="card-body">
               <div>
                 <div class="card-title">${p.name || p.title || p.compat || (p.custom && Object.values(p.custom)[0]) || "منتج بدون اسم"}</div>
                 ${meta ? `<div class="card-meta">${meta}</div>` : ''}
-                <div class="card-price">${p.price ? p.price : 'حسب الطلب'}</div>
+                <div class="card-price">${(window.getEffectivePrice(p) > 0) ? window.getEffectivePrice(p) : 'حسب الطلب'}</div>
               </div>
               <div class="add-cart-row">
                 <div style="display:flex;align-items:center;gap:4px;">
@@ -2719,7 +2823,7 @@
       if (!prod) return;
       const qty = Math.max(1, parseInt(document.getElementById('qty_' + id)?.value || 1) || 1);
       const ex = cart.find(c => c.id === id);
-      if (ex) ex.qty += qty; else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty });
+      if (ex) ex.qty += qty; else cart.push({ id: prod.id, name: prod.name, price: window.getEffectivePrice(prod), qty });
       updateCartBadge();
     }
     function updateCartBadge() {
@@ -2818,16 +2922,29 @@
         document.getElementById('cartTotal').textContent = '0';
         return;
       }
+      const qd = (typeof appData !== 'undefined' && appData.qtyDiscount) ? appData.qtyDiscount : {};
+      const qdOn = Boolean(qd.enabled) && (Number(qd.minQty) > 0) && (Number(qd.percent) > 0);
+      const qdMin = Number(qd.minQty) || 0;
+      const qdPct = Math.min(95, Math.max(0, Number(qd.percent) || 0));
       let total = 0;
+      let rawTotal = 0;
+      let anyDisc = false;
       box.innerHTML = cart.map((item, idx) => {
         const effQty = (item.qty === '' || item.qty === null || item.qty === undefined) ? 0 : (parseInt(item.qty, 10) || 0);
-        const sub = Math.round((parseFloat(item.price) || 0) * effQty * 100) / 100;
+        const rawSub = Math.round((parseFloat(item.price) || 0) * effQty * 100) / 100;
+        const applyDisc = qdOn && effQty >= qdMin && rawSub > 0;
+        const sub = applyDisc ? (Math.round(rawSub * (1 - qdPct / 100) * 100) / 100) : rawSub;
+        if (applyDisc) anyDisc = true;
+        rawTotal += rawSub;
         total += sub;
         const valStr = (item.qty === '' || item.qty === null || item.qty === undefined) ? '' : String(item.qty);
+        const subHtml = applyDisc
+          ? `<div id="cart_sub_${idx}" style="min-width:44px;text-align:center;line-height:1.2;"><span style="display:block;font-size:10.5px;color:#94a3b8;text-decoration:line-through;">${rawSub}</span><b style="font-size:13px;color:#16a34a;">${sub}</b></div>`
+          : `<b id="cart_sub_${idx}" style="font-size:12.5px;min-width:34px;text-align:center;">${sub}</b>`;
         return `
           <div class="cart-item" style="display:flex;align-items:center;gap:8px;">
             <div style="flex:1;min-width:0;">
-              <b style="display:block;font-size:13px;line-height:1.3;">${item.name}</b>
+              <b style="display:block;font-size:13px;line-height:1.3;">${item.name}${applyDisc ? ` <span style="display:inline-block;background:#dcfce7;color:#166534;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;margin-right:4px;">حسم ${qdPct}%</span>` : ''}</b>
               <div style="display:flex;align-items:center;gap:5px;margin-top:6px;">
                 <button type="button" onclick="stepCartQty(${idx}, -1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-size:16px;font-weight:900;cursor:pointer;line-height:1;">−</button>
                 <input id="cart_qty_${idx}" type="text" inputmode="numeric" value="${valStr}" placeholder="العدد"
@@ -2837,12 +2954,21 @@
                 <button type="button" onclick="stepCartQty(${idx}, 1)" style="width:28px;height:28px;border-radius:8px;border:none;background:#e86343;color:#fff;font-size:16px;font-weight:900;cursor:pointer;line-height:1;">+</button>
               </div>
             </div>
-            <b id="cart_sub_${idx}" style="font-size:12.5px;min-width:34px;text-align:center;">${sub}</b>
+            ${subHtml}
             <button type="button" onclick="cart.splice(${idx},1);updateCartBadge();renderCartItems();" style="background:#fee2e2;color:#ef4444;border:none;padding:5px 9px;border-radius:8px;cursor:pointer;font-weight:800;">✕</button>
           </div>
         `;
       }).join('');
-      document.getElementById('cartTotal').textContent = Math.round(total * 100) / 100;
+      const finalTot = Math.round(total * 100) / 100;
+      const oldTot = Math.round(rawTotal * 100) / 100;
+      const totEl = document.getElementById('cartTotal');
+      if (totEl) {
+        if (anyDisc && oldTot > finalTot) {
+          totEl.innerHTML = `<span style="text-decoration:line-through;color:#94a3b8;font-size:12.5px;margin-left:6px;">${oldTot}</span><b style="color:#16a34a;">${finalTot}</b>`;
+        } else {
+          totEl.textContent = finalTot;
+        }
+      }
     }
 
     function getFormattedCustMobile() {
@@ -3740,7 +3866,7 @@ function launchWhatsApp(num) {
                   <span class="sec-pill-badge">${p.section}</span>
                   <div class="card-title">${p.name}</div>
                   ${meta ? `<div class="card-meta">${meta}</div>` : ''}
-                  <div class="card-price">${p.price ? p.price : 'حسب الطلب'}</div>
+                  <div class="card-price">${(window.getEffectivePrice(p) > 0) ? window.getEffectivePrice(p) : 'حسب الطلب'}</div>
                 </div>
                 <div class="add-cart-row">
                   <input type="number" id="qty_${p.id}" class="qty-box" value="1" min="1">
@@ -4030,7 +4156,7 @@ function launchWhatsApp(num) {
                   <span class="sec-pill-badge">${p.section}</span>
                   <div class="card-title">${highlightMatch(p.name, rawQ)}</div>
                   ${meta ? `<div class="card-meta">${highlightMatch(meta, rawQ)}</div>` : ''}
-                  <div class="card-price">${p.price ? p.price : 'حسب الطلب'}</div>
+                  <div class="card-price">${(window.getEffectivePrice(p) > 0) ? window.getEffectivePrice(p) : 'حسب الطلب'}</div>
                 </div>
                 <div class="add-cart-row">
                   <input type="number" id="qty_${p.id}" class="qty-box" value="1" min="1">
@@ -4140,7 +4266,7 @@ function launchWhatsApp(num) {
     if (ex) {
       ex.qty = qty; // تعديل العدد مباشرة بدون تكرار أو جمع فوق القديم
     } else {
-      cart.push({ id: prod.id, name: prod.name, price: prod.price, qty });
+      cart.push({ id: prod.id, name: prod.name, price: window.getEffectivePrice(prod), qty });
     }
     updateCartBadge();
   }
@@ -6062,7 +6188,7 @@ function launchWhatsApp(num) {
           <div class="jam3d-name-wrap">
             <div class="jam3d-name">${esc(item.name || item.title || item.compat || "صنف")}</div>
             <div class="jam3d-meta">
-              ${item.price ? `<span style="color:var(--accent-dark);">السعر: ${item.price}</span>` : ''}
+              ${(window.getEffectivePrice(item) > 0) ? `<span style="color:var(--accent-dark);">السعر: ${window.getEffectivePrice(item)}</span>` : ''}
               ${out ? '<span class="jam3d-badge-out">نفذت</span>' : '<span class="jam3d-badge-ok">متوفر</span>'}
             </div>
           </div>
@@ -6082,6 +6208,8 @@ function launchWhatsApp(num) {
               style="background:${out ? '#16a34a' : '#dc2626'};color:#fff;">
               ${out ? 'إعادة توفير' : 'نفذت'}
             </button>
+            <button type="button" class="jam3d-mini-btn" onclick="moveProductInSection(${item.id}, -1)" title="تحريك لأعلى" style="background:#e2e8f0;color:#0f172a;">▲</button>
+            <button type="button" class="jam3d-mini-btn" onclick="moveProductInSection(${item.id}, 1)" title="تحريك لأسفل" style="background:#e2e8f0;color:#0f172a;">▼</button>
             <button type="button" class="jam3d-mini-btn" onclick="openEditProduct(${item.id})" style="background:#dbeafe;color:#1d4ed8;">تعديل</button>
             <button type="button" class="jam3d-mini-btn" onclick="deleteProduct(${item.id})" style="background:#fee2e2;color:#dc2626;">حذف</button>
           </div>
@@ -6230,8 +6358,11 @@ function launchWhatsApp(num) {
       <label>اسم المنتج:</label>
       <input type="text" id="epName" placeholder="اسم المنتج">
 
-      <label>السعر:</label>
-      <input type="number" step="any" min="0" id="epPrice" placeholder="0">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+        <div><label style="font-size:11px;">سعر المفرق (الزبون):</label><input type="number" step="any" min="0" id="epPrice" placeholder="0" style="margin:0;"></div>
+        <div><label style="font-size:11px;">سعر محل مفرق:</label><input type="number" step="any" min="0" id="epPriceWholesale" placeholder="0" style="margin:0;"></div>
+        <div><label style="font-size:11px;">سعر الموزع:</label><input type="number" step="any" min="0" id="epPriceDistributor" placeholder="0" style="margin:0;"></div>
+      </div>
 
       <div id="epDynamicFields"></div>
 
@@ -6300,6 +6431,8 @@ function launchWhatsApp(num) {
     document.getElementById('epCompatText').value = prod.name || '';
     document.getElementById('epName').value = prod.name || '';
     document.getElementById('epPrice').value = prod.price !== undefined ? prod.price : '';
+    if (document.getElementById('epPriceWholesale')) document.getElementById('epPriceWholesale').value = prod.priceWholesale > 0 ? prod.priceWholesale : '';
+    if (document.getElementById('epPriceDistributor')) document.getElementById('epPriceDistributor').value = prod.priceDistributor > 0 ? prod.priceDistributor : '';
     document.getElementById('epFile').value = '';
 
     const prevBox = document.getElementById('epImgPreviewBox');
@@ -6348,6 +6481,10 @@ function launchWhatsApp(num) {
       const price = Math.max(0, parseFloat(document.getElementById('epPrice').value) || 0);
       prod.name = name;
       prod.price = price;
+      const _pw = Math.max(0, parseFloat(document.getElementById('epPriceWholesale')?.value) || 0);
+      const _pd = Math.max(0, parseFloat(document.getElementById('epPriceDistributor')?.value) || 0);
+      prod.priceWholesale = _pw;
+      prod.priceDistributor = _pd;
       delete prod.isCompat;
 
       const custom = Object.assign({}, prod.custom || {});
@@ -7609,6 +7746,7 @@ function launchWhatsApp(num) {
       notifications: Array.isArray(appData.notifications) ? appData.notifications : [],
       uiLayout: (appData.uiLayout && typeof appData.uiLayout === "object") ? appData.uiLayout : {},
       headerCover: appData.headerCover || "",
+      qtyDiscount: (appData.qtyDiscount && typeof appData.qtyDiscount === "object") ? appData.qtyDiscount : { enabled: false, minQty: 10, percent: 0 },
       updatedAt: Date.now()
     };
   }
@@ -9552,7 +9690,11 @@ function launchWhatsApp(num) {
     const cLbl = document.getElementById("chatAccountLabel");
     if (hBtn) hBtn.title = u ? ("حسابي: " + (u.name || "")) : "دخول / تسجيل";
     if (hDot) hDot.style.display = u ? "block" : "none";
+    const cStrip = document.getElementById("chatAccountStrip");
+    const cBtn = cStrip ? cStrip.querySelector("button") : null;
     if (cLbl) cLbl.textContent = u ? ("👤 مسجّل باسم: " + u.name + (u.area ? " • " + u.area : "")) : "سجّل حسابك لحفظ محادثاتك وموقعك";
+    if (cBtn) cBtn.style.display = u ? "none" : "inline-flex";
+    if (cStrip) cStrip.style.display = "flex";
   }
 
   window.switchCustAuthTab = function(mode) {
@@ -11610,7 +11752,7 @@ function launchWhatsApp(num) {
             ${imgHtml}
             <div class="hps-card-body">
               <div class="hps-card-name">${escHtml(p.name || 'منتج')}</div>
-              <div class="hps-card-price">${p.price ? escHtml(p.price) : 'حسب الطلب'}</div>
+              <div class="hps-card-price">${(window.getEffectivePrice(p) > 0) ? escHtml(window.getEffectivePrice(p)) : 'حسب الطلب'}</div>
             </div>
           </div>
         `;
@@ -11662,6 +11804,8 @@ function launchWhatsApp(num) {
     overflow: hidden !important;
     background-size: cover !important;
     background-position: center !important;
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
   }
   header.has-fb-cover::before {
     content: "";
@@ -11675,44 +11819,81 @@ function launchWhatsApp(num) {
     position: relative;
     z-index: 1;
   }
+  #custAccountHeaderBtn {
+    display: none !important;
+  }
   .hdr-auth-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: #ffffff;
-    color: #2b1e38;
-    border: 1.5px solid #e2e8f0;
+    gap: 5px;
+    height: 35px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 999px;
-    padding: 5px 12px 5px 10px;
+    padding: 0 10px 0 5px;
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 900;
+    font-size: 11.5px;
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    box-shadow: none;
     white-space: nowrap;
     flex-shrink: 0;
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+  .hdr-auth-pill:active {
+    transform: scale(0.95);
   }
   .hdr-auth-pill.logged-in {
-    background: #dcfce7;
-    color: #166534;
-    border-color: #86efac;
+    background: rgba(34, 197, 94, 0.22);
+    color: #ecfdf5;
+    border-color: rgba(134, 239, 172, 0.48);
+  }
+  .hdr-auth-pill #headerAuthText {
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
   }
   .hdr-auth-avatar {
-    width: 22px;
-    height: 22px;
+    position: relative;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 12px;
     overflow: hidden;
-    background: #f1f5f9;
+    background: rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+  }
+  .hdr-auth-pill.logged-in .hdr-auth-avatar {
+    box-shadow: 0 0 0 1.5px rgba(134, 239, 172, 0.75);
   }
   .hdr-auth-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+  }
+  @media (max-width: 480px) {
+    header {
+      gap: 6px !important;
+      padding: 8px 10px !important;
+    }
+    header .header-actions {
+      gap: 5px !important;
+    }
+    .hdr-auth-pill {
+      height: 33px;
+      padding: 0 8px 0 4px;
+      font-size: 11px;
+    }
+    .hdr-auth-pill #headerAuthText {
+      max-width: 68px;
+    }
   }
   .v49-cover-admin-card {
     background: #f5f3ff;
@@ -11745,22 +11926,54 @@ function launchWhatsApp(num) {
   window.uploadHeaderCoverPhoto = async function(ev) {
     const file = ev && ev.target && ev.target.files && ev.target.files[0];
     if (!file) return;
-    if (typeof compressImage !== "function") return;
+    if (typeof compressImage !== "function") {
+      if (typeof showSaveToast === "function") showSaveToast("⚠️ تعذر ضغط الصورة");
+      ev.target.value = "";
+      return;
+    }
     try {
-      const dataUrl = await compressImage(file, 960, 0.66);
+      const dataUrl = await compressImage(file, 960, 0.62);
+      if (!dataUrl) throw new Error("Empty compressed image");
       appData.headerCover = dataUrl;
+      window._adLastLocalEditTs = Date.now();
       window.applyHeaderCover();
-      if (typeof saveLocal === "function") saveLocal();
-      if (typeof showSaveToast === "function") showSaveToast("🖼️ تم تحديث صورة الغلاف — اضغط «حفظ ونشر للسحابة» لاعتمادها للجميع");
-    } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (se) { console.warn("cover localStorage warn:", se); }
+      if (typeof renderAll === "function") renderAll();
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("store_meta").doc("config").set({
+          headerCover: dataUrl,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (typeof showSaveToast === "function") showSaveToast("✅ تم حفظ صورة الغلاف في السحابة والهاتف بنجاح");
+      } else {
+        if (typeof showSaveToast === "function") showSaveToast("🖼️ تم تحديث صورة الغلاف محلياً — اضغط «حفظ ونشر للسحابة»");
+      }
+    } catch (e) {
+      console.warn("uploadHeaderCoverPhoto error:", e);
+      if (typeof showSaveToast === "function") showSaveToast("⚠️ تعذر حفظ صورة الغلاف: " + (e && e.message ? e.message : "خطأ غير معروف"));
+    }
     ev.target.value = "";
   };
 
-  window.removeHeaderCoverPhoto = function() {
+  window.removeHeaderCoverPhoto = async function() {
     appData.headerCover = "";
+    window._adLastLocalEditTs = Date.now();
     window.applyHeaderCover();
-    if (typeof saveLocal === "function") saveLocal();
-    if (typeof showSaveToast === "function") showSaveToast("🗑️ تم إزالة صورة الغلاف — اضغط «حفظ ونشر للسحابة» لاعتماد التعديل");
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (se) {}
+    if (typeof renderAll === "function") renderAll();
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("store_meta").doc("config").set({
+          headerCover: "",
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (typeof showSaveToast === "function") showSaveToast("🗑️ تم إزالة صورة الغلاف وحفظ التعديل في السحابة");
+      } else {
+        if (typeof showSaveToast === "function") showSaveToast("🗑️ تم إزالة صورة الغلاف محلياً");
+      }
+    } catch (e) {
+      if (typeof showSaveToast === "function") showSaveToast("⚠️ تعذر إزالة الغلاف من السحابة");
+    }
   };
 
   function injectCoverUploaderInAdmin() {
@@ -11796,7 +12009,8 @@ function launchWhatsApp(num) {
     try { u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null"); } catch (e) {}
     if (u && u.name) {
       btn.classList.add("logged-in");
-      txt.textContent = u.name.length > 14 ? (u.name.slice(0, 14) + "…") : u.name;
+      txt.textContent = u.name.length > 12 ? (u.name.slice(0, 12) + "…") : u.name;
+      btn.title = "حسابي: " + u.name;
       if (u.avatar) {
         av.innerHTML = '<img src="' + String(u.avatar).replace(/"/g, "&quot;") + '" alt="">';
         if (profPrev) { profPrev.src = u.avatar; profPrev.style.display = "block"; }
@@ -11806,9 +12020,15 @@ function launchWhatsApp(num) {
       }
     } else {
       btn.classList.remove("logged-in");
-      txt.textContent = "تسجيل / دخول";
+      txt.textContent = "دخول";
+      btn.title = "تسجيل دخول أو إنشاء عضوية";
       av.textContent = "👤";
       if (profPrev) { profPrev.style.display = "none"; }
+    }
+    if (typeof window._v52LastTier === 'undefined' || window._v52LastTier !== (typeof window.getActivePriceTier === 'function' ? window.getActivePriceTier() : 'retail')) {
+      window._v52LastTier = (typeof window.getActivePriceTier === 'function' ? window.getActivePriceTier() : 'retail');
+      if (typeof renderInsideSection === 'function' && typeof currentSection !== 'undefined' && currentSection) renderInsideSection();
+      if (typeof renderHomePreviewShowcase === 'function') renderHomePreviewShowcase();
     }
   };
 
@@ -11846,6 +12066,652 @@ function launchWhatsApp(num) {
     window.applyHeaderCover();
     window.syncHeaderAuthPill();
     setTimeout(window.syncHeaderAuthPill, 800);
+  });
+})();
+</script>
+
+
+<script id="v50-qty-discount-admin-script">
+(function() {
+  function getQd() {
+    const qd = (typeof appData !== "undefined" && appData.qtyDiscount && typeof appData.qtyDiscount === "object")
+      ? appData.qtyDiscount
+      : { enabled: false, minQty: 10, percent: 0 };
+    return qd;
+  }
+
+  function injectQtyDiscountCard() {
+    const panel = document.getElementById("adminPanel");
+    if (!panel || document.getElementById("v50QtyDiscountCard")) return;
+    const card = document.createElement("div");
+    card.id = "v50QtyDiscountCard";
+    card.style.cssText = "background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:10px 12px;margin-bottom:12px;";
+    card.innerHTML =
+      '<div style="font-size:12.5px;font-weight:900;color:#166534;margin-bottom:7px;">🏷️ حسم الكمية الاختياري (شطب السعر القديم وعرض الجديد)</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
+        '<label style="display:inline-flex;align-items:center;gap:5px;font-weight:800;cursor:pointer;color:#0f172a;">' +
+          '<input type="checkbox" id="v50QdEnabled" style="width:16px;height:16px;margin:0;"> تفعيل الحسم' +
+        '</label>' +
+        '<label style="display:inline-flex;align-items:center;gap:4px;">عند طلب ' +
+          '<input type="number" id="v50QdMinQty" min="1" placeholder="10" style="width:58px;padding:5px 6px;margin:0;border:1px solid #86efac;border-radius:8px;text-align:center;font-weight:800;"> قطعة فأكثر' +
+        '</label>' +
+        '<label style="display:inline-flex;align-items:center;gap:4px;">حسم ' +
+          '<input type="number" id="v50QdPercent" min="0" max="95" step="0.5" placeholder="10" style="width:58px;padding:5px 6px;margin:0;border:1px solid #86efac;border-radius:8px;text-align:center;font-weight:800;"> %' +
+        '</label>' +
+        '<button type="button" onclick="saveQtyDiscountSettings()" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:6px 14px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;">💾 حفظ الإعداد</button>' +
+      '</div>';
+    const anchor = document.getElementById("v49CoverAdminCard") || document.getElementById("adSaveBackupBar");
+    if (anchor && anchor.parentNode === panel) {
+      anchor.insertAdjacentElement("afterend", card);
+    } else {
+      panel.insertBefore(card, panel.firstChild);
+    }
+    syncQtyDiscountInputs();
+  }
+
+  function syncQtyDiscountInputs() {
+    const qd = getQd();
+    const en = document.getElementById("v50QdEnabled");
+    const mn = document.getElementById("v50QdMinQty");
+    const pc = document.getElementById("v50QdPercent");
+    if (en) en.checked = Boolean(qd.enabled);
+    if (mn) mn.value = qd.minQty || "";
+    if (pc) pc.value = qd.percent || "";
+  }
+
+  window.saveQtyDiscountSettings = function() {
+    if (typeof appData === "undefined") return;
+    const enabled = Boolean(document.getElementById("v50QdEnabled")?.checked);
+    const minQty = Math.max(1, parseInt(document.getElementById("v50QdMinQty")?.value, 10) || 10);
+    const percent = Math.min(95, Math.max(0, parseFloat(document.getElementById("v50QdPercent")?.value) || 0));
+    appData.qtyDiscount = { enabled, minQty, percent };
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof renderCartItems === "function") renderCartItems();
+    if (typeof showSaveToast === "function") {
+      showSaveToast(enabled && percent > 0
+        ? ("🏷️ تم تفعيل حسم " + percent + "% عند " + minQty + "+ قطعة — اضغط «حفظ ونشر للسحابة»")
+        : "تم إيقاف حسم الكمية — اضغط «حفظ ونشر للسحابة»");
+    }
+  };
+
+  window.addEventListener("load", function() {
+    injectQtyDiscountCard();
+    setTimeout(syncQtyDiscountInputs, 1200);
+  });
+})();
+</script>
+
+
+<style id="v53-side-drawer-style">
+  #appSideBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    z-index: 10040;
+  }
+  #appSideBackdrop.open {
+    display: block;
+  }
+  #appSideDrawer {
+    position: fixed;
+    top: 0;
+    right: -310px;
+    width: min(84vw, 290px);
+    height: 100vh;
+    height: 100dvh;
+    background: #ffffff;
+    z-index: 10041;
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.22);
+    transition: right 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    direction: rtl;
+  }
+  #appSideDrawer.open {
+    right: 0;
+  }
+  .sd-head {
+    background: linear-gradient(135deg, #2b1e38 0%, #4a3163 100%);
+    color: #fff;
+    padding: 16px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sd-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sd-close {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .sd-user-card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sd-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #2b1e38;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .sd-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sd-links {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+  .sd-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: right;
+    background: #f8fafc;
+    border: 1px solid #ece6ef;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    color: #2b1e38;
+    cursor: pointer;
+  }
+  .sd-link:active {
+    transform: scale(0.98);
+    background: #f1f5f9;
+  }
+  .sd-order-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-right: 4px solid #2b1e38;
+    border-radius: 11px;
+    padding: 10px 11px;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+</style>
+
+<div id="appSideBackdrop" onclick="closeAppSideDrawer()"></div>
+<aside id="appSideDrawer" aria-label="القائمة الجانبية">
+  <div class="sd-head">
+    <div class="sd-top-row">
+      <strong style="font-size:15px;">متجر علاء الدين</strong>
+      <button type="button" class="sd-close" onclick="closeAppSideDrawer()">×</button>
+    </div>
+    <div class="sd-user-card">
+      <div class="sd-avatar" id="sdAvatarBox">👤</div>
+      <div style="min-width:0;flex:1;">
+        <div id="sdUserName" style="font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">زائر</div>
+        <div id="sdUserRole" style="font-size:11px;opacity:0.88;margin-top:2px;">سجّل دخولك لحفظ طلباتك</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;" id="sdAuthActions">
+      <button type="button" onclick="closeAppSideDrawer();if(typeof openCustAuthModal===\'function\')openCustAuthModal();" style="flex:1;background:#fff;color:#2b1e38;border:none;border-radius:999px;padding:7px 10px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">👤 تسجيل / دخول</button>
+    </div>
+  </div>
+  <div class="sd-links">
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();if(typeof goHome==='function')goHome();">🏠 الرئيسية</button>
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();openOrdersArchiveModal();" style="background:#f5f3ff;border-color:#ddd6fe;color:#4c1d95;">📋 أرشيف طلباتي <span id="sdOrdersCountBadge" style="margin-right:auto;background:#5b21b6;color:#fff;font-size:10.5px;padding:2px 7px;border-radius:999px;">0</span></button>
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();if(typeof openFavoritesModal==='function')openFavoritesModal();">❤️ المفضلة</button>
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();if(typeof openLiveChatModal==='function')openLiveChatModal();">💬 الرسائل والمحادثة</button>
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();if(typeof openNotifsModal==='function')openNotifsModal();">🔔 الإشعارات والعروض</button>
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();if(typeof openHelpGuideModal==='function')openHelpGuideModal();">❓ شرح طريقة الطلب</button>
+    <button type="button" class="sd-link" onclick="closeAppSideDrawer();if(typeof openWhatsAppDirectory==='function')openWhatsAppDirectory();">📲 تواصل مع المبيعات</button>
+  </div>
+</aside>
+
+<div class="modal" id="customerOrdersArchiveModal" onclick="if(event.target===this)closeOrdersArchiveModal()">
+  <div class="modal-card" style="max-width:480px;max-height:86vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:15.5px;color:#2b1e38;">📋 أرشيف طلباتي</h3>
+      <button type="button" onclick="closeOrdersArchiveModal()" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;font-size:18px;font-weight:900;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div id="ordersArchiveBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<script id="v53-side-drawer-script">
+(function() {
+  const ARCHIVE_KEY = "ad_customer_orders_archive_v1";
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function getSavedOrdersLocal() {
+    try {
+      const a = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+
+  function saveOrdersLocal(arr) {
+    try {
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify((arr || []).slice(0, 60)));
+    } catch (e) {}
+  }
+
+  function getUser() {
+    try { return JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null"); } catch (e) { return null; }
+  }
+
+  window.syncSideDrawerUI = function() {
+    const u = getUser();
+    const nameEl = document.getElementById("sdUserName");
+    const roleEl = document.getElementById("sdUserRole");
+    const avEl = document.getElementById("sdAvatarBox");
+    const actEl = document.getElementById("sdAuthActions");
+    const badgeEl = document.getElementById("sdOrdersCountBadge");
+
+    if (badgeEl) badgeEl.textContent = String(getSavedOrdersLocal().length);
+    if (!nameEl || !roleEl || !avEl || !actEl) return;
+
+    if (u && u.name) {
+      nameEl.textContent = u.name;
+      const rLabel = u.roleLabel || (u.requestedRole === "wholesale" ? "محل مفرق" : (u.requestedRole === "distributor" ? "موزع" : "مفرق"));
+      roleEl.textContent = (u.approved !== false) ? ("✅ " + rLabel) : ("⏳ " + rLabel + " (بانتظار التفعيل)");
+      if (u.avatar) {
+        avEl.innerHTML = '<img src="' + esc(u.avatar) + '" alt="">';
+      } else {
+        avEl.textContent = "👤";
+      }
+      actEl.innerHTML =
+        '<button type="button" onclick="closeAppSideDrawer();if(typeof openCustAuthModal===\'function\')openCustAuthModal();" style="flex:1;background:#fff;color:#2b1e38;border:none;border-radius:999px;padding:7px 10px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;">⚙️ حسابي</button>' +
+        '<button type="button" onclick="closeAppSideDrawer();if(typeof logoutCustAccount===\'function\')logoutCustAccount();" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:7px 10px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;">خروج</button>';
+    } else {
+      nameEl.textContent = "زائر";
+      roleEl.textContent = "سجّل عضويتك لحفظ طلباتك ومزايا السعر";
+      avEl.textContent = "👤";
+      actEl.innerHTML =
+        '<button type="button" onclick="closeAppSideDrawer();if(typeof openCustAuthModal===\'function\')openCustAuthModal();" style="flex:1;background:#fff;color:#2b1e38;border:none;border-radius:999px;padding:7px 10px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;">👤 تسجيل / دخول</button>';
+    }
+  };
+
+  window.openAppSideDrawer = function() {
+    window.syncSideDrawerUI();
+    document.getElementById("appSideBackdrop")?.classList.add("open");
+    document.getElementById("appSideDrawer")?.classList.add("open");
+  };
+
+  window.closeAppSideDrawer = function() {
+    document.getElementById("appSideBackdrop")?.classList.remove("open");
+    document.getElementById("appSideDrawer")?.classList.remove("open");
+  };
+
+  window.archiveCurrentCartOrder = function(channel) {
+    try {
+      if (typeof cart === "undefined" || !Array.isArray(cart) || cart.length === 0) return;
+      const items = cart.map(it => ({
+        name: it.name || "منتج",
+        qty: parseInt(it.qty, 10) || 1,
+        price: parseFloat(it.price) || 0
+      }));
+      const total = Math.round(items.reduce((s, it) => s + it.qty * it.price, 0) * 100) / 100;
+      const cur = (document.getElementById("custCurrencySelect")?.value || "");
+      const entry = {
+        id: "ORD-" + Date.now().toString().slice(-6),
+        ts: Date.now(),
+        channel: channel || "واتساب",
+        total,
+        currency: cur,
+        items
+      };
+      const localList = getSavedOrdersLocal();
+      localList.unshift(entry);
+      saveOrdersLocal(localList);
+
+      const u = getUser();
+      if (u && u.userKey && typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        firebase.firestore().collection("customers").doc(u.userKey).collection("orders").doc(entry.id).set(entry).catch(() => {});
+      }
+      window.syncSideDrawerUI();
+    } catch (e) {}
+  };
+
+  window.openOrdersArchiveModal = async function() {
+    const modal = document.getElementById("customerOrdersArchiveModal");
+    const body = document.getElementById("ordersArchiveBody");
+    if (!modal || !body) return;
+    modal.classList.add("open");
+    let list = getSavedOrdersLocal();
+
+    const u = getUser();
+    if (u && u.userKey && typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+      try {
+        const snap = await firebase.firestore().collection("customers").doc(u.userKey).collection("orders").orderBy("ts", "desc").limit(30).get();
+        if (!snap.empty) {
+          const remote = snap.docs.map(d => d.data() || {});
+          const seen = new Set(remote.map(o => o.id));
+          list = remote.concat(list.filter(o => !seen.has(o.id))).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          saveOrdersLocal(list);
+        }
+      } catch (e) {}
+    }
+
+    if (!list.length) {
+      body.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px 10px;font-size:13px;line-height:1.7;">لا توجد طلبات مؤرشفة بعد.<br>سيُحفظ كل طلب ترسله عبر واتساب أو المحادثة هنا تلقائياً.</div>';
+      return;
+    }
+
+    body.innerHTML = list.map(o => {
+      const dateStr = o.ts ? new Date(o.ts).toLocaleString("ar-SY", { dateStyle: "short", timeStyle: "short" }) : "";
+      const itemsHtml = (o.items || []).map(it => '<div style="font-size:12px;color:#334155;">• ' + esc(it.name) + ' × <b>' + esc(it.qty) + '</b></div>').join("");
+      return '<div class="sd-order-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+          '<strong style="color:#2b1e38;">طلب #' + esc(o.id) + '</strong>' +
+          '<span style="font-size:10.5px;color:#64748b;">' + esc(dateStr) + '</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#5b21b6;font-weight:800;">الطريقة: ' + esc(o.channel || "واتساب") + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:2px;margin:2px 0;">' + itemsHtml + '</div>' +
+        (o.total > 0 ? '<div style="font-size:12.5px;font-weight:900;color:#15803d;border-top:1px dashed #cbd5e1;padding-top:4px;">الإجمالي: ' + esc(o.total) + (o.currency ? ' ' + esc(o.currency) : '') + '</div>' : '') +
+      '</div>';
+    }).join("");
+  };
+
+  window.closeOrdersArchiveModal = function() {
+    document.getElementById("customerOrdersArchiveModal")?.classList.remove("open");
+  };
+
+  // Hook into order submit functions without modifying their original logic
+  window.addEventListener("load", function() {
+    if (typeof window.checkoutWhatsApp === "function" && !window.checkoutWhatsApp._v53Hook) {
+      const _origWa = window.checkoutWhatsApp;
+      const wrappedWa = function() {
+        window.archiveCurrentCartOrder("واتساب");
+        return _origWa.apply(this, arguments);
+      };
+      wrappedWa._v53Hook = true;
+      window.checkoutWhatsApp = wrappedWa;
+    }
+    if (typeof window.sendCartOrderViaInAppChat === "function" && !window.sendCartOrderViaInAppChat._v53Hook) {
+      const _origChat = window.sendCartOrderViaInAppChat;
+      const wrappedChat = function() {
+        window.archiveCurrentCartOrder("محادثة التطبيق");
+        return _origChat.apply(this, arguments);
+      };
+      wrappedChat._v53Hook = true;
+      window.sendCartOrderViaInAppChat = wrappedChat;
+    }
+    window.syncSideDrawerUI();
+  });
+})();
+</script>
+
+
+<script id="v56-cloud-usage-monitor-script">
+(function() {
+  const USAGE_KEY = "ad_cloud_usage_daily_v1";
+  const LIMITS = {
+    reads: 50000,
+    writes: 20000,
+    deletes: 20000,
+    storageBytes: 1024 * 1024 * 1024, // 1 GiB
+    egressLabel: "10 غيغابايت / شهرياً",
+    maxDocLabel: "1 ميغابايت / وثيقة"
+  };
+
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function loadUsage() {
+    const tk = todayKey();
+    try {
+      const raw = JSON.parse(localStorage.getItem(USAGE_KEY) || "null");
+      if (raw && raw.date === tk) {
+        return {
+          date: tk,
+          reads: Math.max(0, Number(raw.reads) || 0),
+          writes: Math.max(0, Number(raw.writes) || 0),
+          deletes: Math.max(0, Number(raw.deletes) || 0)
+        };
+      }
+    } catch (e) {}
+    return { date: tk, reads: 0, writes: 0, deletes: 0 };
+  }
+
+  function saveUsage(u) {
+    try { localStorage.setItem(USAGE_KEY, JSON.stringify(u)); } catch (e) {}
+  }
+
+  window._adTrackCloudOp = function(type, count) {
+    const n = Math.max(1, Number(count) || 1);
+    const u = loadUsage();
+    if (type === "read") u.reads += n;
+    else if (type === "write") u.writes += n;
+    else if (type === "delete") u.deletes += n;
+    saveUsage(u);
+    if (document.getElementById("v56CloudUsageCard")) renderUsageStats();
+  };
+
+  function fmtBytes(b) {
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + " ميغابايت";
+    return (b / 1024).toFixed(1) + " كيلوبايت";
+  }
+
+  function pctColor(pct) {
+    if (pct >= 80) return "#dc2626";
+    if (pct >= 50) return "#d97706";
+    return "#16a34a";
+  }
+
+  function barRow(label, usedText, limitText, pct) {
+    const p = Math.min(100, Math.max(0, pct));
+    const col = pctColor(p);
+    return (
+      '<div style="margin-bottom:8px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:3px;gap:6px;flex-wrap:wrap;">' +
+          '<span style="font-weight:800;color:#0f172a;">' + label + '</span>' +
+          '<span style="font-weight:700;color:#334155;">' + usedText + ' <span style="color:#64748b;">/ ' + limitText + '</span></span>' +
+        '</div>' +
+        '<div style="width:100%;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">' +
+          '<div style="height:100%;width:' + p.toFixed(2) + '%;background:' + col + ';border-radius:999px;transition:width 0.25s ease;"></div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function estimateAppBytes() {
+    try {
+      const json = JSON.stringify(typeof appData !== "undefined" ? appData : {});
+      if (typeof Blob !== "undefined") return new Blob([json]).size;
+      return json.length;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function estimateMetaBytes() {
+    try {
+      const coverLen = (typeof appData !== "undefined" && appData.headerCover) ? String(appData.headerCover).length : 0;
+      const metaObj = {
+        whatsappList: (appData && appData.whatsappList) || [],
+        instagram: (appData && appData.instagram) || "",
+        style: (appData && appData.style) || {},
+        sections: (appData && appData.sections) || [],
+        sectionFields: (appData && appData.sectionFields) || {},
+        sectionStyles: (appData && appData.sectionStyles) || {},
+        jam3dSections: (appData && appData.jam3dSections) || [],
+        sectionBanners: (appData && appData.sectionBanners) || {},
+        notifications: (appData && appData.notifications) || [],
+        uiLayout: (appData && appData.uiLayout) || {},
+        headerCover: coverLen > 0 ? "x".repeat(coverLen) : "",
+        qtyDiscount: (appData && appData.qtyDiscount) || {}
+      };
+      const json = JSON.stringify(metaObj);
+      return (typeof Blob !== "undefined") ? new Blob([json]).size : json.length;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function renderUsageStats() {
+    const body = document.getElementById("v56UsageStatsBody");
+    const badge = document.getElementById("v56StorageBadge");
+    if (!body) return;
+    const u = loadUsage();
+    const totalBytes = estimateAppBytes();
+    const metaBytes = estimateMetaBytes();
+    const prodsCount = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products.length : 0;
+    const slidesCount = (typeof appData !== "undefined" && Array.isArray(appData.slides)) ? appData.slides.length : 0;
+
+    const storagePct = (totalBytes / LIMITS.storageBytes) * 100;
+    const readsPct = (u.reads / LIMITS.reads) * 100;
+    const writesPct = (u.writes / LIMITS.writes) * 100;
+    const deletesPct = (u.deletes / LIMITS.deletes) * 100;
+
+    if (badge) badge.textContent = fmtBytes(totalBytes) + " من 1 غيغابايت";
+
+    body.innerHTML =
+      barRow("📦 حجم بيانات المتجر", fmtBytes(totalBytes), "1 غيغابايت", storagePct) +
+      barRow("👁️ القراءات اليوم (هذا الجهاز)", u.reads.toLocaleString("en-US"), "50,000 يومياً", readsPct) +
+      barRow("✏️ الكتابات اليوم (هذا الجهاز)", u.writes.toLocaleString("en-US"), "20,000 يومياً", writesPct) +
+      barRow("🗑️ الحذف اليوم (هذا الجهاز)", u.deletes.toLocaleString("en-US"), "20,000 يومياً", deletesPct) +
+      '<div style="background:#ffffff;border:1px solid #bae6fd;border-radius:10px;padding:7px 9px;font-size:11px;color:#334155;line-height:1.6;margin-top:6px;">' +
+        '<div>• عدد المنتجات: <b>' + prodsCount + '</b> | عدد السلايدات: <b>' + slidesCount + '</b> | حجم الإعدادات والغلاف: <b>' + fmtBytes(metaBytes) + '</b></div>' +
+        '<div>• الحد الأقصى للوثيقة الواحدة: <b>' + LIMITS.maxDocLabel + '</b> | نقل البيانات: <b>' + LIMITS.egressLabel + '</b></div>' +
+        '<div style="color:#64748b;margin-top:2px;">* أرقام العمليات اليومية تقديرية لهذا الجهاز فقط. لمتابعة الاستهلاك الرسمي لجميع الزوار افتح لوحة فايربيس أدناه.</div>' +
+      '</div>';
+  }
+
+  window.refreshCloudUsageCard = function() {
+    renderUsageStats();
+    if (typeof showSaveToast === "function") showSaveToast("📊 تم تحديث حساب استهلاك السحابة");
+  };
+
+  window.resetLocalCloudUsageCounter = function() {
+    saveUsage({ date: todayKey(), reads: 0, writes: 0, deletes: 0 });
+    renderUsageStats();
+    if (typeof showSaveToast === "function") showSaveToast("🧹 تم تصفير العداد التقديري المحلي لهذا اليوم");
+  };
+
+  function injectCloudUsageCard() {
+    const panel = document.getElementById("adminPanel");
+    if (!panel || document.getElementById("v56CloudUsageCard")) return;
+    const card = document.createElement("div");
+    card.id = "v56CloudUsageCard";
+    card.style.cssText = "background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:12px;padding:10px 12px;margin-bottom:12px;";
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+        '<div style="font-size:12.5px;font-weight:900;color:#0c4a6e;">📊 استهلاك السحابة والحد المسموح (فايربيس المجانية)</div>' +
+        '<span id="v56StorageBadge" style="font-size:10.5px;font-weight:800;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:999px;">جاري الحساب...</span>' +
+      '</div>' +
+      '<div id="v56UsageStatsBody"></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center;">' +
+        '<button type="button" onclick="refreshCloudUsageCard()" style="background:#0284c7;color:#fff;border:none;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;">🔄 تحديث الحساب</button>' +
+        '<a href="https://console.firebase.google.com/project/adstore-2e6cd/firestore/databases/-default-/usage" target="_blank" rel="noopener" style="background:#0f172a;color:#fff;border:none;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:11.5px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">🌐 فتح الاستخدام الرسمي في فايربيس</a>' +
+        '<button type="button" onclick="resetLocalCloudUsageCounter()" style="background:#e2e8f0;color:#334155;border:none;border-radius:999px;padding:6px 10px;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;">تصفير المحلي</button>' +
+      '</div>';
+
+    const anchor = document.getElementById("v50QtyDiscountCard") || document.getElementById("v49CoverAdminCard") || document.getElementById("adSaveBackupBar");
+    if (anchor && anchor.parentNode === panel) {
+      anchor.insertAdjacentElement("afterend", card);
+    } else {
+      panel.insertBefore(card, panel.firstChild);
+    }
+    renderUsageStats();
+  }
+
+  function hookCloudOps() {
+    if (typeof window.pullStoreFromFirestore === "function" && !window.pullStoreFromFirestore._v56Hook) {
+      const origPull = window.pullStoreFromFirestore;
+      const wrappedPull = async function() {
+        const res = await origPull.apply(this, arguments);
+        if (res) {
+          const pc = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products.length : 0;
+          const sc = (typeof appData !== "undefined" && Array.isArray(appData.slides)) ? appData.slides.length : 0;
+          window._adTrackCloudOp("read", 1 + pc + sc);
+        }
+        return res;
+      };
+      wrappedPull._v56Hook = true;
+      window.pullStoreFromFirestore = wrappedPull;
+    }
+
+    if (typeof window.pushStoreToFirestore === "function" && !window.pushStoreToFirestore._v56Hook) {
+      const origPush = window.pushStoreToFirestore;
+      const wrappedPush = async function() {
+        const res = await origPush.apply(this, arguments);
+        if (res) {
+          const pc = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products.length : 0;
+          const sc = (typeof appData !== "undefined" && Array.isArray(appData.slides)) ? appData.slides.length : 0;
+          window._adTrackCloudOp("write", 1 + pc + sc);
+        }
+        return res;
+      };
+      wrappedPush._v56Hook = true;
+      window.pushStoreToFirestore = wrappedPush;
+    }
+
+    if (typeof window.uploadHeaderCoverPhoto === "function" && !window.uploadHeaderCoverPhoto._v56Hook) {
+      const origCov = window.uploadHeaderCoverPhoto;
+      const wrappedCov = async function() {
+        const res = await origCov.apply(this, arguments);
+        window._adTrackCloudOp("write", 1);
+        return res;
+      };
+      wrappedCov._v56Hook = true;
+      window.uploadHeaderCoverPhoto = wrappedCov;
+    }
+
+    if (typeof window.removeHeaderCoverPhoto === "function" && !window.removeHeaderCoverPhoto._v56Hook) {
+      const origRem = window.removeHeaderCoverPhoto;
+      const wrappedRem = async function() {
+        const res = await origRem.apply(this, arguments);
+        window._adTrackCloudOp("write", 1);
+        return res;
+      };
+      wrappedRem._v56Hook = true;
+      window.removeHeaderCoverPhoto = wrappedRem;
+    }
+  }
+
+  window.addEventListener("load", function() {
+    hookCloudOps();
+    injectCloudUsageCard();
+    setTimeout(function() {
+      hookCloudOps();
+      injectCloudUsageCard();
+      renderUsageStats();
+    }, 900);
   });
 })();
 </script>
