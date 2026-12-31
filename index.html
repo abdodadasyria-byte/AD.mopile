@@ -1792,6 +1792,7 @@
       <div>
       </div>
     </div>
+    <button type="button" id="headerAuthPillBtn" class="hdr-auth-pill" onclick="openCustAuthModal()"><span id="headerAuthAvatar" class="hdr-auth-avatar">👤</span><span id="headerAuthText">تسجيل / دخول</span></button>
     <div class="header-actions">
       <button class="icon-btn wa-btn" onclick="openWhatsAppDirectory()" title="تواصل واتساب">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -4258,11 +4259,10 @@ function launchWhatsApp(num) {
       <span id="adLastBackupText" style="font-size:11px;font-weight:700;opacity:0.85;"></span>
     </div>
     <div class="ad-save-actions">
-      <button type="button" class="ad-save-btn ad-btn-local" onclick="saveEverythingNow()">💾 حفظ التعديلات</button>
-      <button type="button" class="ad-save-btn" id="adBtnCloudPush" style="background:#0ea5e9;color:#fff;" onclick="if(typeof pushStoreToFirestore==='function') pushStoreToFirestore(true);">☁️ نشر فوري للسحابة</button>
-      <button type="button" class="ad-save-btn ad-btn-export" onclick="saveAndDownloadBackup()">⬇️ حفظ + تحميل data.json</button>
-      <button type="button" class="ad-save-btn ad-btn-sync" onclick="refreshFromServer()">🔄 تحديث من السيرفر</button>
-      <button type="button" class="ad-save-btn ad-btn-import" onclick="document.getElementById('importFile').click()">📂 استيراد نسخة</button>
+      <button type="button" class="ad-save-btn" id="adBtnCloudPush" style="background:#0ea5e9;color:#fff;" onclick="if(typeof pushStoreToFirestore==='function') pushStoreToFirestore(true);">☁️ حفظ ونشر للسحابة</button>
+      <button type="button" class="ad-save-btn ad-btn-sync" onclick="if(typeof pullStoreFromFirestore==='function') pullStoreFromFirestore(true);">🔄 تحديث من السحابة</button>
+      <button type="button" class="ad-save-btn ad-btn-export" onclick="saveAndDownloadBackup()">⬇️ نسخة احتياطية (JSON)</button>
+      <button type="button" class="ad-save-btn ad-btn-import" onclick="document.getElementById('importFile').click()">📂 استعادة نسخة</button>
     </div>
   `;
   adminPanel.insertBefore(bar, adminPanel.firstChild);
@@ -4276,7 +4276,7 @@ function launchWhatsApp(num) {
 
     bar.classList.toggle('is-clean', !isDirty);
     if (isDirty) {
-      statusText.textContent = '● لديك تعديلات جديدة — اضغط "حفظ + تحميل data.json" لتحديث السيرفر';
+      statusText.textContent = '● لديك تعديلات لم تُنشر بعد — اضغط «☁️ حفظ ونشر للسحابة» عند الانتهاء';
     } else {
       statusText.textContent = lastSave
         ? `✓ تم حفظ التعديلات (آخر حفظ: ${lastSave})`
@@ -5189,6 +5189,7 @@ function launchWhatsApp(num) {
     const hasLocalChanges = localStorage.getItem('ad_store_has_unsaved_backup') === '1';
     const currentProds = Array.isArray(appData.products) ? appData.products.length : 0;
     const savedProds = Array.isArray(saved.data.products) ? saved.data.products.length : 0;
+    if (window._adStoreMetaLoadedFromCloud) return;
     const shouldUseSaved = hasLocalChanges || (currentProds === 0 && savedProds > 0);
     if (shouldUseSaved && typeof normalizeData === 'function') {
       normalizeData(saved.data);
@@ -7607,6 +7608,7 @@ function launchWhatsApp(num) {
       sectionBanners: appData.sectionBanners || {},
       notifications: Array.isArray(appData.notifications) ? appData.notifications : [],
       uiLayout: (appData.uiLayout && typeof appData.uiLayout === "object") ? appData.uiLayout : {},
+      headerCover: appData.headerCover || "",
       updatedAt: Date.now()
     };
   }
@@ -7617,6 +7619,7 @@ function launchWhatsApp(num) {
     if (typeof isAdmin !== "undefined" && isAdmin && (localStorage.getItem('ad_store_has_unsaved_backup') === '1' || (Date.now() - (window._adLastLocalEditTs || 0) < 15000))) return;
 
     isApplyingRemote = true;
+    window._adStoreMetaLoadedFromCloud = true;
     try {
       const merged = Object.assign({}, remoteMeta, {
         products: Array.isArray(remoteProducts) ? remoteProducts : (appData.products || []),
@@ -7717,6 +7720,59 @@ function launchWhatsApp(num) {
 
   let isPushingCloud = false;
   let pendingFollowupPush = false;
+
+  window.pullStoreFromFirestore = async function(manualForce) {
+    const db = getDb();
+    if (!db) {
+      if (manualForce) alert("تعذر الاتصال بـ Firebase. تأكد من الاتصال بالإنترنت.");
+      return false;
+    }
+    if (manualForce) {
+      const isDirty = localStorage.getItem("ad_store_has_unsaved_backup") === "1";
+      if (isDirty && !confirm("لديك تعديلات محلية لم تُنشر للسحابة بعد. هل تريد جلب أحدث نسخة من السحابة واستبدالها؟")) {
+        return false;
+      }
+    }
+    setCloudStatus("🔄 جاري جلب أحدث نسخة من السحابة...", "#0369a1");
+    try {
+      const [metaDoc, prodsSnap, slidesSnap] = await Promise.all([
+        db.collection("store_meta").doc("config").get(),
+        db.collection("store_products").get(),
+        db.collection("store_slides").get()
+      ]);
+      if (!metaDoc.exists) {
+        if (manualForce) alert("لا توجد بيانات محفوظة على السحابة بعد. اضغط «حفظ ونشر للسحابة» أولاً.");
+        return false;
+      }
+      storeMetaExists = true;
+      window._adStoreMetaLoadedFromCloud = true;
+      remoteMeta = metaDoc.data() || {};
+      remoteProducts = prodsSnap.docs
+        .map(d => { const r = d.data() || {}; return { _order: Number(r._order) || 0, item: r.data || r }; })
+        .sort((a, b) => a._order - b._order)
+        .map(x => x.item);
+      remoteSlides = slidesSnap.docs
+        .map(d => { const r = d.data() || {}; return { _order: Number(r._order) || 0, item: r.data || r }; })
+        .sort((a, b) => a._order - b._order)
+        .map(x => x.item);
+
+      // Clear local dirty flag so pulled cloud data applies cleanly
+      localStorage.setItem("ad_store_has_unsaved_backup", "0");
+      window._adLastLocalEditTs = 0;
+      applyRemoteStateIfReady();
+      if (typeof applyHeaderCover === "function") applyHeaderCover();
+      const nowStr = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem(CLOUD_LAST_SYNC_KEY, nowStr);
+      setCloudStatus("✓ تم التحديث من السحابة بنجاح (" + nowStr + ")", "#15803d");
+      if (manualForce) showCloudToast("✅ تم جلب أحدث نسخة من السحابة (" + remoteProducts.length + " منتج)");
+      return true;
+    } catch (e) {
+      setCloudStatus("⚠️ تعذر التحديث من السحابة", "#b91c1c");
+      if (manualForce) alert("تعذر التحديث من السحابة: " + (e.message || e));
+      return false;
+    }
+  };
+
   window.pushStoreToFirestore = async function(manualForce) {
     if (isPushingCloud) {
       pendingFollowupPush = true;
@@ -7812,7 +7868,7 @@ function launchWhatsApp(num) {
       storeMetaExists = true;
       const nowStr = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
       localStorage.setItem(CLOUD_LAST_SYNC_KEY, nowStr);
-      if (typeof DIRTY_KEY !== "undefined") localStorage.removeItem(DIRTY_KEY);
+      localStorage.setItem("ad_store_has_unsaved_backup", "0"); localStorage.setItem("ad_store_last_save_ts", nowStr);
       setCloudStatus("☁️ تم النشر وتحديث كل الزبائن فورًا (" + nowStr + ")", "#15803d");
       if (manualForce) {
         showCloudToast("☁️ تم رفع كل بيانات المتجر (" + products.length + " منتج) للسحابة بنجاح!");
@@ -9400,7 +9456,7 @@ function launchWhatsApp(num) {
       <div class="auth-body">
         <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px;font-size:12.5px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-            <strong id="profNameTitle" style="color:#2b1e38;">-</strong>
+            <div style="display:flex;align-items:center;gap:8px;"><img id="profAvatarPreview" src="" alt="" style="display:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #2b1e38;"><strong id="profNameTitle" style="color:#2b1e38;">-</strong><input type="file" id="profAvatarInput" accept="image/*" style="display:none;" onchange="uploadMemberAvatar(event)"><button type="button" onclick="document.getElementById('profAvatarInput').click()" style="background:#ede9fe;color:#5b21b6;border:none;border-radius:999px;padding:3px 9px;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;">📷 صورتي</button></div>
             <span id="profRoleBadge" style="font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:#e2e8f0;color:#1e293b;">مفرق</span>
           </div>
           <div style="font-size:11px;color:#64748b;margin-top:4px;">بياناتك محفوظة وتُعبَّأ تلقائيًا عند الطلب والمحادثة</div>
@@ -11595,6 +11651,201 @@ function launchWhatsApp(num) {
       if (typeof window.applyUiLayoutControls === 'function') window.applyUiLayoutControls();
       window.renderHomePreviewShowcase();
     }, 350);
+  });
+})();
+</script>
+
+
+<style id="v49-cloud-cover-auth-style">
+  header {
+    position: relative !important;
+    overflow: hidden !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  header.has-fb-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.56) 0%, rgba(43, 30, 56, 0.72) 100%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  header > * {
+    position: relative;
+    z-index: 1;
+  }
+  .hdr-auth-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    color: #2b1e38;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 5px 12px 5px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hdr-auth-pill.logged-in {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+  }
+  .hdr-auth-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    overflow: hidden;
+    background: #f1f5f9;
+  }
+  .hdr-auth-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .v49-cover-admin-card {
+    background: #f5f3ff;
+    border: 1.5px solid #c4b5fd;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+</style>
+<script id="v49-cloud-cover-auth-script">
+(function() {
+  window.applyHeaderCover = function() {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const cover = (typeof appData !== "undefined" && appData.headerCover) ? appData.headerCover : "";
+    if (cover) {
+      hdr.style.backgroundImage = 'url("' + cover.replace(/"/g, "&quot;") + '")';
+      hdr.classList.add("has-fb-cover");
+    } else {
+      hdr.style.backgroundImage = "";
+      hdr.classList.remove("has-fb-cover");
+    }
+    const prev = document.getElementById("v49CoverPreview");
+    if (prev) {
+      prev.src = cover || "";
+      prev.style.display = cover ? "block" : "none";
+    }
+  };
+
+  window.uploadHeaderCoverPhoto = async function(ev) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (typeof compressImage !== "function") return;
+    try {
+      const dataUrl = await compressImage(file, 960, 0.66);
+      appData.headerCover = dataUrl;
+      window.applyHeaderCover();
+      if (typeof saveLocal === "function") saveLocal();
+      if (typeof showSaveToast === "function") showSaveToast("🖼️ تم تحديث صورة الغلاف — اضغط «حفظ ونشر للسحابة» لاعتمادها للجميع");
+    } catch (e) {}
+    ev.target.value = "";
+  };
+
+  window.removeHeaderCoverPhoto = function() {
+    appData.headerCover = "";
+    window.applyHeaderCover();
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof showSaveToast === "function") showSaveToast("🗑️ تم إزالة صورة الغلاف — اضغط «حفظ ونشر للسحابة» لاعتماد التعديل");
+  };
+
+  function injectCoverUploaderInAdmin() {
+    const panel = document.getElementById("adminPanel");
+    if (!panel || document.getElementById("v49CoverAdminCard")) return;
+    const card = document.createElement("div");
+    card.id = "v49CoverAdminCard";
+    card.className = "v49-cover-admin-card";
+    card.innerHTML =
+      '<div style="font-size:12.5px;font-weight:900;color:#2b1e38;margin-bottom:6px;">🖼️ صورة غلاف الواجهة العلوية (مثل حائط فيسبوك)</div>' +
+      '<img id="v49CoverPreview" src="" alt="" style="display:none;width:100%;height:96px;object-fit:cover;border-radius:10px;margin-bottom:8px;border:1px solid #ddd6fe;">' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+        '<input type="file" id="v49CoverFileInput" accept="image/*" style="display:none;" onchange="uploadHeaderCoverPhoto(event)">' +
+        '<button type="button" onclick="document.getElementById(\'v49CoverFileInput\').click()" style="background:#5b21b6;color:#fff;border:none;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;">📷 رفع صورة من المنتجات</button>' +
+        '<button type="button" onclick="removeHeaderCoverPhoto()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;">إزالة الغلاف</button>' +
+      '</div>';
+    const saveBar = document.getElementById("adSaveBackupBar");
+    if (saveBar && saveBar.parentNode === panel) {
+      saveBar.insertAdjacentElement("afterend", card);
+    } else {
+      panel.insertBefore(card, panel.firstChild);
+    }
+    window.applyHeaderCover();
+  }
+
+  window.syncHeaderAuthPill = function() {
+    const btn = document.getElementById("headerAuthPillBtn");
+    const txt = document.getElementById("headerAuthText");
+    const av = document.getElementById("headerAuthAvatar");
+    const profPrev = document.getElementById("profAvatarPreview");
+    if (!btn || !txt || !av) return;
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null"); } catch (e) {}
+    if (u && u.name) {
+      btn.classList.add("logged-in");
+      txt.textContent = u.name.length > 14 ? (u.name.slice(0, 14) + "…") : u.name;
+      if (u.avatar) {
+        av.innerHTML = '<img src="' + String(u.avatar).replace(/"/g, "&quot;") + '" alt="">';
+        if (profPrev) { profPrev.src = u.avatar; profPrev.style.display = "block"; }
+      } else {
+        av.textContent = "👤";
+        if (profPrev) { profPrev.style.display = "none"; }
+      }
+    } else {
+      btn.classList.remove("logged-in");
+      txt.textContent = "تسجيل / دخول";
+      av.textContent = "👤";
+      if (profPrev) { profPrev.style.display = "none"; }
+    }
+  };
+
+  window.uploadMemberAvatar = async function(ev) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file || typeof compressImage !== "function") return;
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null"); } catch (e) {}
+    if (!u || !u.userKey) return;
+    try {
+      const avatar = await compressImage(file, 220, 0.62);
+      u.avatar = avatar;
+      localStorage.setItem("ad_cust_user_v1", JSON.stringify(u));
+      window.syncHeaderAuthPill();
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("customers").doc(u.userKey).set({ avatar, updatedAt: Date.now() }, { merge: true });
+      }
+      if (typeof showSaveToast === "function") showSaveToast("✅ تم تحديث صورتك الشخصية");
+    } catch (e) {}
+    ev.target.value = "";
+  };
+
+  // Hook into applyAppearance & openCustAuthModal
+  const _origAA = window.applyAppearance;
+  if (typeof _origAA === "function") {
+    window.applyAppearance = function() {
+      const r = _origAA.apply(this, arguments);
+      window.applyHeaderCover();
+      return r;
+    };
+  }
+
+  window.addEventListener("load", function() {
+    injectCoverUploaderInAdmin();
+    window.applyHeaderCover();
+    window.syncHeaderAuthPill();
+    setTimeout(window.syncHeaderAuthPill, 800);
   });
 })();
 </script>
