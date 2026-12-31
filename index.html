@@ -2294,6 +2294,79 @@
       return base;
     };
 
+    window.canVisitorViewPrices = function(p) {
+      if (typeof isAdmin !== 'undefined' && isAdmin) return true;
+      if (Boolean(appData && appData.hidePrices)) return false;
+      if (p) {
+        if (p.hidePrice === true) return false;
+        const tier = (typeof window.getActivePriceTier === 'function') ? window.getActivePriceTier() : 'retail';
+        if (tier === 'retail' && p.hidePriceRetail === true) return false;
+        if (tier === 'wholesale' && p.hidePriceWholesale === true) return false;
+        if (tier === 'distributor' && p.hidePriceDistributor === true) return false;
+      }
+      return true;
+    };
+    window.getActiveCurrency = function() {
+      return (typeof appData !== 'undefined' && appData && appData.currency === 'USD') ? 'USD' : 'SYP';
+    };
+    window.getUsdExchangeRate = function() {
+      const r = parseFloat(typeof appData !== 'undefined' && appData ? appData.usdRate : 0);
+      return (r > 0) ? r : 0;
+    };
+    window.getSypRoundingStep = function() {
+      const st = parseInt(typeof appData !== 'undefined' && appData ? appData.sypRounding : 1, 10);
+      return (st === 1 || st === 100 || st === 500 || st === 1000) ? st : 1;
+    };
+    window.convertBasePriceForDisplay = function(val) {
+      const n = parseFloat(val);
+      if (!(n > 0)) return 0;
+      const cur = window.getActiveCurrency();
+      if (cur === 'USD') return n; // Fixed USD price
+      const rate = window.getUsdExchangeRate();
+      if (rate > 0) {
+        const raw = n * rate;
+        const step = window.getSypRoundingStep();
+        return (step > 1) ? (Math.round(raw / step) * step) : Math.round(raw);
+      }
+      return Math.round(n);
+    };
+    window.formatPriceWithCurrency = function(val) {
+      const n = parseFloat(val);
+      if (!(n > 0)) return 'حسب الطلب';
+      const cur = window.getActiveCurrency();
+      if (cur === 'USD') {
+        return '$' + (Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, ''));
+      }
+      const sypVal = window.convertBasePriceForDisplay(n);
+      return Math.round(sypVal).toLocaleString('en-US') + ' ل.س';
+    };
+    window.getDisplayPriceText = function(p) {
+      if (!window.canVisitorViewPrices(p)) return 'السعر عند الطلب';
+      const val = window.getEffectivePrice(p);
+      return (val > 0) ? window.formatPriceWithCurrency(val) : 'حسب الطلب';
+    };
+    window.renderPriceAreaHtml = function(p, cls) {
+      const c = cls || 'card-price';
+      const outBadge = (p && (p.outOfStock === true || p.stock === 0 || p.available === false)) ? '<span class="v68-out-badge">نفدت الكمية</span>' : '';
+      if (window.canVisitorViewPrices(p)) {
+        return `<div class="${c}">${window.getDisplayPriceText(p)} ${outBadge}</div>`;
+      }
+      const pid = String((p && p.id) || '').replace(/'/g, "\\'");
+      return `<div class="${c} v63-price-hidden-row"><span class="v63-hidden-price-lbl">مخفي</span><button type="button" class="v63-ask-price-btn" onclick="event.stopPropagation(); if(window.askBotForProductPrice) window.askBotForProductPrice('${pid}');">💬 السعر</button></div>`;
+    };
+    window.getActiveTierLabelAr = function() {
+      const tier = window.getActivePriceTier();
+      if (tier === 'distributor') return 'سعر الموزع';
+      if (tier === 'wholesale') return 'سعر محل مفرق';
+      return 'سعر المفرق';
+    };
+    window.applyPriceVisibilityMode = function() {
+      const hiddenForVisitors = Boolean(appData && appData.hidePrices);
+      const isAdm = (typeof isAdmin !== 'undefined' && isAdmin);
+      document.body.classList.toggle('ad-prices-hidden', hiddenForVisitors && !isAdm);
+      if (typeof window._syncV62PriceCardUI === 'function') window._syncV62PriceCardUI();
+    };
+
     function isCompatSection(sec) {
       return sec && sec.includes('توافق');
     }
@@ -2336,6 +2409,14 @@
       if (data.uiLayout && typeof data.uiLayout === "object") { appData.uiLayout = data.uiLayout; }
       if (typeof data.headerCover === "string") { appData.headerCover = data.headerCover; }
       if (data.qtyDiscount && typeof data.qtyDiscount === "object") { appData.qtyDiscount = data.qtyDiscount; }
+      if (typeof data.hidePrices === "boolean") { appData.hidePrices = data.hidePrices; }
+      if (typeof data.botCanRevealPrices === "boolean") { appData.botCanRevealPrices = data.botCanRevealPrices; }
+      if (typeof data.botPriceAudience === "string") { appData.botPriceAudience = (data.botPriceAudience === "approved") ? "approved" : "everyone"; }
+      if (Array.isArray(data.managers)) { appData.managers = data.managers; }
+      appData.currency = (data.currency === "USD") ? "USD" : "SYP";
+      if (typeof data.usdRate !== "undefined") { appData.usdRate = parseFloat(data.usdRate) || 0; }
+      if (typeof data.sypRounding !== "undefined") { appData.sypRounding = parseInt(data.sypRounding, 10) || 1; }
+      if (typeof window.applyPriceVisibilityMode === "function") setTimeout(window.applyPriceVisibilityMode, 25);
       if (typeof window.applyHeaderCover === "function") setTimeout(window.applyHeaderCover, 15);
       if (typeof window.applyUiLayoutControls === "function") setTimeout(window.applyUiLayoutControls, 30);
     }
@@ -2759,7 +2840,9 @@
     };
 
     function deleteProduct(id) {
-      if (!isAdmin || !confirm('حذف هذا العنصر؟')) return;
+      if (!isAdmin) return;
+      if (window.hasManagerPerm && !window.hasManagerPerm('delete')) { alert('⚠️ لا تملك صلاحية حذف المنتجات.'); return; }
+      if (!confirm('حذف هذا العنصر؟')) return;
       appData.products = appData.products.filter(p => p.id !== id);
       saveLocal();
     }
@@ -2835,7 +2918,7 @@
               <div>
                 <div class="card-title">${p.name || p.title || p.compat || (p.custom && Object.values(p.custom)[0]) || "منتج بدون اسم"}</div>
                 ${meta ? `<div class="card-meta">${meta}</div>` : ''}
-                <div class="card-price">${(window.getEffectivePrice(p) > 0) ? window.getEffectivePrice(p) : 'حسب الطلب'}</div>
+                ${window.renderPriceAreaHtml(p, "card-price")}
               </div>
               <div class="add-cart-row">
                 <div style="display:flex;align-items:center;gap:4px;">
@@ -3911,7 +3994,7 @@ function launchWhatsApp(num) {
                   <span class="sec-pill-badge">${p.section}</span>
                   <div class="card-title">${p.name}</div>
                   ${meta ? `<div class="card-meta">${meta}</div>` : ''}
-                  <div class="card-price">${(window.getEffectivePrice(p) > 0) ? window.getEffectivePrice(p) : 'حسب الطلب'}</div>
+                  ${window.renderPriceAreaHtml(p, "card-price")}
                 </div>
                 <div class="add-cart-row">
                   <input type="number" id="qty_${p.id}" class="qty-box" value="1" min="1">
@@ -4201,7 +4284,7 @@ function launchWhatsApp(num) {
                   <span class="sec-pill-badge">${p.section}</span>
                   <div class="card-title">${highlightMatch(p.name, rawQ)}</div>
                   ${meta ? `<div class="card-meta">${highlightMatch(meta, rawQ)}</div>` : ''}
-                  <div class="card-price">${(window.getEffectivePrice(p) > 0) ? window.getEffectivePrice(p) : 'حسب الطلب'}</div>
+                  ${window.renderPriceAreaHtml(p, "card-price")}
                 </div>
                 <div class="add-cart-row">
                   <input type="number" id="qty_${p.id}" class="qty-box" value="1" min="1">
@@ -6233,7 +6316,7 @@ function launchWhatsApp(num) {
           <div class="jam3d-name-wrap">
             <div class="jam3d-name">${esc(item.name || item.title || item.compat || "صنف")}</div>
             <div class="jam3d-meta">
-              ${(window.getEffectivePrice(item) > 0) ? `<span style="color:var(--accent-dark);">السعر: ${window.getEffectivePrice(item)}</span>` : ''}
+              ${window.canVisitorViewPrices(item) ? ((window.getEffectivePrice(item) > 0) ? `<span style="color:var(--accent-dark);">السعر: ${window.formatPriceWithCurrency(window.getEffectivePrice(item))}</span>` : '') : `<button type="button" class="v63-ask-price-btn" onclick="event.stopPropagation(); if(window.askBotForProductPrice) window.askBotForProductPrice('${String(item.id || '').replace(/'/g, "\\'")}')">💬 السعر</button>`}
               ${out ? '<span class="jam3d-badge-out">نفذت</span>' : '<span class="jam3d-badge-ok">متوفر</span>'}
             </div>
           </div>
@@ -7464,7 +7547,24 @@ function launchWhatsApp(num) {
         ts: now
       });
 
-      if (shouldAutoReply) {
+      const botPriceReply = (typeof window.buildInAppBotPriceReply === "function")
+        ? window.buildInAppBotPriceReply(text)
+        : null;
+
+      if (botPriceReply) {
+        const botTs = now + 400;
+        await chatRef.collection("messages").add({
+          sender: "auto",
+          text: botPriceReply,
+          ts: botTs
+        });
+        await chatRef.set({
+          autoReplied: true,
+          lastMessage: botPriceReply.slice(0, 120),
+          lastSender: "auto",
+          updatedAt: botTs
+        }, { merge: true });
+      } else if (shouldAutoReply) {
         const ar = await fetchAutoReplySettings();
         if (ar.enabled && ar.message) {
           const arTs = now + 450;
@@ -7791,6 +7891,13 @@ function launchWhatsApp(num) {
       notifications: Array.isArray(appData.notifications) ? appData.notifications : [],
       uiLayout: (appData.uiLayout && typeof appData.uiLayout === "object") ? appData.uiLayout : {},
       headerCover: appData.headerCover || "",
+      hidePrices: Boolean(appData.hidePrices),
+      botCanRevealPrices: appData.botCanRevealPrices !== false,
+      botPriceAudience: (appData.botPriceAudience === "approved") ? "approved" : "everyone",
+      managers: Array.isArray(appData.managers) ? appData.managers : [],
+      currency: (appData.currency === "USD") ? "USD" : "SYP",
+      usdRate: parseFloat(appData.usdRate) || 0,
+      sypRounding: parseInt(appData.sypRounding, 10) || 1,
       qtyDiscount: (appData.qtyDiscount && typeof appData.qtyDiscount === "object") ? appData.qtyDiscount : { enabled: false, minQty: 10, percent: 0 },
       updatedAt: Date.now()
     };
@@ -11797,7 +11904,7 @@ function launchWhatsApp(num) {
             ${imgHtml}
             <div class="hps-card-body">
               <div class="hps-card-name">${escHtml(p.name || 'منتج')}</div>
-              <div class="hps-card-price">${(window.getEffectivePrice(p) > 0) ? escHtml(window.getEffectivePrice(p)) : 'حسب الطلب'}</div>
+              ${window.renderPriceAreaHtml(p, "hps-card-price")}
             </div>
           </div>
         `;
@@ -11969,6 +12076,7 @@ function launchWhatsApp(num) {
   };
 
   window.uploadHeaderCoverPhoto = async function(ev) {
+    if (window.hasManagerPerm && !window.hasManagerPerm('cover')) { alert('⚠️ لا تملك صلاحية تغيير صورة الغلاف.'); if (ev && ev.target) ev.target.value = ''; return; }
     const file = ev && ev.target && ev.target.files && ev.target.files[0];
     if (!file) return;
     if (typeof compressImage !== "function") {
@@ -12923,6 +13031,1866 @@ function launchWhatsApp(num) {
   if (document.readyState !== "loading") bindEvents();
 })();
 </script>
+
+
+<!-- V62: Price Visibility & In-App Bot Price Reply -->
+<style id="v62-price-visibility-style">
+  #v62PriceVisibilityCard {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v62PriceVisibilityCard h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #v62PriceVisibilityCard .v62-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 12.5px;
+    color: #1e293b;
+  }
+  #v62PriceVisibilityCard .v62-row:last-of-type {
+    border-bottom: none;
+  }
+  #v62PriceVisibilityCard .v62-sub {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  #v62PriceVisibilityCard select {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    background: #fff;
+    color: #0f172a;
+  }
+  #v62PriceVisibilityCard input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  body.ad-prices-hidden .card-price,
+  body.ad-prices-hidden .hps-card-price {
+    color: #64748b !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+</style>
+<script id="v62-price-bot-script">
+(function() {
+  function normText(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/[\u064B-\u065F]/g, "")
+      .replace(/[؟?!.,،:;\-_\/\\()\[\]]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isPriceOrProductIntent(raw) {
+    const n = normText(raw);
+    const kws = ["سعر", "بكم", "بكام", "قديش", "كم ", "تمن", "ثمن", "تكلفه", "كلف", "price", "cost", "موجود", "متوفر", "توفرت"];
+    return kws.some(k => n.includes(k));
+  }
+
+  window.matchProductsForBot = function(queryText) {
+    const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
+    if (!products.length) return [];
+    const cleaned = normText(queryText)
+      .replace(/\b(كم|بكم|بكام|قديش|سعر|اسعار|ال|ثمن|تمن|تكلفه|بدي|اريد|عندكم|موجود|متوفر|هل|في|من|على|عن|هذا|هذه|لو|سمحت|ممكن|price|how|much|is|the|for)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleaned || cleaned.length < 2) return [];
+    const tokens = cleaned.split(" ").filter(t => t.length >= 2);
+    if (!tokens.length) return [];
+
+    const scored = [];
+    for (const p of products) {
+      if (!p || (!p.name && !p.model && !p.sku && !p.code)) continue;
+      const hay = normText([p.name, p.model, p.sku, p.code, p.brand, p.section, p.sec].filter(Boolean).join(" "));
+      if (!hay) continue;
+      let score = 0;
+      if (hay.includes(cleaned)) score += 12;
+      for (const tk of tokens) {
+        if (hay.includes(tk)) score += (tk.length >= 3 ? 4 : 2);
+      }
+      if (score >= 4) scored.push({ p, score });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 3).map(x => x.p);
+  };
+
+  window.buildInAppBotPriceReply = function(text) {
+    if (typeof appData === "undefined" || appData.botCanRevealPrices === false) return null;
+    const _exactClicked = window._v63PendingBotProduct; window._v63PendingBotProduct = null; const matches = _exactClicked ? [_exactClicked] : window.matchProductsForBot(text);
+    const hasPriceWord = isPriceOrProductIntent(text);
+    if (!matches.length) {
+      if (hasPriceWord && appData.hidePrices) {
+        return "🤖 لمعرفة سعر أي منتج، اكتب اسمه أو رقم الموديل (مثل: N2 أو MJ-321 أو MOCUTE-056) وسأزودك بالسعر فوراً.";
+      }
+      return null;
+    }
+
+    const audience = (appData.botPriceAudience === "approved") ? "approved" : "everyone";
+    let isApprovedUser = false;
+    try {
+      const u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null");
+      if (u && u.approved === true) isApprovedUser = true;
+    } catch (e) {}
+    if (typeof isAdmin !== "undefined" && isAdmin) isApprovedUser = true;
+
+    if (audience === "approved" && !isApprovedUser) {
+      return "🔒 الأسعار مخفية حالياً ومتاحة للأعضاء المفعّلين فقط. يرجى تسجيل الدخول أو انتظار تفعيل حسابك من الإدارة ليصلك سعر فئتك تلقائياً.";
+    }
+
+    const tierLabel = (typeof window.getActiveTierLabelAr === "function") ? window.getActiveTierLabelAr() : "سعر المفرق";
+    const lines = matches.map(p => {
+      const priceVal = (typeof window.getEffectivePrice === "function") ? window.getEffectivePrice(p) : (parseFloat(p.price) || 0);
+      const priceStr = priceVal > 0 ? ((typeof window.formatPriceWithCurrency === "function" ? window.formatPriceWithCurrency(priceVal) : priceVal) + " (" + tierLabel + ")") : "حسب الطلب";
+      const out = (p.stock === 0 || p.outOfStock === true || p.available === false);
+      const status = out ? "غير متوفر حالياً" : "متوفر";
+      return "• " + (p.name || "منتج") + "\n  💰 " + priceStr + " — " + status;
+    });
+
+    return "🤖 إليك السعر والتوفر مباشرةً:\n" + lines.join("\n\n") + "\n\nإذا كنت ترغب بالطلب أو الاستفسار عن الكمية، أخبرنا هنا وسيتواصل معك الفريق فوراً.";
+  };
+
+  window.saveV62PriceSettings = async function() {
+    if (typeof appData === "undefined") return;
+    const hideEl = document.getElementById("v62HidePricesToggle");
+    const botEl = document.getElementById("v62BotRevealToggle");
+    const audEl = document.getElementById("v62BotAudienceSelect");
+    const statusEl = document.getElementById("v62PriceSaveStatus");
+
+    appData.hidePrices = Boolean(hideEl && hideEl.checked);
+    appData.botCanRevealPrices = Boolean(botEl && botEl.checked);
+    appData.botPriceAudience = (audEl && audEl.value === "approved") ? "approved" : "everyone";
+
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof window.applyPriceVisibilityMode === "function") window.applyPriceVisibilityMode();
+    if (typeof renderAll === "function") renderAll();
+
+    if (statusEl) statusEl.textContent = "جاري الحفظ...";
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("store_meta").doc("config").set({
+          hidePrices: appData.hidePrices,
+          botCanRevealPrices: appData.botCanRevealPrices,
+          botPriceAudience: appData.botPriceAudience,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      if (statusEl) statusEl.textContent = "✅ تم الحفظ في السحابة";
+      if (typeof showSaveToast === "function") showSaveToast("✅ تم تحديث إعدادات إخفاء الأسعار وصلاحية البوت");
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "تم الحفظ محلياً (تحقق من الاتصال)";
+    }
+    setTimeout(() => { if (statusEl) statusEl.textContent = ""; }, 3500);
+  };
+
+  window._syncV62PriceCardUI = function() {
+    if (typeof appData === "undefined") return;
+    const hideEl = document.getElementById("v62HidePricesToggle");
+    const botEl = document.getElementById("v62BotRevealToggle");
+    const audEl = document.getElementById("v62BotAudienceSelect");
+    if (hideEl) hideEl.checked = Boolean(appData.hidePrices);
+    if (botEl) botEl.checked = (appData.botCanRevealPrices !== false);
+    if (audEl) audEl.value = (appData.botPriceAudience === "approved") ? "approved" : "everyone";
+  };
+
+  function injectV62AdminCard() {
+    const adminPanel = document.getElementById("adminPanel");
+    if (!adminPanel || document.getElementById("v62PriceVisibilityCard")) return;
+    const card = document.createElement("div");
+    card.id = "v62PriceVisibilityCard";
+    card.innerHTML = `
+      <h4>🔒 إخفاء الأسعار وصلاحية البوت</h4>
+      <div class="v62-row">
+        <div>
+          <div style="font-weight:700;">إخفاء الأسعار عن الزبائن في واجهة المتجر</div>
+          <div class="v62-sub">يظهر "السعر عند الطلب" على بطاقات المنتجات، وتبقى الأسعار ظاهرة لك في الإدارة.</div>
+        </div>
+        <input type="checkbox" id="v62HidePricesToggle" onchange="saveV62PriceSettings()">
+      </div>
+      <div class="v62-row">
+        <div>
+          <div style="font-weight:700;">السماح للبوت بالرد على الزبائن بالأسعار داخل المحادثة</div>
+          <div class="v62-sub">يرد تلقائياً وفورياً باسم المنتج وسعر الفئة والتوفر عند سؤال العميل في الشات.</div>
+        </div>
+        <input type="checkbox" id="v62BotRevealToggle" onchange="saveV62PriceSettings()">
+      </div>
+      <div class="v62-row">
+        <div>
+          <div style="font-weight:700;">من يحصل على السعر من البوت؟</div>
+          <div class="v62-sub">التحكم بخصوصية أسعار الجملة والموزعين.</div>
+        </div>
+        <select id="v62BotAudienceSelect" onchange="saveV62PriceSettings()">
+          <option value="everyone">جميع الزوار (مفرق للزائر / فئته للعضو)</option>
+          <option value="approved">الأعضاء المفعّلون فقط</option>
+        </select>
+      </div>
+      <div id="v62PriceSaveStatus" style="font-size:11.5px;color:#059669;font-weight:700;margin-top:6px;min-height:16px;"></div>
+    `;
+    const usageCard = document.getElementById("v56CloudUsageCard");
+    if (usageCard && usageCard.parentNode) {
+      usageCard.parentNode.insertBefore(card, usageCard);
+    } else {
+      adminPanel.appendChild(card);
+    }
+    window._syncV62PriceCardUI();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectV62AdminCard, 400);
+    setTimeout(() => {
+      if (typeof window.applyPriceVisibilityMode === "function") window.applyPriceVisibilityMode();
+    }, 500);
+  });
+  setTimeout(injectV62AdminCard, 1200);
+})();
+</script>
+
+
+<!-- V63: Managers RBAC & One-Tap Ask-Price Bot Button -->
+<style id="v63-managers-and-askprice-style">
+  .v63-price-hidden-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .v63-hidden-price-lbl {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+  .v63-ask-price-btn {
+    background: linear-gradient(135deg, #0f172a, #2563eb);
+    color: #fff !important;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    transition: transform 0.12s ease;
+  }
+  .v63-ask-price-btn:active {
+    transform: scale(0.95);
+  }
+  #v63ManagersCard {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v63ManagersCard h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .v63-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .v63-form-grid input {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    background: #fff;
+  }
+  .v63-perms-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 8px 0 12px;
+    font-size: 12px;
+    color: #1e293b;
+  }
+  .v63-perms-grid label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .v63-mgr-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .v63-perm-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin: 2px 2px 0 0;
+  }
+  .v63-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .v63-btn-primary { background: #2563eb; color: #fff; }
+  .v63-btn-danger { background: #fee2e2; color: #b91c1c; }
+  .v63-btn-muted { background: #e2e8f0; color: #334155; }
+
+  #v63ManagerBanner {
+    display: none;
+    margin: 8px 0 12px;
+    padding: 10px 14px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+    direction: rtl;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  body.ad-manager-mode #v63ManagerBanner { display: flex; }
+  body.ad-manager-mode #v62PriceVisibilityCard,
+  body.ad-manager-mode #v63ManagersCard,
+  body.ad-manager-mode #v56CloudUsageCard { display: none !important; }
+  body.ad-perm-no-delete .del-btn,
+  body.ad-perm-no-delete .btn-del { display: none !important; }
+  body.ad-perm-no-cover #headerCoverUploadBtn,
+  body.ad-perm-no-cover #removeHeaderCoverBtn { display: none !important; }
+  body.ad-perm-no-addedit #tabAdd { display: none !important; }
+
+  #v63MgrLoginModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+  }
+  #v63MgrLoginModal.open { display: flex; }
+  #v63MgrLoginModal .v63-modal-box {
+    background: #fff;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+  #v63MgrLoginModal input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+</style>
+
+<div id="v63MgrLoginModal" onclick="if(event.target===this)window.closeManagerLoginModal()">
+  <div class="v63-modal-box">
+    <h3 style="margin:0 0 6px;font-size:16px;color:#0f172a;">🔑 دخول مدير بصلاحيات</h3>
+    <p style="margin:0 0 14px;font-size:12px;color:#64748b;">أدخل اسم المستخدم وكلمة المرور التي أنشأها لك صاحب المتجر.</p>
+    <input type="text" id="v63MgrUserInput" placeholder="اسم المستخدم" autocomplete="username">
+    <input type="password" id="v63MgrPassInput" placeholder="كلمة المرور" autocomplete="current-password">
+    <div id="v63MgrLoginErr" style="font-size:12px;color:#b91c1c;margin-bottom:8px;min-height:16px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="v63-btn v63-btn-muted" onclick="window.closeManagerLoginModal()">إلغاء</button>
+      <button type="button" class="v63-btn v63-btn-primary" onclick="window.submitManagerLogin()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<script id="v63-managers-and-askprice-script">
+(function() {
+  const MGR_SESSION_KEY = "ad_manager_session_v1";
+  const PERM_LABELS = {
+    pricing: "الأسعار",
+    addEdit: "إضافة/تعديل منتجات",
+    delete: "حذف منتجات",
+    cover: "الغلاف والبانرات",
+    chat: "الدردشة والطلبات",
+    exchangeRate: "سعر الصرف"
+  };
+
+  function hashPass(p) {
+    // Lightweight deterministic hash (FNV-1a double-pass) so plaintext isn't stored openly
+    let s = "ad_v63:" + String(p || "");
+    let h1 = 2166136261, h2 = 16777619;
+    for (let i = 0; i < s.length; i++) {
+      h1 ^= s.charCodeAt(i);
+      h1 = Math.imul(h1, 16777619);
+      h2 ^= s.charCodeAt(s.length - 1 - i);
+      h2 = Math.imul(h2, 2166136261);
+    }
+    return ((h1 >>> 0).toString(16)) + "-" + ((h2 >>> 0).toString(16));
+  }
+
+  window.getActiveManagerSession = function() {
+    try {
+      const m = JSON.parse(localStorage.getItem(MGR_SESSION_KEY) || "null");
+      if (!m || !m.id) return null;
+      return m;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  window.hasManagerPerm = function(permKey) {
+    const m = window.getActiveManagerSession();
+    if (!m) return true; // Owner (full admin) has all permissions
+    return Boolean(m.perms && m.perms[permKey]);
+  };
+
+  window.applyManagerPermClasses = function() {
+    const m = window.getActiveManagerSession();
+    const cls = ["ad-manager-mode", "ad-perm-no-pricing", "ad-perm-no-addedit", "ad-perm-no-delete", "ad-perm-no-cover", "ad-perm-no-chat", "ad-perm-no-rate"];
+    cls.forEach(c => document.body.classList.remove(c));
+    const banner = document.getElementById("v63ManagerBanner");
+    if (!m) return;
+
+    document.body.classList.add("ad-manager-mode");
+    if (!m.perms?.pricing) document.body.classList.add("ad-perm-no-pricing");
+    if (!m.perms?.addEdit) document.body.classList.add("ad-perm-no-addedit");
+    if (!m.perms?.delete) document.body.classList.add("ad-perm-no-delete");
+    if (!m.perms?.cover) document.body.classList.add("ad-perm-no-cover");
+    if (!m.perms?.chat) document.body.classList.add("ad-perm-no-chat");
+    if (!m.perms?.exchangeRate) document.body.classList.add("ad-perm-no-rate");
+
+    if (banner) {
+      const allowed = Object.keys(PERM_LABELS).filter(k => m.perms && m.perms[k]).map(k => PERM_LABELS[k]).join("، ") || "عرض فقط";
+      banner.innerHTML = `<span>👤 دخول مدير: <strong>${(m.name || m.username)}</strong> — الصلاحيات: ${allowed}</span><button type="button" class="v63-btn v63-btn-danger" onclick="window.logoutManagerSession()">خروج المدير</button>`;
+    }
+  };
+
+  window.openManagerLoginModal = function() {
+    document.getElementById("v63MgrLoginErr").textContent = "";
+    document.getElementById("v63MgrLoginModal")?.classList.add("open");
+    setTimeout(() => document.getElementById("v63MgrUserInput")?.focus(), 80);
+  };
+  window.closeManagerLoginModal = function() {
+    document.getElementById("v63MgrLoginModal")?.classList.remove("open");
+  };
+
+  window.submitManagerLogin = function() {
+    const user = (document.getElementById("v63MgrUserInput")?.value || "").trim().toLowerCase();
+    const pass = (document.getElementById("v63MgrPassInput")?.value || "");
+    const errEl = document.getElementById("v63MgrLoginErr");
+    if (!user || !pass) {
+      errEl.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور.";
+      return;
+    }
+    const list = (typeof appData !== "undefined" && Array.isArray(appData.managers)) ? appData.managers : [];
+    const h = hashPass(pass);
+    const found = list.find(m => m && m.active !== false && String(m.username || "").trim().toLowerCase() === user && m.passHash === h);
+    if (!found) {
+      errEl.textContent = "بيانات الدخول غير صحيحة أو الحساب معطّل.";
+      return;
+    }
+    localStorage.setItem(MGR_SESSION_KEY, JSON.stringify({ id: found.id, name: found.name, username: found.username, perms: found.perms || {} }));
+    if (typeof isAdmin !== "undefined") isAdmin = true;
+    document.body.classList.add("admin-mode");
+    window.applyManagerPermClasses();
+    if (typeof renderAll === "function") renderAll();
+    window.closeManagerLoginModal();
+    if (typeof showSaveToast === "function") showSaveToast("✅ أهلاً بك " + (found.name || found.username));
+  };
+
+  window.logoutManagerSession = function() {
+    localStorage.removeItem(MGR_SESSION_KEY);
+    if (typeof isAdmin !== "undefined") isAdmin = false;
+    document.body.classList.remove("admin-mode");
+    window.applyManagerPermClasses();
+    if (typeof renderAll === "function") renderAll();
+    if (typeof showSaveToast === "function") showSaveToast("تم تسجيل خروج المدير");
+  };
+
+  // One-tap Ask-Price button next to every product when prices are hidden
+  window.askBotForProductPrice = function(prodId) {
+    const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
+    const prod = products.find(p => String(p.id) === String(prodId));
+    if (!prod) {
+      if (typeof openLiveChatModal === "function") openLiveChatModal();
+      return;
+    }
+    window._v63PendingBotProduct = prod;
+    if (typeof openLiveChatModal === "function") openLiveChatModal();
+    setTimeout(() => {
+      const inp = document.getElementById("custChatInput");
+      if (inp) {
+        inp.value = "كم سعر: " + (prod.name || "المنتج");
+        if (typeof window.sendCustomerChatMsg === "function") {
+          window.sendCustomerChatMsg();
+        }
+      }
+    }, 220);
+  };
+
+  async function persistManagersCloud(msg) {
+    if (typeof saveLocal === "function") saveLocal();
+    const st = document.getElementById("v63MgrStatus");
+    if (st) st.textContent = "جاري الحفظ...";
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("store_meta").doc("config").set({
+          managers: Array.isArray(appData.managers) ? appData.managers : [],
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      if (st) st.textContent = msg || "✅ تم حفظ بيانات المديرين";
+    } catch (e) {
+      if (st) st.textContent = "تم الحفظ محلياً (تحقق من الاتصال)";
+    }
+    setTimeout(() => { if (st) st.textContent = ""; }, 3500);
+  }
+
+  window.addV63Manager = async function() {
+    if (window.getActiveManagerSession()) return;
+    const name = (document.getElementById("v63NewMgrName")?.value || "").trim();
+    const username = (document.getElementById("v63NewMgrUser")?.value || "").trim().toLowerCase();
+    const pass = (document.getElementById("v63NewMgrPass")?.value || "");
+    if (!name || !username || !pass) {
+      alert("يرجى إدخال الاسم واسم المستخدم وكلمة المرور.");
+      return;
+    }
+    if (!Array.isArray(appData.managers)) appData.managers = [];
+    if (appData.managers.some(m => String(m.username || "").toLowerCase() === username)) {
+      alert("اسم المستخدم مستخدم مسبقاً.");
+      return;
+    }
+    const perms = {
+      pricing: Boolean(document.getElementById("v63PermPricing")?.checked),
+      addEdit: Boolean(document.getElementById("v63PermAddEdit")?.checked),
+      delete: Boolean(document.getElementById("v63PermDelete")?.checked),
+      cover: Boolean(document.getElementById("v63PermCover")?.checked),
+      chat: Boolean(document.getElementById("v63PermChat")?.checked),
+      exchangeRate: Boolean(document.getElementById("v63PermRate")?.checked)
+    };
+    appData.managers.push({
+      id: "mgr_" + Date.now(),
+      name,
+      username,
+      passHash: hashPass(pass),
+      active: true,
+      perms
+    });
+    document.getElementById("v63NewMgrName").value = "";
+    document.getElementById("v63NewMgrUser").value = "";
+    document.getElementById("v63NewMgrPass").value = "";
+    window.renderV63ManagersList();
+    await persistManagersCloud("✅ تم إنشاء حساب المدير وحفظه");
+  };
+
+  window.toggleV63ManagerActive = async function(id) {
+    if (!Array.isArray(appData.managers)) return;
+    const m = appData.managers.find(x => x.id === id);
+    if (!m) return;
+    m.active = (m.active === false) ? true : false;
+    window.renderV63ManagersList();
+    await persistManagersCloud(m.active ? "✅ تم تفعيل الحساب" : "تم تعطيل الحساب");
+  };
+
+  window.deleteV63Manager = async function(id) {
+    if (!confirm("حذف حساب هذا المدير نهائياً؟")) return;
+    appData.managers = (appData.managers || []).filter(x => x.id !== id);
+    window.renderV63ManagersList();
+    await persistManagersCloud("🗑️ تم حذف المدير");
+  };
+
+  window.renderV63ManagersList = function() {
+    const box = document.getElementById("v63ManagersList");
+    if (!box) return;
+    const list = (typeof appData !== "undefined" && Array.isArray(appData.managers)) ? appData.managers : [];
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:6px 0;">لا يوجد مديرون إضافيون حالياً.</div>';
+      return;
+    }
+    box.innerHTML = list.map(m => {
+      const badges = Object.keys(PERM_LABELS).filter(k => m.perms && m.perms[k]).map(k => `<span class="v63-perm-badge">${PERM_LABELS[k]}</span>`).join("");
+      const stTxt = m.active === false ? "معطّل" : "مفعّل";
+      const stBtn = m.active === false ? "تفعيل" : "تعطيل";
+      return `<div class="v63-mgr-item">
+        <div>
+          <strong>${m.name}</strong> <span style="color:#64748b;font-size:11px;">(@${m.username} • ${stTxt})</span>
+          <div style="margin-top:3px;">${badges || '<span style="color:#94a3b8;font-size:11px;">بدون صلاحيات</span>'}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="v63-btn v63-btn-muted" onclick="window.toggleV63ManagerActive('${m.id}')">${stBtn}</button>
+          <button type="button" class="v63-btn v63-btn-danger" onclick="window.deleteV63Manager('${m.id}')">حذف</button>
+        </div>
+      </div>`;
+    }).join("");
+  };
+
+  function injectV63UI() {
+    const adminPanel = document.getElementById("adminPanel");
+    if (!adminPanel) return;
+
+    if (!document.getElementById("v63ManagerBanner")) {
+      const b = document.createElement("div");
+      b.id = "v63ManagerBanner";
+      adminPanel.insertBefore(b, adminPanel.firstChild);
+    }
+
+    if (!document.getElementById("v63ManagersCard")) {
+      const card = document.createElement("div");
+      card.id = "v63ManagersCard";
+      card.innerHTML = `
+        <h4>👥 إدارة المديرين والصلاحيات (للمالك فقط)</h4>
+        <div class="v63-form-grid">
+          <input type="text" id="v63NewMgrName" placeholder="اسم المدير">
+          <input type="text" id="v63NewMgrUser" placeholder="اسم المستخدم (إنجليزي)">
+          <input type="password" id="v63NewMgrPass" placeholder="كلمة المرور">
+        </div>
+        <div class="v63-perms-grid">
+          <label><input type="checkbox" id="v63PermPricing" checked> تعديل الأسعار</label>
+          <label><input type="checkbox" id="v63PermAddEdit"> إضافة وتعديل منتجات</label>
+          <label><input type="checkbox" id="v63PermDelete"> حذف منتجات</label>
+          <label><input type="checkbox" id="v63PermCover"> تغيير الغلاف والبانرات</label>
+          <label><input type="checkbox" id="v63PermChat"> الدردشة والطلبات</label>
+          <label><input type="checkbox" id="v63PermRate"> تعديل سعر الصرف</label>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="v63-btn v63-btn-primary" onclick="window.addV63Manager()">➕ إنشاء حساب مدير</button>
+          <button type="button" class="v63-btn v63-btn-muted" onclick="window.openManagerLoginModal()">🔑 تجربة دخول مدير</button>
+          <span id="v63MgrStatus" style="font-size:11.5px;color:#059669;font-weight:700;"></span>
+        </div>
+        <div id="v63ManagersList" style="margin-top:10px;"></div>
+      `;
+      const v62Card = document.getElementById("v62PriceVisibilityCard");
+      if (v62Card && v62Card.nextSibling) {
+        v62Card.parentNode.insertBefore(card, v62Card.nextSibling);
+      } else {
+        adminPanel.appendChild(card);
+      }
+      window.renderV63ManagersList();
+    }
+
+    // Add a subtle Manager Login link inside the side drawer if present
+    const drawer = document.querySelector(".side-drawer, #sideDrawer, #appSideDrawer");
+    if (drawer && !document.getElementById("v63DrawerMgrLoginBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "v63DrawerMgrLoginBtn";
+      btn.type = "button";
+      btn.textContent = "🔑 دخول مدير";
+      btn.style.cssText = "width:100%;margin-top:8px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;";
+      btn.onclick = () => window.openManagerLoginModal();
+      drawer.appendChild(btn);
+    }
+
+    // Restore active manager session across reload
+    const activeMgr = window.getActiveManagerSession();
+    if (activeMgr) {
+      if (typeof isAdmin !== "undefined") isAdmin = true;
+      document.body.classList.add("admin-mode");
+      window.applyManagerPermClasses();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectV63UI, 650);
+  });
+  setTimeout(injectV63UI, 1500);
+})();
+</script>
+
+
+<!-- V64: Currency Selector (SYP/USD, default SYP) & Admin Team Group Chat -->
+<style id="v64-currency-and-teamchat-style">
+  #v64CurrencyCard, #v64TeamChatCard {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v64CurrencyCard h4, #v64TeamChatCard h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .v64-cur-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .v64-cur-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .v64-cur-btn.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
+  }
+  #v64TeamChatMsgs {
+    height: 220px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .v64-msg {
+    max-width: 85%;
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    word-break: break-word;
+    position: relative;
+  }
+  .v64-msg.mine {
+    align-self: flex-start;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #0f172a;
+  }
+  .v64-msg.other {
+    align-self: flex-end;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+  }
+  .v64-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #64748b;
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+  .v64-role-tag {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+  }
+  .v64-role-owner { background: #fef3c7; color: #92400e; }
+  .v64-role-mgr { background: #dbeafe; color: #1e40af; }
+  .v64-chat-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .v64-chat-input-row input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    background: #fff;
+  }
+  .v64-chat-input-row button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  body.ad-perm-no-rate #v64CurrencyCard {
+    display: none !important;
+  }
+  body.ad-manager-mode #v64CurrencyCard .v64-cur-btns {
+    display: none !important;
+  }
+  body.ad-perm-no-chat #v64TeamChatCard {
+    display: none !important;
+  }
+</style>
+<script id="v64-currency-and-teamchat-script">
+(function() {
+  let teamUnsub = null;
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  window.setStoreCurrency = async function(cur) {
+    if (typeof window.getActiveManagerSession === "function" && window.getActiveManagerSession()) {
+      alert("⚠️ تغيير عملة المتجر متاح للمالك فقط.");
+      return;
+    }
+    const next = (cur === "USD") ? "USD" : "SYP";
+    if (typeof appData !== "undefined") appData.currency = next;
+    syncCurrencyButtons();
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof renderAll === "function") renderAll();
+
+    const st = document.getElementById("v64CurStatus");
+    if (st) st.textContent = "جاري الحفظ...";
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("store_meta").doc("config").set({
+          currency: next,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      if (st) st.textContent = "✅ تم اعتماد " + (next === "USD" ? "الدولار ($)" : "الليرة السورية (ل.س)");
+      if (typeof showSaveToast === "function") showSaveToast("✅ تم تغيير العملة إلى " + (next === "USD" ? "الدولار الأمريكي ($)" : "الليرة السورية (ل.س)"));
+    } catch (e) {
+      if (st) st.textContent = "تم الحفظ محلياً (تحقق من الاتصال)";
+    }
+    setTimeout(() => { if (st) st.textContent = ""; }, 3500);
+  };
+
+  function syncCurrencyButtons() {
+    const cur = (typeof window.getActiveCurrency === "function") ? window.getActiveCurrency() : "SYP";
+    const bSyp = document.getElementById("v64BtnSYP");
+    const bUsd = document.getElementById("v64BtnUSD");
+    if (bSyp) bSyp.classList.toggle("active", cur === "SYP");
+    if (bUsd) bUsd.classList.toggle("active", cur === "USD");
+  }
+
+  function getTeamSenderIdentity() {
+    const mgr = (typeof window.getActiveManagerSession === "function") ? window.getActiveManagerSession() : null;
+    if (mgr) {
+      return {
+        senderId: mgr.id || mgr.username,
+        senderName: mgr.name || mgr.username || "مدير",
+        role: "manager"
+      };
+    }
+    return {
+      senderId: "owner",
+      senderName: "المالك",
+      role: "owner"
+    };
+  }
+
+  function formatTimeShort(ts) {
+    try {
+      const d = new Date(Number(ts) || Date.now());
+      return d.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function renderTeamMessages(docs) {
+    const box = document.getElementById("v64TeamChatMsgs");
+    if (!box) return;
+    const me = getTeamSenderIdentity();
+    const isOwner = (me.role === "owner");
+    if (!docs.length) {
+      box.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;margin:auto;">لا توجد رسائل بعد. ابدأ المحادثة مع فريق الإدارة هنا!</div>';
+      return;
+    }
+    box.innerHTML = docs.map(d => {
+      const m = d.data || {};
+      const isMine = (m.senderId === me.senderId);
+      const roleBadge = m.role === "owner"
+        ? '<span class="v64-role-tag v64-role-owner">المالك</span>'
+        : '<span class="v64-role-tag v64-role-mgr">مدير</span>';
+      const delBtn = isOwner
+        ? ` <button type="button" onclick="window.deleteV64TeamMsg('${esc(d.id)}')" style="border:none;background:none;color:#ef4444;cursor:pointer;font-size:11px;padding:0 3px;" title="حذف الرسالة">✕</button>`
+        : "";
+      return `<div class="v64-msg ${isMine ? "mine" : "other"}">
+        <div class="v64-msg-meta">${esc(m.senderName || "عضو")} ${roleBadge} <span>${formatTimeShort(m.ts)}</span>${delBtn}</div>
+        <div>${esc(m.text || "").replace(/\n/g, "<br>")}</div>
+      </div>`;
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function subscribeTeamChat() {
+    if (teamUnsub) return;
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    try {
+      const db = firebase.firestore();
+      teamUnsub = db.collection("admin_team_chat")
+        .orderBy("ts", "asc")
+        .limitToLast(60)
+        .onSnapshot(snap => {
+          const docs = [];
+          snap.forEach(doc => docs.push({ id: doc.id, data: doc.data() }));
+          renderTeamMessages(docs);
+        }, err => {
+          console.warn("Team chat snapshot:", err);
+        });
+    } catch (e) {}
+  }
+
+  window.sendV64TeamMsg = async function() {
+    const inp = document.getElementById("v64TeamChatInput");
+    const btn = document.getElementById("v64TeamChatSendBtn");
+    const text = (inp ? inp.value : "").trim();
+    if (!text) return;
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) {
+      alert("تعذر الاتصال بقاعدة البيانات.");
+      return;
+    }
+    const me = getTeamSenderIdentity();
+    if (btn) btn.disabled = true;
+    inp.value = "";
+    try {
+      await firebase.firestore().collection("admin_team_chat").add({
+        senderId: me.senderId,
+        senderName: me.senderName,
+        role: me.role,
+        text,
+        ts: Date.now()
+      });
+    } catch (e) {
+      inp.value = text;
+      alert("لم يتم إرسال الرسالة. تحقق من الاتصال.");
+    } finally {
+      if (btn) btn.disabled = false;
+      inp.focus();
+    }
+  };
+
+  window.deleteV64TeamMsg = async function(id) {
+    if (typeof window.getActiveManagerSession === "function" && window.getActiveManagerSession()) return;
+    if (!confirm("حذف هذه الرسالة؟")) return;
+    try {
+      await firebase.firestore().collection("admin_team_chat").doc(id).delete();
+    } catch (e) {}
+  };
+
+  function injectV64UI() {
+    const adminPanel = document.getElementById("adminPanel");
+    if (!adminPanel) return;
+
+    if (!document.getElementById("v64CurrencyCard")) {
+      const c = document.createElement("div");
+      c.id = "v64CurrencyCard";
+      c.innerHTML = `
+        <h4>💱 عملة تسعير المتجر</h4>
+        <div style="font-size:11.5px;color:#64748b;">اختر العملة التي تظهر على المنتجات وفي رد البوت (الافتراضي: ليرة سورية).</div>
+        <div class="v64-cur-btns">
+          <button type="button" id="v64BtnSYP" class="v64-cur-btn" onclick="window.setStoreCurrency('SYP')">ليرة سورية (ل.س)</button>
+          <button type="button" id="v64BtnUSD" class="v64-cur-btn" onclick="window.setStoreCurrency('USD')">دولار أمريكي ($)</button>
+        </div>
+        <div id="v64CurStatus" style="font-size:11.5px;color:#059669;font-weight:700;margin-top:6px;min-height:16px;"></div>
+      `;
+      const v62 = document.getElementById("v62PriceVisibilityCard");
+      if (v62 && v62.parentNode) {
+        v62.parentNode.insertBefore(c, v62);
+      } else {
+        adminPanel.appendChild(c);
+      }
+      syncCurrencyButtons();
+    }
+
+    if (!document.getElementById("v64TeamChatCard")) {
+      const tc = document.createElement("div");
+      tc.id = "v64TeamChatCard";
+      tc.innerHTML = `
+        <h4>👥💬 الدردشة الجماعية للإدارة والمدراء</h4>
+        <div id="v64TeamChatMsgs">
+          <div style="text-align:center;color:#94a3b8;font-size:12px;margin:auto;">جاري تحميل المحادثة...</div>
+        </div>
+        <div class="v64-chat-input-row">
+          <input type="text" id="v64TeamChatInput" placeholder="اكتب رسالة للفريق..." onkeydown="if(event.key==='Enter'){event.preventDefault();window.sendV64TeamMsg();}">
+          <button type="button" id="v64TeamChatSendBtn" onclick="window.sendV64TeamMsg()">إرسال</button>
+        </div>
+      `;
+      const v63 = document.getElementById("v63ManagersCard");
+      if (v63 && v63.nextSibling) {
+        v63.parentNode.insertBefore(tc, v63.nextSibling);
+      } else {
+        adminPanel.appendChild(tc);
+      }
+      subscribeTeamChat();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectV64UI, 800);
+    setTimeout(syncCurrencyButtons, 1100);
+  });
+  setTimeout(injectV64UI, 1700);
+})();
+</script>
+
+
+<!-- V65: USD -> SYP Live Exchange Rate -->
+<style id="v65-exchange-rate-style">
+  #v65RateWrap {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .v65-rate-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .v65-rate-row input, .v65-rate-row select {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    background: #fff;
+    color: #0f172a;
+  }
+  .v65-rate-row input {
+    width: 150px;
+    font-weight: 800;
+  }
+  .v65-save-rate-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 9px;
+    background: #059669;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #v65RatePreview {
+    font-size: 11.5px;
+    color: #475569;
+    background: #eef2ff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+</style>
+<script id="v65-exchange-rate-script">
+(function() {
+  function updateV65Preview() {
+    const prev = document.getElementById("v65RatePreview");
+    const rInp = document.getElementById("v65UsdRateInput");
+    const sSel = document.getElementById("v65SypRoundSelect");
+    if (!prev) return;
+    const rate = parseFloat(rInp ? rInp.value : (appData && appData.usdRate)) || 0;
+    const step = parseInt(sSel ? sSel.value : (appData && appData.sypRounding), 10) || 1;
+    if (!(rate > 0)) {
+      prev.textContent = "💡 أدخل سعر صرف الدولار لتحويل الأسعار تلقائياً عند اختيار الليرة السورية.";
+      return;
+    }
+    const sampleRaw = 10 * rate;
+    const sample = step > 1 ? Math.round(sampleRaw / step) * step : Math.round(sampleRaw);
+    prev.textContent = "معاينة: $10 = " + sample.toLocaleString("en-US") + " ل.س  |  عند اختيار الدولار تبقى ثابتة ($10).";
+  }
+
+  window.saveV65ExchangeRate = async function() {
+    if (typeof window.hasManagerPerm === "function" && !window.hasManagerPerm("exchangeRate")) {
+      alert("⚠️ لا تملك صلاحية تعديل سعر الصرف.");
+      return;
+    }
+    const rInp = document.getElementById("v65UsdRateInput");
+    const sSel = document.getElementById("v65SypRoundSelect");
+    const st = document.getElementById("v64CurStatus");
+    const rate = parseFloat(rInp ? rInp.value : 0) || 0;
+    const step = parseInt(sSel ? sSel.value : 1, 10) || 1;
+    if (rate < 0) {
+      alert("يرجى إدخال رقم صحيح لسعر الصرف.");
+      return;
+    }
+    appData.usdRate = rate;
+    appData.sypRounding = step;
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof renderAll === "function") renderAll();
+    updateV65Preview();
+
+    if (st) st.textContent = "جاري حفظ سعر الصرف...";
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection("store_meta").doc("config").set({
+          usdRate: rate,
+          sypRounding: step,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      if (st) st.textContent = "✅ تم حفظ سعر الصرف وتحديث الأسعار فوراً";
+      if (typeof showSaveToast === "function") showSaveToast("✅ تم تحديث سعر الصرف إلى " + rate.toLocaleString("en-US") + " ل.س");
+    } catch (e) {
+      if (st) st.textContent = "تم الحفظ محلياً (تحقق من الاتصال)";
+    }
+    setTimeout(() => { if (st) st.textContent = ""; }, 3500);
+  };
+
+  function syncV65Inputs() {
+    const rInp = document.getElementById("v65UsdRateInput");
+    const sSel = document.getElementById("v65SypRoundSelect");
+    if (rInp && typeof appData !== "undefined" && appData.usdRate > 0 && document.activeElement !== rInp) {
+      rInp.value = appData.usdRate;
+    }
+    if (sSel && typeof appData !== "undefined") {
+      const st = parseInt(appData.sypRounding, 10);
+      sSel.value = (st === 1 || st === 100 || st === 500 || st === 1000) ? String(st) : "1";
+    }
+    updateV65Preview();
+  }
+
+  function injectV65RateUI() {
+    const curCard = document.getElementById("v64CurrencyCard");
+    if (!curCard || document.getElementById("v65RateWrap")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "v65RateWrap";
+    wrap.innerHTML = `
+      <div style="font-size:12px;font-weight:800;color:#0f172a;">💵 سعر صرف الدولار (يُطبَّق تلقائياً عند اختيار الليرة السورية):</div>
+      <div class="v65-rate-row">
+        <input type="number" id="v65UsdRateInput" min="0" step="100" placeholder="مثلاً: 14500" oninput="window._v65UpdPrev && window._v65UpdPrev()">
+        <select id="v65SypRoundSelect" onchange="window._v65UpdPrev && window._v65UpdPrev()">
+          <option value="1" selected>أقرب عدد صحيح (120.2 → 120)</option>
+          <option value="100">تقريب لأقرب 100 ل.س</option>
+          <option value="500">تقريب لأقرب 500 ل.س</option>
+          <option value="1000">تقريب لأقرب 1,000 ل.س</option>
+        </select>
+        <button type="button" class="v65-save-rate-btn" onclick="window.saveV65ExchangeRate()">💾 حفظ سعر الصرف</button>
+      </div>
+      <div id="v65RatePreview"></div>
+    `;
+    const st = document.getElementById("v64CurStatus");
+    if (st && st.parentNode === curCard) {
+      curCard.insertBefore(wrap, st);
+    } else {
+      curCard.appendChild(wrap);
+    }
+    window._v65UpdPrev = updateV65Preview;
+    syncV65Inputs();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectV65RateUI, 1000);
+    setTimeout(syncV65Inputs, 1800);
+  });
+  setTimeout(injectV65RateUI, 1900);
+})();
+</script>
+
+
+<!-- V67: Online Members Presence & Direct Messaging -->
+<style id="v67-online-members-style">
+  #v67OnlineMembersCard {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v67OnlineMembersCard h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v67-online-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  #v67OnlineList {
+    max-height: 250px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .v67-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .v67-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-left: 5px;
+    flex-shrink: 0;
+  }
+  .v67-dot.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
+  .v67-dot.off { background: #94a3b8; }
+  .v67-msg-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 5px 11px;
+    background: #2563eb;
+    color: #fff;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .v67-refresh-btn {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 4px 10px;
+    background: #fff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #v67DirectMsgModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+  }
+  #v67DirectMsgModal.open { display: flex; }
+  #v67DirectMsgModal .v67-mbox {
+    width: 100%;
+    max-width: 390px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  #v67DirectMsgModal textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 90px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    margin: 10px 0;
+  }
+  body.ad-perm-no-chat #v67OnlineMembersCard {
+    display: none !important;
+  }
+</style>
+
+<div id="v67DirectMsgModal" onclick="if(event.target===this)window.closeV67DirectMsg()">
+  <div class="v67-mbox">
+    <h4 style="margin:0 0 4px;font-size:15px;color:#0f172a;">✉️ إرسال رسالة مباشرة</h4>
+    <div id="v67DirectMsgTarget" style="font-size:12px;color:#64748b;font-weight:700;"></div>
+    <textarea id="v67DirectMsgText" placeholder="اكتب رسالتك للعضو هنا... ستظهر له فوراً داخل محادثة التطبيق."></textarea>
+    <div id="v67DirectMsgStatus" style="font-size:11.5px;color:#059669;font-weight:700;min-height:16px;margin-bottom:6px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="v67-refresh-btn" onclick="window.closeV67DirectMsg()">إغلاق</button>
+      <button type="button" class="v67-msg-btn" id="v67DirectMsgSendBtn" onclick="window.sendV67DirectMsg()">إرسال الرسالة</button>
+    </div>
+  </div>
+</div>
+
+<script id="v67-online-members-script">
+(function() {
+  const ONLINE_WINDOW_MS = 4 * 60 * 1000; // 4 minutes
+  const HEARTBEAT_MS = 2 * 60 * 1000; // every 2 minutes (quota-friendly)
+  let hbTimer = null;
+  let activeTarget = null;
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function safeDocId(s) {
+    return String(s || "").trim().replace(/[^a-zA-Z0-9_\-]/g, "_").slice(0, 64) || "user";
+  }
+
+  function roleLabel(r) {
+    if (r === "distributor") return "موزع";
+    if (r === "wholesale") return "محل مفرق";
+    return "مفرق";
+  }
+
+  function getCurrentMember() {
+    try {
+      const u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null");
+      if (u && (u.name || u.phone || u.email || u.id || u.uid)) return u;
+    } catch (e) {}
+    return null;
+  }
+
+  function getMemberChatUid(u) {
+    try {
+      if (typeof getOrCreateChatUid === "function") return getOrCreateChatUid();
+      const stored = localStorage.getItem("ad_live_chat_uid_v1") || localStorage.getItem("ad_chat_uid");
+      if (stored) return stored;
+    } catch (e) {}
+    return safeDocId(u.uid || u.id || u.phone || u.email || u.name);
+  }
+
+  async function sendPresenceHeartbeat(onlineFlag) {
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    const u = getCurrentMember();
+    if (!u) return;
+    const key = safeDocId(u.uid || u.id || u.phone || u.email || u.name);
+    const chatUid = getMemberChatUid(u);
+    try {
+      await firebase.firestore().collection("online_members").doc(key).set({
+        memberId: key,
+        chatUid: chatUid,
+        name: u.name || "عضو",
+        phone: u.phone || "",
+        email: u.email || "",
+        role: u.requestedRole || "retail",
+        approved: u.approved === true,
+        online: onlineFlag !== false,
+        lastSeen: Date.now()
+      }, { merge: true });
+    } catch (e) {}
+  }
+
+  function startPresenceLoop() {
+    if (hbTimer) return;
+    sendPresenceHeartbeat(true);
+    hbTimer = setInterval(() => {
+      if (document.visibilityState === "visible") sendPresenceHeartbeat(true);
+    }, HEARTBEAT_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") sendPresenceHeartbeat(true);
+    });
+  }
+
+  function timeAgoAr(ts) {
+    const diff = Math.max(0, Date.now() - (Number(ts) || 0));
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return "الآن";
+    if (min < 60) return "منذ " + min + " د";
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return "منذ " + hr + " س";
+    return "منذ " + Math.floor(hr / 24) + " ي";
+  }
+
+  window.refreshV67OnlineMembers = async function() {
+    const box = document.getElementById("v67OnlineList");
+    const badge = document.getElementById("v67OnlineCountBadge");
+    if (!box) return;
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:6px 0;">تعذر الاتصال بقاعدة البيانات.</div>';
+      return;
+    }
+    box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:6px 0;">جاري تحديث القائمة...</div>';
+    try {
+      const snap = await firebase.firestore().collection("online_members").orderBy("lastSeen", "desc").limit(50).get();
+      const now = Date.now();
+      const rows = [];
+      snap.forEach(doc => rows.push(doc.data() || {}));
+      const onlineCount = rows.filter(m => m.online !== false && (now - (Number(m.lastSeen) || 0) <= ONLINE_WINDOW_MS)).length;
+      if (badge) badge.textContent = "🟢 متصل الآن: " + onlineCount;
+      if (!rows.length) {
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:6px 0;">لا يوجد أعضاء مسجّلون متصلون حالياً.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(m => {
+        const isOn = m.online !== false && (now - (Number(m.lastSeen) || 0) <= ONLINE_WINDOW_MS);
+        const chatIdEnc = esc(m.chatUid || m.memberId || "");
+        const nameEnc = esc(m.name || "عضو");
+        const phoneEnc = esc(m.phone || m.email || "");
+        return `<div class="v67-member-row">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="v67-dot ${isOn ? "on" : "off"}"></span>
+            <div>
+              <strong>${nameEnc}</strong>
+              <span style="font-size:10.5px;color:#64748b;">(${roleLabel(m.role)} • ${isOn ? "متصل الآن" : timeAgoAr(m.lastSeen)})</span>
+              ${phoneEnc ? `<div style="font-size:10.5px;color:#94a3b8;" dir="ltr">${phoneEnc}</div>` : ""}
+            </div>
+          </div>
+          <button type="button" class="v67-msg-btn" onclick="window.openV67DirectMsg('${chatIdEnc}','${nameEnc}','${phoneEnc}')">✉️ مراسلة</button>
+        </div>`;
+      }).join("");
+    } catch (e) {
+      box.innerHTML = '<div style="font-size:12px;color:#b91c1c;padding:6px 0;">تعذر تحميل القائمة. تأكد من الاتصال وصلاحيات Firestore.</div>';
+    }
+  };
+
+  window.openV67DirectMsg = function(chatUid, name, phone) {
+    if (!chatUid) return;
+    activeTarget = { chatUid, name, phone };
+    document.getElementById("v67DirectMsgTarget").textContent = "إلى: " + name + (phone ? " (" + phone + ")" : "");
+    document.getElementById("v67DirectMsgText").value = "";
+    document.getElementById("v67DirectMsgStatus").textContent = "";
+    document.getElementById("v67DirectMsgModal")?.classList.add("open");
+    setTimeout(() => document.getElementById("v67DirectMsgText")?.focus(), 80);
+  };
+
+  window.closeV67DirectMsg = function() {
+    document.getElementById("v67DirectMsgModal")?.classList.remove("open");
+  };
+
+  window.sendV67DirectMsg = async function() {
+    if (!activeTarget) return;
+    const inp = document.getElementById("v67DirectMsgText");
+    const btn = document.getElementById("v67DirectMsgSendBtn");
+    const st = document.getElementById("v67DirectMsgStatus");
+    const text = (inp ? inp.value : "").trim();
+    if (!text) return;
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    if (btn) btn.disabled = true;
+    st.textContent = "جاري الإرسال...";
+    const now = Date.now();
+    try {
+      const db = firebase.firestore();
+      const chatRef = db.collection("chats").doc(activeTarget.chatUid);
+      const prevSnap = await chatRef.get();
+      const prev = prevSnap.exists ? (prevSnap.data() || {}) : {};
+      await chatRef.set({
+        chatId: activeTarget.chatUid,
+        name: activeTarget.name || prev.name || "عضو",
+        phone: activeTarget.phone || prev.phone || "",
+        lastMessage: text,
+        lastSender: "admin",
+        updatedAt: now,
+        unreadCustomer: (Number(prev.unreadCustomer) || 0) + 1
+      }, { merge: true });
+      await chatRef.collection("messages").add({
+        sender: "admin",
+        text,
+        ts: now
+      });
+      st.textContent = "✅ تم إرسال الرسالة للعضو بنجاح";
+      if (inp) inp.value = "";
+      setTimeout(() => window.closeV67DirectMsg(), 900);
+    } catch (e) {
+      st.style.color = "#b91c1c";
+      st.textContent = "لم يتم الإرسال. تحقق من الاتصال.";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  function injectV67Card() {
+    const adminPanel = document.getElementById("adminPanel");
+    if (!adminPanel || document.getElementById("v67OnlineMembersCard")) return;
+    const card = document.createElement("div");
+    card.id = "v67OnlineMembersCard";
+    card.innerHTML = `
+      <h4>
+        <span>🟢 الأعضاء المتصلون ومراسلتهم</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span id="v67OnlineCountBadge" class="v67-online-count-badge">🟢 متصل الآن: 0</span>
+          <button type="button" class="v67-refresh-btn" onclick="window.refreshV67OnlineMembers()">↻ تحديث</button>
+        </span>
+      </h4>
+      <div style="font-size:11.5px;color:#64748b;">يعرض الأعضاء المسجّلين النشطين وآخر ظهور لهم، مع إرسال رسالة مباشرة تظهر داخل شات التطبيق لديهم.</div>
+      <div id="v67OnlineList">
+        <div style="font-size:12px;color:#64748b;padding:6px 0;">اضغط "تحديث" لعرض الأعضاء المتصلين.</div>
+      </div>
+    `;
+    const teamCard = document.getElementById("v64TeamChatCard");
+    if (teamCard && teamCard.nextSibling) {
+      teamCard.parentNode.insertBefore(card, teamCard.nextSibling);
+    } else {
+      adminPanel.appendChild(card);
+    }
+    if (typeof isAdmin !== "undefined" && isAdmin) {
+      setTimeout(() => window.refreshV67OnlineMembers(), 400);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(startPresenceLoop, 1500);
+    setTimeout(injectV67Card, 950);
+  });
+  setTimeout(injectV67Card, 2000);
+})();
+</script>
+
+
+<!-- V68: Per-Product Price/Tier Hiding, Out-of-Stock Toggle & Global Show-All SYP/USD -->
+<style id="v68-per-product-controls-style">
+  .v68-out-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 10px;
+    font-weight: 800;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .v68-quick-show-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .v68-quick-show-btn {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+  }
+  .v68-show-syp { background: #0284c7; }
+  .v68-show-usd { background: #16a34a; }
+  #v68ProductControlsCard {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v68ProductControlsCard h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  #v68ProdSearchInput {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    background: #fff;
+    margin-bottom: 10px;
+  }
+  #v68ProdList {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .v68-prod-row {
+    padding: 9px 11px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .v68-prod-title {
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .v68-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    font-size: 11.5px;
+    color: #334155;
+  }
+  .v68-toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .v68-toggles input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  body.ad-perm-no-pricing #v68ProductControlsCard {
+    display: none !important;
+  }
+</style>
+<script id="v68-per-product-controls-script">
+(function() {
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  window.showAllPricesWithCurrency = async function(cur) {
+    if (typeof window.getActiveManagerSession === "function" && window.getActiveManagerSession()) {
+      alert("⚠️ هذا الخيار متاح للمالك فقط.");
+      return;
+    }
+    const nextCur = (cur === "USD") ? "USD" : "SYP";
+    appData.hidePrices = false;
+    appData.currency = nextCur;
+    if (Array.isArray(appData.products)) {
+      appData.products.forEach(p => {
+        if (!p) return;
+        p.hidePrice = false;
+        p.hidePriceRetail = false;
+        p.hidePriceWholesale = false;
+        p.hidePriceDistributor = false;
+      });
+    }
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof window.applyPriceVisibilityMode === "function") window.applyPriceVisibilityMode();
+    if (typeof renderAll === "function") renderAll();
+    if (typeof window.renderV68ProdControls === "function") window.renderV68ProdControls();
+
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        const db = firebase.firestore();
+        await db.collection("store_meta").doc("config").set({
+          hidePrices: false,
+          currency: nextCur,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (typeof showSaveToast === "function") {
+          showSaveToast("✅ تم إظهار كافة الأسعار بـ " + (nextCur === "USD" ? "الدولار ($)" : "الليرة السورية (ل.س)") + " — اضغط حفظ للمنتجات لمزامنة الفردية");
+        }
+      }
+    } catch (e) {}
+  };
+
+  window.toggleV68ProdFlag = async function(prodId, flagKey, checked) {
+    if (typeof window.hasManagerPerm === "function" && !window.hasManagerPerm("pricing")) {
+      alert("⚠️ لا تملك صلاحية تعديل تسعير أو حالة المنتجات.");
+      return;
+    }
+    const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
+    const p = products.find(x => String(x.id) === String(prodId));
+    if (!p) return;
+    p[flagKey] = Boolean(checked);
+    if (flagKey === "outOfStock") {
+      p.stock = checked ? 0 : 1;
+      p.available = !checked;
+    }
+    if (typeof saveLocal === "function") saveLocal();
+    if (typeof renderAll === "function") renderAll();
+
+    const st = document.getElementById("v68ProdStatus");
+    if (st) st.textContent = "جاري حفظ المنتج...";
+    try {
+      if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
+        const docId = String(p.id).replace(/[^a-zA-Z0-9_\-]/g, "_");
+        const patch = { [flagKey]: Boolean(checked), updatedAt: Date.now() };
+        if (flagKey === "outOfStock") {
+          patch.stock = checked ? 0 : 1;
+          patch.available = !checked;
+        }
+        await firebase.firestore().collection("store_products").doc(docId).set(patch, { merge: true });
+      }
+      if (st) st.textContent = "✅ تم حفظ «" + (p.name || "المنتج") + "» في السحابة";
+    } catch (e) {
+      if (st) st.textContent = "تم الحفظ محلياً (تحقق من الاتصال)";
+    }
+    setTimeout(() => { if (st) st.textContent = ""; }, 2800);
+  };
+
+  window.renderV68ProdControls = function() {
+    const box = document.getElementById("v68ProdList");
+    if (!box) return;
+    const q = (document.getElementById("v68ProdSearchInput")?.value || "").trim().toLowerCase();
+    const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
+    const filtered = q
+      ? products.filter(p => p && ((p.name || "") + " " + (p.model || "") + " " + (p.section || "")).toLowerCase().includes(q))
+      : products;
+    const shown = filtered.slice(0, 40);
+    if (!shown.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:6px 0;">لا توجد منتجات مطابقة للبحث.</div>';
+      return;
+    }
+    box.innerHTML = shown.map(p => {
+      const pid = esc(p.id);
+      const out = (p.outOfStock === true || p.stock === 0 || p.available === false);
+      const baseP = parseFloat(p.price) || 0;
+      const wP = parseFloat(p.priceWholesale) || 0;
+      const dP = parseFloat(p.priceDistributor) || 0;
+      return `<div class="v68-prod-row">
+        <div class="v68-prod-title">
+          <span>${esc(p.name || "منتج")} ${out ? '<span class="v68-out-badge">نفدت</span>' : ''}</span>
+          <span style="font-size:11px;color:#64748b;">مفرق: ${baseP} | محل: ${wP || "-"} | موزع: ${dP || "-"}</span>
+        </div>
+        <div class="v68-toggles">
+          <label><input type="checkbox" ${p.hidePrice ? "checked" : ""} onchange="window.toggleV68ProdFlag('${pid}','hidePrice',this.checked)"> إخفاء الكل</label>
+          <label><input type="checkbox" ${p.hidePriceRetail ? "checked" : ""} onchange="window.toggleV68ProdFlag('${pid}','hidePriceRetail',this.checked)"> إخفاء المفرق</label>
+          <label><input type="checkbox" ${p.hidePriceWholesale ? "checked" : ""} onchange="window.toggleV68ProdFlag('${pid}','hidePriceWholesale',this.checked)"> إخفاء المحل</label>
+          <label><input type="checkbox" ${p.hidePriceDistributor ? "checked" : ""} onchange="window.toggleV68ProdFlag('${pid}','hidePriceDistributor',this.checked)"> إخفاء جملة الجملة</label>
+          <label style="color:#b91c1c;"><input type="checkbox" style="accent-color:#dc2626;" ${out ? "checked" : ""} onchange="window.toggleV68ProdFlag('${pid}','outOfStock',this.checked)"> الكمية نفدت</label>
+        </div>
+      </div>`;
+    }).join("") + (filtered.length > 40 ? `<div style="font-size:11px;color:#64748b;text-align:center;padding:4px;">يُعرض أول 40 منتجاً — استخدم البحث للوصول السريع لباقي المنتجات (${filtered.length}).</div>` : "");
+  };
+
+  function injectV68UI() {
+    // 1. Add quick "Show All Prices SYP / USD" buttons inside #v62PriceVisibilityCard
+    const v62 = document.getElementById("v62PriceVisibilityCard");
+    if (v62 && !document.getElementById("v68QuickShowRow")) {
+      const r = document.createElement("div");
+      r.id = "v68QuickShowRow";
+      r.className = "v68-quick-show-row";
+      r.innerHTML = `
+        <button type="button" class="v68-quick-show-btn v68-show-syp" onclick="window.showAllPricesWithCurrency('SYP')">👁️ إظهار كافة الأسعار (ل.س)</button>
+        <button type="button" class="v68-quick-show-btn v68-show-usd" onclick="window.showAllPricesWithCurrency('USD')">👁️ إظهار كافة الأسعار ($)</button>
+      `;
+      v62.appendChild(r);
+    }
+
+    // 2. Add per-product granular controls card
+    const adminPanel = document.getElementById("adminPanel");
+    if (!adminPanel || document.getElementById("v68ProductControlsCard")) return;
+    const card = document.createElement("div");
+    card.id = "v68ProductControlsCard";
+    card.innerHTML = `
+      <h4>🎛️ تحكم فردي لكل مادة (إخفاء الشرائح + نفدت الكمية)</h4>
+      <div style="font-size:11.5px;color:#64748b;margin-bottom:8px;">أخفِ سعر المفرق أو المحل أو جملة الجملة أو السعر بالكامل لأي مادة بمفردها، أو علّمها «الكمية نفدت». يُحفظ كل تغيير مباشرة في السحابة.</div>
+      <input type="text" id="v68ProdSearchInput" placeholder="🔎 ابحث باسم المادة أو الموديل..." oninput="window.renderV68ProdControls()">
+      <div id="v68ProdStatus" style="font-size:11.5px;color:#059669;font-weight:700;min-height:16px;margin-bottom:6px;"></div>
+      <div id="v68ProdList"></div>
+    `;
+    const anchor = document.getElementById("v67OnlineMembersCard") || document.getElementById("v62PriceVisibilityCard");
+    if (anchor && anchor.nextSibling) {
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    } else {
+      adminPanel.appendChild(card);
+    }
+    window.renderV68ProdControls();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectV68UI, 1100);
+  });
+  setTimeout(injectV68UI, 2100);
+})();
+</script>
+
+
+<!-- V69: Clearer, Highlighted Price Pill Styling -->
+<style id="v69-price-highlight-style">
+  .card-price:not(.v63-price-hidden-row),
+  .hps-card-price:not(.v63-price-hidden-row) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    flex-wrap: wrap !important;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    color: #065f46 !important;
+    border: 1px solid #6ee7b7 !important;
+    border-radius: 10px !important;
+    padding: 4px 10px !important;
+    font-size: 14.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.2px !important;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.16) !important;
+    margin-top: 5px !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+  }
+  .hps-card-price:not(.v63-price-hidden-row) {
+    font-size: 13px !important;
+    padding: 3px 8px !important;
+  }
+</style>
 
 </body>
 </html>
