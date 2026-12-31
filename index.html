@@ -1354,7 +1354,7 @@
   .hps-card-placeholder {
     width: 100% !important;
     height: auto !important;
-    aspect-ratio: 4 / 3 !important;
+    aspect-ratio: 1 / 1 !important;
     object-fit: contain !important;
     object-position: center center !important;
     display: block !important;
@@ -2223,8 +2223,16 @@
     </div>
   </div>
 
-  <div class="modal" id="zoomModal" onclick="this.classList.remove('open')">
-    <img id="zoomImg" src="" style="max-width:100%; max-height:85vh; border-radius:12px;">
+  <div class="modal" id="zoomModal" onclick="if(event.target===this||event.target.id==='zoomStage')closeZoom()" style="background:rgba(2,6,23,0.92);padding:0;touch-action:none;overflow:hidden;">
+    <button type="button" onclick="closeZoom()" aria-label="إغلاق" style="position:fixed;top:14px;left:14px;z-index:10005;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);background:rgba(15,23,42,0.75);color:#fff;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>
+    <div id="zoomStage" style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;">
+      <img id="zoomImg" src="" draggable="false" style="max-width:96vw;max-height:84vh;border-radius:12px;background:#fff;object-fit:contain;transform-origin:center center;transition:transform 0.12s ease-out;user-select:none;-webkit-user-select:none;cursor:grab;">
+    </div>
+    <div style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10005;display:inline-flex;align-items:center;gap:8px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 10px;">
+      <button type="button" onclick="zoomStep(-0.5)" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:20px;font-weight:900;cursor:pointer;line-height:1;">−</button>
+      <button type="button" id="zoomResetBtn" onclick="zoomReset()" style="min-width:62px;height:34px;border-radius:999px;border:none;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;font-weight:900;cursor:pointer;padding:0 10px;">100%</button>
+      <button type="button" onclick="zoomStep(0.5)" style="width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:20px;font-weight:900;cursor:pointer;line-height:1;">+</button>
+    </div>
   </div>
 
   <div id="printArea" style="display:none;"></div>
@@ -2501,7 +2509,7 @@
       pendingOrderMessage = null;
     }
 
-    function compressImage(file, maxW = 480, q = 0.64, targetH = 0) {
+    function compressImage(file, maxW = 500, q = 0.64, targetH = 0) {
       return new Promise(res => {
         const r = new FileReader();
         r.onload = e => {
@@ -2714,7 +2722,7 @@
         if (inp.value.trim()) custom[inp.dataset.fname] = inp.value.trim();
       });
       let image = '';
-      if (fileInput.files.length) image = await compressImage(fileInput.files[0], 480, 0.64, 360);
+      if (fileInput.files.length) image = await compressImage(fileInput.files[0], 500, 0.64, 500);
 
       appData.products.unshift({ id: Date.now(), section, name, price, priceWholesale, priceDistributor, custom, image });
       if (document.getElementById('prodPriceWholesale')) document.getElementById('prodPriceWholesale').value = '';
@@ -6535,7 +6543,7 @@ function launchWhatsApp(num) {
 
       const fileInput = document.getElementById('epFile');
       if (fileInput.files && fileInput.files.length) {
-        prod.image = await compressImage(fileInput.files[0], 480, 0.64, 360);
+        prod.image = await compressImage(fileInput.files[0], 500, 0.64, 500);
       } else if (removeImgFlag) {
         prod.image = '';
       }
@@ -11782,7 +11790,7 @@ function launchWhatsApp(num) {
       const dotColor = st.color || '#2b1e38';
       const cardsHtml = items.map(p => {
         const imgHtml = p.image
-          ? `<img class="hps-card-img" src="${escHtml(p.image)}" alt="${escHtml(p.name)}" loading="lazy">`
+          ? `<img class="hps-card-img" src="${escHtml(p.image)}" alt="${escHtml(p.name)}" loading="lazy" style="cursor:zoom-in;" onclick="event.stopPropagation();openZoom(this.src)">`
           : `<div class="hps-card-placeholder">🛍️</div>`;
         return `
           <div class="hps-card" onclick="openSection('${safeSec}')">
@@ -12750,6 +12758,169 @@ function launchWhatsApp(num) {
       renderUsageStats();
     }, 900);
   });
+})();
+</script>
+
+
+<script id="v61-image-zoom-script">
+(function() {
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let isDragging = false;
+  let startX = 0, startY = 0;
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let lastTapTs = 0;
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function applyTransform(smooth) {
+    const img = document.getElementById("zoomImg");
+    const btn = document.getElementById("zoomResetBtn");
+    if (!img) return;
+    if (scale <= 1) { tx = 0; ty = 0; }
+    else {
+      const maxPanX = (window.innerWidth * (scale - 1)) * 0.6;
+      const maxPanY = (window.innerHeight * (scale - 1)) * 0.6;
+      tx = clamp(tx, -maxPanX, maxPanX);
+      ty = clamp(ty, -maxPanY, maxPanY);
+    }
+    img.style.transition = smooth ? "transform 0.16s ease-out" : "none";
+    img.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
+    img.style.cursor = scale > 1 ? (isDragging ? "grabbing" : "grab") : "zoom-in";
+    if (btn) btn.textContent = Math.round(scale * 100) + "%";
+  }
+
+  window.zoomReset = function() {
+    scale = 1; tx = 0; ty = 0;
+    applyTransform(true);
+  };
+
+  window.zoomStep = function(delta) {
+    scale = clamp(scale + delta, 1, 4);
+    applyTransform(true);
+  };
+
+  window.closeZoom = function() {
+    const m = document.getElementById("zoomModal");
+    if (m) m.classList.remove("open");
+    window.zoomReset();
+  };
+
+  window.openZoom = function(src) {
+    const img = document.getElementById("zoomImg");
+    const m = document.getElementById("zoomModal");
+    if (!img || !m || !src) return;
+    img.src = src;
+    window.zoomReset();
+    m.classList.add("open");
+  };
+
+  function getDist(t1, t2) {
+    const dx = t1.clientX - t2.clientX;
+    const dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function bindEvents() {
+    const stage = document.getElementById("zoomStage");
+    const img = document.getElementById("zoomImg");
+    if (!stage || !img || stage._v61Bound) return;
+    stage._v61Bound = true;
+
+    img.addEventListener("dblclick", function(e) {
+      e.preventDefault();
+      scale = scale > 1.2 ? 1 : 2.5;
+      if (scale === 1) { tx = 0; ty = 0; }
+      applyTransform(true);
+    });
+
+    stage.addEventListener("wheel", function(e) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.35 : -0.35;
+      scale = clamp(scale + delta, 1, 4);
+      applyTransform(false);
+    }, { passive: false });
+
+    stage.addEventListener("touchstart", function(e) {
+      if (e.touches.length === 2) {
+        isDragging = false;
+        pinchStartDist = getDist(e.touches[0], e.touches[1]);
+        pinchStartScale = scale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTs < 280 && e.target === img) {
+          scale = scale > 1.2 ? 1 : 2.5;
+          if (scale === 1) { tx = 0; ty = 0; }
+          applyTransform(true);
+          lastTapTs = 0;
+          return;
+        }
+        lastTapTs = now;
+        if (scale > 1) {
+          isDragging = true;
+          startX = e.touches[0].clientX - tx;
+          startY = e.touches[0].clientY - ty;
+        }
+      }
+    }, { passive: true });
+
+    stage.addEventListener("touchmove", function(e) {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = getDist(e.touches[0], e.touches[1]);
+        scale = clamp(pinchStartScale * (dist / pinchStartDist), 1, 4);
+        applyTransform(false);
+      } else if (e.touches.length === 1 && isDragging && scale > 1) {
+        e.preventDefault();
+        tx = e.touches[0].clientX - startX;
+        ty = e.touches[0].clientY - startY;
+        applyTransform(false);
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchend", function(e) {
+      if (e.touches.length < 2) pinchStartDist = 0;
+      if (e.touches.length === 0) isDragging = false;
+      applyTransform(true);
+    }, { passive: true });
+
+    img.addEventListener("mousedown", function(e) {
+      if (scale <= 1) return;
+      e.preventDefault();
+      isDragging = true;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+      applyTransform(false);
+    });
+
+    window.addEventListener("mousemove", function(e) {
+      if (!isDragging) return;
+      tx = e.clientX - startX;
+      ty = e.clientY - startY;
+      applyTransform(false);
+    });
+
+    window.addEventListener("mouseup", function() {
+      if (!isDragging) return;
+      isDragging = false;
+      applyTransform(true);
+    });
+
+    document.addEventListener("keydown", function(e) {
+      const m = document.getElementById("zoomModal");
+      if (!m || !m.classList.contains("open")) return;
+      if (e.key === "Escape") window.closeZoom();
+      else if (e.key === "+" || e.key === "=") window.zoomStep(0.5);
+      else if (e.key === "-") window.zoomStep(-0.5);
+    });
+  }
+
+  window.addEventListener("load", bindEvents);
+  if (document.readyState !== "loading") bindEvents();
 })();
 </script>
 
