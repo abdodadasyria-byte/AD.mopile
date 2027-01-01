@@ -2700,7 +2700,7 @@
       }
       track.innerHTML = appData.slides.map(s => `
         <div class="slide">
-          <button class="del-btn" onclick="deleteSlide(${s.id})">✕</button>
+          <button class="del-btn" onclick="deleteSlide('${String(s.id).replace(/'/g, '')}')">✕</button>
           <span class="slide-tag">${s.tag || 'جديد'}</span>
           <img src="${s.image}" onclick="openZoom('${s.image}')">
           ${s.title ? `<div class="slide-caption">${s.title}</div>` : ''}
@@ -15770,7 +15770,8 @@ function launchWhatsApp(num) {
     v70SuggestionsCard: "tabMembersOps",
     v78ReferralsCard: "tabMembersOps",
     v63ManagersCard: "tabSystemAdmin",
-    v56CloudUsageCard: "tabSystemAdmin"
+    v56CloudUsageCard: "tabSystemAdmin",
+    v82MaintenanceCard: "tabSystemAdmin"
   };
 
   let obs = null;
@@ -17482,6 +17483,336 @@ function launchWhatsApp(num) {
     setTimeout(maybeOpenPromo, 900);
     setTimeout(injectDrawerWaShareBtn, 1600);
   }
+})();
+</script>
+
+
+<!-- V82: Slide Delete Cloud Fix + SW Auto-Update + Maintenance Mode Toggle -->
+<style id="v82-style">
+  #v82MaintenanceCard {
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    background: #fff7ed;
+    border: 1.5px solid #fdba74;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  body.ad-manager-mode #v82MaintenanceCard {
+    display: none !important;
+  }
+  #v82MaintenanceCard h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #9a3412;
+  }
+  #v82AdminMaintBanner {
+    display: none;
+    background: #ea580c;
+    color: #ffffff;
+    text-align: center;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    direction: rtl;
+    position: sticky;
+    top: 0;
+    z-index: 9900;
+  }
+  #v82MaintenanceOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10200;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    direction: rtl;
+  }
+  #v82MaintenanceOverlay.open {
+    display: flex;
+  }
+  .v82-maint-box {
+    max-width: 390px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    padding: 28px 22px 22px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  }
+  .v82-maint-icon {
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    object-fit: cover;
+    margin: 0 auto 14px;
+    display: block;
+    box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35);
+    border: 2px solid rgba(253, 224, 71, 0.7);
+  }
+  .v82-maint-box h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fde047;
+  }
+  .v82-maint-box p {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .v82-maint-admin-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+
+<div id="v82AdminMaintBanner">⚠️ وضع الصيانة مفعّل حالياً (المتجر مخفي عن الزوار) — لإظهاره افتح: 🛡️ المدراء والنظام</div>
+
+<div id="v82MaintenanceOverlay" role="dialog" aria-modal="true" aria-label="المتجر قيد التحديث">
+  <div class="v82-maint-box">
+    <img src="./icon-192.png" alt="شركة علاء الدين" class="v82-maint-icon">
+    <h2>🛠️ المتجر قيد التحديث</h2>
+    <p id="v82MaintOverlayMsg">نعمل حالياً على إضافة تحديثات وتحسينات جديدة لتقديم أفضل تجربة تسوّق. سنعود للعمل بعد قليل!</p>
+    <button type="button" class="v82-maint-admin-btn" onclick="window.openAdminLoginFromMaintV82()">🔑 دخول الإدارة</button>
+  </div>
+</div>
+
+<script id="v82-script">
+(function() {
+  // ---------------------------------------------------------
+  // 1) Fixed deleteSlide: String-safe compare + immediate Firestore delete
+  // ---------------------------------------------------------
+  async function deleteSlideFromCloudV82(slideId) {
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    const db = firebase.firestore();
+    const target = String(slideId || '').trim();
+    if (!target) return;
+    const safeId = target.replace(/[\/\\#?%]+/g, '_').slice(0, 120);
+    try {
+      await db.collection('store_slides').doc(safeId).delete();
+    } catch (e) {}
+    // Also clean any doc whose nested data.id matches target
+    try {
+      const snap = await db.collection('store_slides').get();
+      const dels = [];
+      snap.docs.forEach(doc => {
+        const d = doc.data() || {};
+        const nestedId = d.data && d.data.id !== undefined ? String(d.data.id).trim() : '';
+        if (doc.id === safeId || nestedId === target) {
+          dels.push(doc.ref.delete().catch(() => {}));
+        }
+      });
+      if (dels.length) await Promise.all(dels);
+    } catch (e) {}
+  }
+
+  window.deleteSlide = function(id) {
+    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
+    const target = String(id || '').trim();
+    const doDelete = async () => {
+      if (typeof appData !== 'undefined' && Array.isArray(appData.slides)) {
+        appData.slides = appData.slides.filter(s => s && String(s.id).trim() !== target);
+      }
+      if (typeof slideIndex !== 'undefined') {
+        try { slideIndex = 0; } catch (e) {}
+      }
+      window._adLastLocalEditTs = Date.now();
+      if (typeof saveLocal === 'function') saveLocal();
+      if (typeof renderSlider === 'function') renderSlider();
+      await deleteSlideFromCloudV82(target);
+      if (typeof showSaveToast === 'function') {
+        showSaveToast('🗑️ تم حذف صورة العرض نهائياً من المتجر والسحابة');
+      }
+    };
+    const msg = 'هل أنت متأكد من حذف هذه الصورة من العروض نهائياً؟';
+    if (typeof askDeleteConfirm === 'function') {
+      askDeleteConfirm(msg, doDelete);
+    } else if (confirm(msg)) {
+      doDelete();
+    }
+  };
+
+  // ---------------------------------------------------------
+  // 2) Auto-update Service Worker cleanly (no manual cache clearing!)
+  // ---------------------------------------------------------
+  if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded) return;
+      try {
+        if (sessionStorage.getItem('ad_sw_reloaded_v82') === '1') return;
+        sessionStorage.setItem('ad_sw_reloaded_v82', '1');
+      } catch (e) {}
+      reloaded = true;
+      window.location.reload();
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (reg) {
+          reg.update().catch(() => {});
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                if (typeof showSaveToast === 'function') {
+                  showSaveToast('🔄 تم تنزيل تحديث جديد للتطبيق، جاري التحديث...');
+                }
+              }
+            });
+          });
+        }
+      }).catch(() => {});
+    });
+  }
+
+  // ---------------------------------------------------------
+  // 3) Maintenance Mode (Hide app while deploying updates)
+  // ---------------------------------------------------------
+  let _maintState = { enabled: false, message: 'نعمل حالياً على إضافة تحديثات وتحسينات جديدة لتقديم أفضل تجربة تسوّق. سنعود للعمل بعد قليل!' };
+
+  function applyMaintenanceUI() {
+    const isAdm = (typeof isAdmin !== 'undefined' && Boolean(isAdmin));
+    const overlay = document.getElementById('v82MaintenanceOverlay');
+    const msgEl = document.getElementById('v82MaintOverlayMsg');
+    const admBanner = document.getElementById('v82AdminMaintBanner');
+    const toggleBtn = document.getElementById('v82MaintToggleBtn');
+    const statusEl = document.getElementById('v82MaintStatusText');
+    const msgInp = document.getElementById('v82MaintMsgInput');
+
+    if (msgEl && _maintState.message) msgEl.textContent = _maintState.message;
+    if (msgInp && document.activeElement !== msgInp && _maintState.message) msgInp.value = _maintState.message;
+
+    if (_maintState.enabled && !isAdm) {
+      overlay?.classList.add('open');
+      if (admBanner) admBanner.style.display = 'none';
+    } else {
+      overlay?.classList.remove('open');
+      if (admBanner) admBanner.style.display = (_maintState.enabled && isAdm) ? 'block' : 'none';
+    }
+
+    if (toggleBtn) {
+      if (_maintState.enabled) {
+        toggleBtn.textContent = '✅ إنهاء وضع الصيانة وإظهار التطبيق للزوار';
+        toggleBtn.style.background = '#16a34a';
+      } else {
+        toggleBtn.textContent = '🛠️ إخفاء التطبيق مؤقتاً (تفعيل وضع الصيانة)';
+        toggleBtn.style.background = '#ea580c';
+      }
+    }
+    if (statusEl) {
+      statusEl.textContent = _maintState.enabled
+        ? '🔴 الحالة الآن: التطبيق مخفي عن الزوار (وضع الصيانة مفعّل)'
+        : '🟢 الحالة الآن: التطبيق ظاهر ويعمل بشكل طبيعي';
+      statusEl.style.color = _maintState.enabled ? '#b91c1c' : '#15803d';
+    }
+  }
+
+  window.openAdminLoginFromMaintV82 = function() {
+    document.getElementById('v82MaintenanceOverlay')?.classList.remove('open');
+    if (typeof window.openAdminLogin === 'function') {
+      window.openAdminLogin();
+    } else {
+      const btn = document.querySelector('#adminBtn, .admin-btn, [onclick*="toggleAdmin"], [onclick*="adminLogin"]');
+      if (btn) btn.click();
+    }
+  };
+
+  async function loadMaintenanceFromCloud() {
+    try {
+      const cached = localStorage.getItem('ad_maint_state_v82');
+      if (cached) {
+        const c = JSON.parse(cached);
+        if (typeof c.enabled === 'boolean') _maintState.enabled = c.enabled;
+        if (c.message) _maintState.message = c.message;
+        applyMaintenanceUI();
+      }
+    } catch (e) {}
+
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    try {
+      const doc = await firebase.firestore().collection('store_meta').doc('config').get();
+      if (doc.exists) {
+        const d = doc.data() || {};
+        if (typeof d.maintenanceMode === 'boolean') _maintState.enabled = d.maintenanceMode;
+        if (typeof d.maintenanceMessage === 'string' && d.maintenanceMessage.trim()) {
+          _maintState.message = d.maintenanceMessage.trim();
+        }
+        try { localStorage.setItem('ad_maint_state_v82', JSON.stringify(_maintState)); } catch (e) {}
+        applyMaintenanceUI();
+      }
+    } catch (e) {}
+  }
+
+  window.toggleV82MaintenanceMode = async function() {
+    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
+    const msgInp = document.getElementById('v82MaintMsgInput');
+    const newMsg = (msgInp && msgInp.value.trim()) ? msgInp.value.trim() : _maintState.message;
+    const nextEnabled = !_maintState.enabled;
+
+    _maintState = { enabled: nextEnabled, message: newMsg };
+    try { localStorage.setItem('ad_maint_state_v82', JSON.stringify(_maintState)); } catch (e) {}
+    applyMaintenanceUI();
+
+    if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
+      try {
+        await firebase.firestore().collection('store_meta').doc('config').set({
+          maintenanceMode: nextEnabled,
+          maintenanceMessage: newMsg,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (typeof showSaveToast === 'function') {
+          showSaveToast(nextEnabled ? '🛠️ تم إخفاء التطبيق عن الزوار مؤقتاً' : '✅ تم إظهار التطبيق للزوار مجدداً');
+        }
+      } catch (e) {
+        alert('تم التغيير محلياً، تعذر الحفظ في السحابة: ' + e.message);
+      }
+    }
+  };
+
+  function ensureMaintenanceCard() {
+    const panel = document.getElementById('adminPanel');
+    if (!panel || document.getElementById('v82MaintenanceCard')) return;
+    const card = document.createElement('div');
+    card.id = 'v82MaintenanceCard';
+    card.innerHTML = `
+      <h4>🛠️ وضع الصيانة (إخفاء التطبيق مؤقتاً)</h4>
+      <div id="v82MaintStatusText" style="font-size:12px;font-weight:800;margin-bottom:8px;"></div>
+      <textarea id="v82MaintMsgInput" rows="2" placeholder="الرسالة التي ستظهر للزوار أثناء التحديث..." style="width:100%;padding:8px;border:1px solid #fdba74;border-radius:10px;margin-bottom:8px;font-size:12px;"></textarea>
+      <button type="button" id="v82MaintToggleBtn" onclick="window.toggleV82MaintenanceMode()" style="width:100%;padding:10px 14px;border:none;border-radius:11px;background:#ea580c;color:#fff;font-size:13px;font-weight:900;cursor:pointer;"></button>
+      <div style="font-size:11px;color:#64748b;margin-top:6px;">ملاحظة: أثناء تفعيل وضع الصيانة يبقى المتجر ظاهراً لك كمدير فقط، بينما يرى الزوار شاشة التحديث.</div>
+    `;
+    panel.appendChild(card);
+    applyMaintenanceUI();
+  }
+
+  const initV82 = () => {
+    ensureMaintenanceCard();
+    loadMaintenanceFromCloud();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV82);
+  else initV82();
+  setTimeout(initV82, 700);
+  setTimeout(applyMaintenanceUI, 1800);
+  // Keep admin banner in sync when admin logs in/out
+  setInterval(() => {
+    if (document.getElementById('v82MaintenanceOverlay')) applyMaintenanceUI();
+  }, 2500);
 })();
 </script>
 
