@@ -2233,7 +2233,7 @@
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <button class="btn btn-success" onclick="checkoutWhatsApp()">إرسال واتساب</button>
-        <button type="button" class="btn" style="background:#2b1e38;color:#fff;border:none;" onclick="sendCartOrderViaInAppChat()">💬 إرسال بالمحادثة</button>
+        
         <button class="btn" onclick="checkoutPDF()">تحميل PDF</button>
       </div>
     </div>
@@ -2376,6 +2376,11 @@
       const c = cls || 'card-price';
       const outBadge = (p && (p.outOfStock === true || p.stock === 0 || p.available === false)) ? '<span class="v68-out-badge">نفدت الكمية</span>' : '';
       if (window.canVisitorViewPrices(p)) {
+        const effP = (typeof window.getEffectivePrice === 'function') ? (Number(window.getEffectivePrice(p)) || 0) : (Number(p && p.price) || 0);
+        if (effP <= 0) {
+          const pidZero = String((p && p.id) || '').replace(/'/g, "\\'");
+          return `<div class="${c} v63-price-hidden-row"><span class="v63-hidden-price-lbl">حسب الطلب</span><button type="button" class="v63-ask-price-btn" onclick="event.stopPropagation(); if(window.askBotForProductPrice) window.askBotForProductPrice('${pidZero}');">💬 طلب السعر</button>${outBadge}</div>`;
+        }
         return `<div class="${c}">${window.getDisplayPriceText(p)} ${outBadge}</div>`;
       }
       const pid = String((p && p.id) || '').replace(/'/g, "\\'");
@@ -15549,6 +15554,10 @@ function launchWhatsApp(num) {
 <script id="v72-price-fix-script">
 (function() {
   window.pushSingleProductToCloudV72 = async function(prod) {
+    // V90: Local-first editing! Products, prices & images stay on phone until user clicks 'نشر للسحابة'.
+    if (typeof showSaveToast === 'function') showSaveToast('📱 تم الحفظ على الهاتف (اضغط نشر للسحابة عند الانتهاء)');
+    return;
+    // (original kept dormant below)
     if (!prod) return;
     if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
     try {
@@ -15937,12 +15946,14 @@ function launchWhatsApp(num) {
 </script>
 
 
-<!-- V75: Permanent Deleted Invoices Tombstone Fix -->
+<!-- V89: Cloud-Synced Deleted Invoices Tombstone Fix (Works in Incognito & All Devices) -->
 <script id="v75-invoice-delete-fix">
 (function() {
   const DELETED_KEY = 'ad_deleted_invoice_ids_v1';
+  let _cloudDeletedIds = new Set();
+  let _delLoadedFromCloud = false;
 
-  function loadDeletedSet() {
+  function loadLocalDeletedSet() {
     try {
       const raw = JSON.parse(localStorage.getItem(DELETED_KEY) || '[]');
       return new Set(Array.isArray(raw) ? raw.map(x => String(x || '').trim()).filter(Boolean) : []);
@@ -15951,26 +15962,72 @@ function launchWhatsApp(num) {
     }
   }
 
-  function saveDeletedSet(set) {
+  function getAllDeletedSet() {
+    const combined = loadLocalDeletedSet();
+    _cloudDeletedIds.forEach(id => combined.add(id));
+    return combined;
+  }
+
+  function saveLocalDeletedSet(set) {
     try {
-      // Keep last 5000 IDs so localStorage stays tiny
-      const arr = Array.from(set).slice(-5000);
-      localStorage.setItem(DELETED_KEY, JSON.stringify(arr));
+      localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(set).slice(-5000)));
     } catch (e) {}
   }
 
+  async function pullDeletedIdsFromCloud() {
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    try {
+      const doc = await firebase.firestore().collection('store_meta').doc('config').get();
+      if (doc.exists) {
+        const arr = (doc.data() || {}).deletedInvoiceIds;
+        if (Array.isArray(arr)) {
+          _cloudDeletedIds = new Set(arr.map(x => String(x || '').trim()).filter(Boolean));
+          saveLocalDeletedSet(getAllDeletedSet());
+        }
+      }
+      _delLoadedFromCloud = true;
+    } catch (e) {}
+  }
+
+  async function pushDeletedIdsToCloud(ids) {
+    const clean = (ids || []).map(x => String(x || '').trim()).filter(Boolean);
+    if (!clean.length) return;
+    clean.forEach(id => _cloudDeletedIds.add(id));
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    try {
+      const ref = firebase.firestore().collection('store_meta').doc('config');
+      if (firebase.firestore.FieldValue && firebase.firestore.FieldValue.arrayUnion) {
+        // arrayUnion chunks of 100
+        for (let i = 0; i < clean.length; i += 100) {
+          await ref.set({
+            deletedInvoiceIds: firebase.firestore.FieldValue.arrayUnion(...clean.slice(i, i + 100)),
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+      } else {
+        await ref.set({
+          deletedInvoiceIds: Array.from(getAllDeletedSet()).slice(-5000),
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+    } catch (e) {
+      console.warn('V89 deletedInvoiceIds cloud save error:', e);
+    }
+  }
+
   function markInvoicesDeleted(ids) {
-    const set = loadDeletedSet();
+    const set = getAllDeletedSet();
     (ids || []).forEach(id => {
       const s = String(id || '').trim();
-      if (s) set.add(s);
+      if (s) { set.add(s); _cloudDeletedIds.add(s); }
     });
-    saveDeletedSet(set);
+    saveLocalDeletedSet(set);
+    pushDeletedIdsToCloud(ids);
   }
 
   function filterOutDeletedInvoices() {
     if (typeof appData === 'undefined' || !Array.isArray(appData.invoices)) return;
-    const del = loadDeletedSet();
+    const del = getAllDeletedSet();
     if (del.size === 0) return;
     const before = appData.invoices.length;
     appData.invoices = appData.invoices.filter(inv => inv && !del.has(String(inv.id || '').trim()));
@@ -15998,9 +16055,9 @@ function launchWhatsApp(num) {
     } catch (e) {}
   }
 
-  // Override deleteInvoiceById so deleted ID is permanently blacklisted locally + sent to Sheets
   window.deleteInvoiceById = function(invId, label) {
-    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
+    const isAdm = (typeof isAdmin !== 'undefined' && Boolean(isAdmin)) || document.body.classList.contains('admin-mode');
+    if (!isAdm) return;
     const doDelete = () => {
       markInvoicesDeleted([invId]);
       if (typeof appData !== 'undefined') {
@@ -16010,7 +16067,7 @@ function launchWhatsApp(num) {
       if (typeof renderInvoices === 'function') renderInvoices();
       sendDeleteToSheetsSafe(invId);
       if (typeof showSaveToast === 'function') {
-        showSaveToast('🗑️ تم حذف الفاتورة نهائياً ولن تعود عند التحديث');
+        showSaveToast('🗑️ تم حذف الفاتورة نهائياً من السحابة ولن تعود أبداً');
       }
     };
     const msg = 'هل أنت متأكد من ' + (label || 'حذف') + ' الفاتورة ' + invId + ' نهائياً؟';
@@ -16021,9 +16078,9 @@ function launchWhatsApp(num) {
     }
   };
 
-  // Override clearInvoices so ALL current invoices are blacklisted permanently + deleted from Sheets
   window.clearInvoices = function() {
-    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
+    const isAdm = (typeof isAdmin !== 'undefined' && Boolean(isAdmin)) || document.body.classList.contains('admin-mode');
+    if (!isAdm) return;
     const currentIds = (typeof appData !== 'undefined' && Array.isArray(appData.invoices))
       ? appData.invoices.map(i => i && i.id).filter(Boolean)
       : [];
@@ -16036,26 +16093,26 @@ function launchWhatsApp(num) {
       if (typeof appData !== 'undefined') appData.invoices = [];
       if (typeof saveLocal === 'function') saveLocal();
       if (typeof renderInvoices === 'function') renderInvoices();
-      // Best-effort remote delete (capped to avoid flooding Apps Script)
       const toSend = currentIds.slice(0, 60);
       toSend.forEach((id, idx) => {
         setTimeout(() => sendDeleteToSheetsSafe(id), idx * 120);
       });
       if (typeof showSaveToast === 'function') {
-        showSaveToast('✅ تم مسح ' + currentIds.length + ' فاتورة نهائياً (لن تعود عند التحديث)');
+        showSaveToast('✅ تم حذف ' + currentIds.length + ' فاتورة نهائياً من السحابة');
       }
     };
     if (typeof askDeleteConfirm === 'function') {
-      askDeleteConfirm('مسح جميع الفواتير (' + currentIds.length + ') نهائياً؟ لن تعود للظهور عند التحديث.', doClear);
+      askDeleteConfirm('مسح جميع الفواتير (' + currentIds.length + ') نهائياً؟ لن تعود للظهور حتى في التصفح المخفي.', doClear);
     } else if (confirm('مسح جميع الفواتير (' + currentIds.length + ') نهائياً؟')) {
       doClear();
     }
   };
 
-  // Wrap syncInvoicesFromSheets to ALWAYS strip permanently deleted invoices
+  // ALWAYS pull cloud deletedInvoiceIds BEFORE filtering synced invoices!
   const _origSyncInv = window.syncInvoicesFromSheets;
   if (typeof _origSyncInv === 'function') {
     window.syncInvoicesFromSheets = async function() {
+      await pullDeletedIdsFromCloud();
       const res = await _origSyncInv.apply(this, arguments);
       filterOutDeletedInvoices();
       if (typeof renderInvoices === 'function') renderInvoices();
@@ -16063,7 +16120,6 @@ function launchWhatsApp(num) {
     };
   }
 
-  // Wrap renderInvoices to ensure deleted invoices are never rendered
   const _origRenderInv = window.renderInvoices;
   if (typeof _origRenderInv === 'function') {
     window.renderInvoices = function() {
@@ -16072,20 +16128,25 @@ function launchWhatsApp(num) {
     };
   }
 
-  // Optional admin recovery helper if ever needed
-  window.resetDeletedInvoiceFilter = function() {
+  window.resetDeletedInvoiceFilter = async function() {
+    _cloudDeletedIds = new Set();
     localStorage.removeItem(DELETED_KEY);
+    if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
+      await firebase.firestore().collection('store_meta').doc('config').set({ deletedInvoiceIds: [] }, { merge: true }).catch(() => {});
+    }
     if (typeof window.syncInvoicesFromSheets === 'function') window.syncInvoicesFromSheets(true);
   };
 
-  // Clean immediately on page load
-  filterOutDeletedInvoices();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
+  pullDeletedIdsFromCloud().then(() => {
+    filterOutDeletedInvoices();
+    if (typeof renderInvoices === 'function') renderInvoices();
+  });
+  setTimeout(() => {
+    pullDeletedIdsFromCloud().then(() => {
       filterOutDeletedInvoices();
       if (typeof renderInvoices === 'function') renderInvoices();
     });
-  }
+  }, 1500);
 })();
 </script>
 
@@ -16888,7 +16949,7 @@ function launchWhatsApp(num) {
         sessionStorage.setItem('ad_sw_reloaded_v82', '1');
       } catch (e) {}
       reloaded = true;
-      window.location.reload();
+      // V90: Disabled automatic double-reload; updates apply smoothly on next reopen.
     });
     window.addEventListener('load', () => {
       navigator.serviceWorker.getRegistration().then(reg => {
@@ -17788,6 +17849,262 @@ function launchWhatsApp(num) {
   }, true);
 
   setTimeout(() => { try { updateCartBreakdownUI(); } catch (e) {} }, 600);
+})();
+</script>
+
+
+<!-- V90: Cart Live Qty Currency Fix + Header Avatar Above ☰ + Welcome Offers Strip + Maintenance Sales Button -->
+<style id="v90-consolidated-style">
+  /* Stack member name/avatar pill directly ABOVE the ☰ drawer button cleanly */
+  #v90HeaderUserStack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  #v90HeaderUserStack #headerAuthPillBtn {
+    margin: 0 !important;
+    padding: 3px 8px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #v90HeaderUserStack #headerAuthAvatar {
+    width: 18px !important;
+    height: 18px !important;
+    font-size: 11px !important;
+  }
+
+  /* Mini Offers Slider inside Welcome / Login Gate */
+  #v90WelcomeOffersWrap {
+    width: 100%;
+    height: 118px;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    margin: 0 0 14px;
+    background: #0f172a;
+    border: 1px solid #e2e8f0;
+    display: none;
+  }
+  #v90WelcomeOffersWrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.35s ease;
+  }
+  .v90-offer-badge {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fde047;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .v90-offer-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(15, 23, 42, 0.85));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 12px 8px 5px;
+    text-align: center;
+  }
+
+  /* Sales WhatsApp button inside Maintenance Overlay */
+  .v90-maint-sales-btn {
+    width: 100%;
+    padding: 11px 16px;
+    margin: 0 0 10px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #16a34a, #059669);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+</style>
+
+<script id="v90-consolidated-script">
+(function() {
+  // ---------------------------------------------------------
+  // 1) Fix Cart Currency above Qty 10 (always recalculate live on qty change!)
+  // ---------------------------------------------------------
+  function refreshCartCurrencyAndDiscount() {
+    if (typeof window.renderCartItems === 'function') {
+      try { window.renderCartItems(); } catch (e) {}
+    }
+  }
+
+  const _origStepCartQtyV90 = window.stepCartQty;
+  if (typeof _origStepCartQtyV90 === 'function' && !_origStepCartQtyV90._v90Wrapped) {
+    const w = function(idx, delta) {
+      const r = _origStepCartQtyV90.apply(this, arguments);
+      setTimeout(refreshCartCurrencyAndDiscount, 0);
+      return r;
+    };
+    w._v90Wrapped = true;
+    window.stepCartQty = w;
+  }
+
+  // Catch direct typing inside cart quantity inputs too
+  document.addEventListener('input', function(ev) {
+    const el = ev.target;
+    if (el && el.closest && el.closest('#cartItemsList') && (el.type === 'number' || el.inputMode === 'numeric' || (el.id || '').includes('qty'))) {
+      clearTimeout(el._v90Timer);
+      el._v90Timer = setTimeout(refreshCartCurrencyAndDiscount, 120);
+    }
+  }, true);
+  document.addEventListener('change', function(ev) {
+    const el = ev.target;
+    if (el && el.closest && el.closest('#cartItemsList')) {
+      setTimeout(refreshCartCurrencyAndDiscount, 40);
+    }
+  }, true);
+
+  // Also ensure no stray in-app invoice button exists anywhere inside #cartModal
+  function removeStrayCartChatBtn() {
+    const cm = document.getElementById('cartModal');
+    if (!cm) return;
+    cm.querySelectorAll('button').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if (oc.includes('sendCartOrderViaInAppChat')) b.remove();
+    });
+  }
+
+  // ---------------------------------------------------------
+  // 2) Stack Member Avatar/Name Pill cleanly ABOVE the ☰ Drawer Button
+  // ---------------------------------------------------------
+  function stackMemberAboveMenu() {
+    const authBtn = document.getElementById('headerAuthPillBtn');
+    const menuBtn = Array.from(document.querySelectorAll('header button')).find(b => (b.textContent || '').trim() === '☰');
+    if (!authBtn || !menuBtn || document.getElementById('v90HeaderUserStack')) return;
+    const parent = menuBtn.parentElement;
+    if (!parent) return;
+    const stack = document.createElement('div');
+    stack.id = 'v90HeaderUserStack';
+    parent.insertBefore(stack, menuBtn);
+    stack.appendChild(authBtn);
+    stack.appendChild(menuBtn);
+  }
+
+  // ---------------------------------------------------------
+  // 3) Auto-Sliding Offers Strip inside Welcome / Login Gate
+  // ---------------------------------------------------------
+  let _v90SlideIdx = 0;
+  let _v90SlideTimer = null;
+
+  function hydrateWelcomeOffersStrip() {
+    const gateCard = document.querySelector('#v84WelcomeGate .v84-gate-card');
+    if (!gateCard) return;
+    const slides = (typeof appData !== 'undefined' && Array.isArray(appData.slides))
+      ? appData.slides.filter(s => s && s.image)
+      : [];
+
+    let wrap = document.getElementById('v90WelcomeOffersWrap');
+    if (!slides.length) {
+      if (wrap) wrap.style.display = 'none';
+      return;
+    }
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'v90WelcomeOffersWrap';
+      wrap.innerHTML = '<span class="v90-offer-badge">🔥 آخر العروض</span><img id="v90OfferImg" alt="عرض"><div id="v90OfferCap" class="v90-offer-caption"></div>';
+      const pEl = gateCard.querySelector('p');
+      if (pEl && pEl.nextSibling) gateCard.insertBefore(wrap, pEl.nextSibling);
+      else gateCard.appendChild(wrap);
+    }
+    wrap.style.display = 'block';
+
+    const showSlide = () => {
+      const curSlides = (typeof appData !== 'undefined' && Array.isArray(appData.slides))
+        ? appData.slides.filter(s => s && s.image)
+        : [];
+      if (!curSlides.length) return;
+      _v90SlideIdx = _v90SlideIdx % curSlides.length;
+      const s = curSlides[_v90SlideIdx];
+      const img = document.getElementById('v90OfferImg');
+      const cap = document.getElementById('v90OfferCap');
+      if (img) img.src = s.image;
+      if (cap) {
+        cap.textContent = s.title || s.tag || '';
+        cap.style.display = cap.textContent ? 'block' : 'none';
+      }
+      _v90SlideIdx = (_v90SlideIdx + 1) % curSlides.length;
+    };
+
+    showSlide();
+    if (!_v90SlideTimer) {
+      _v90SlideTimer = setInterval(() => {
+        const gate = document.getElementById('v84WelcomeGate');
+        if (gate && gate.classList.contains('open')) showSlide();
+      }, 3200);
+    }
+  }
+
+  // ---------------------------------------------------------
+  // 4) Working '💬 مراسلة قسم المبيعات' Button inside Maintenance Overlay
+  // ---------------------------------------------------------
+  window.contactSalesFromMaintV90 = function() {
+    const msg = 'مرحباً قسم المبيعات، أتواصل معكم من تطبيق متجر شركة علاء الدين.';
+    if (typeof window.openWhatsAppDirectory === 'function') {
+      try { window.openWhatsAppDirectory(msg); return; } catch (e) {}
+    }
+    const list = (typeof appData !== 'undefined' && Array.isArray(appData.whatsappContacts)) ? appData.whatsappContacts : [];
+    const first = list.find(c => c && (c.number || c.phone));
+    if (first) {
+      const digits = String(first.number || first.phone).replace(/[^\d]/g, '');
+      if (digits) {
+        window.open('https://wa.me/' + digits + '?text=' + encodeURIComponent(msg), '_blank');
+        return;
+      }
+    }
+    alert('رقم المبيعات غير متاح حالياً، يرجى المحاولة بعد قليل.');
+  };
+
+  function injectMaintSalesBtn() {
+    const box = document.querySelector('#v82MaintenanceOverlay .v82-maint-box');
+    if (!box || document.getElementById('v90MaintSalesBtn')) return;
+    const admBtn = box.querySelector('.v82-maint-admin-btn');
+    const b = document.createElement('button');
+    b.id = 'v90MaintSalesBtn';
+    b.type = 'button';
+    b.className = 'v90-maint-sales-btn';
+    b.textContent = '💬 مراسلة قسم المبيعات';
+    b.onclick = window.contactSalesFromMaintV90;
+    if (admBtn) box.insertBefore(b, admBtn);
+    else box.appendChild(b);
+  }
+
+  const initV90 = () => {
+    removeStrayCartChatBtn();
+    stackMemberAboveMenu();
+    hydrateWelcomeOffersStrip();
+    injectMaintSalesBtn();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV90);
+  else initV90();
+  setTimeout(initV90, 700);
+  setTimeout(initV90, 1800);
+  setTimeout(hydrateWelcomeOffersStrip, 3200);
 })();
 </script>
 
