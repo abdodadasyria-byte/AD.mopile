@@ -15727,6 +15727,7 @@ function launchWhatsApp(num) {
 <script id="v73-admin-organizer-script">
 (function() {
   const CARD_TO_PANE = {
+    v87QuickPricesToggleCard: "tabPricesCtrl",
     v62PriceVisibilityCard: "tabPricesCtrl",
     v64CurrencyCard: "tabPricesCtrl",
     v68ProductControlsCard: "tabPricesCtrl",
@@ -16913,9 +16914,15 @@ function launchWhatsApp(num) {
   // 3) Maintenance Mode (Hide app while deploying updates)
   // ---------------------------------------------------------
   let _maintState = { enabled: false, message: 'نعمل حالياً على إضافة تحديثات وتحسينات جديدة لتقديم أفضل تجربة تسوّق. سنعود للعمل بعد قليل!' };
+  let _lastMaintToggleTs = 0;
+  let _maintUnsub = null;
+
+  function isOwnerAdminNow() {
+    return (typeof isAdmin !== 'undefined' && Boolean(isAdmin)) || document.body.classList.contains('admin-mode');
+  }
 
   function applyMaintenanceUI() {
-    const isAdm = (typeof isAdmin !== 'undefined' && Boolean(isAdmin)) || document.body.classList.contains('admin-mode');
+    const isAdm = isOwnerAdminNow();
     const overlay = document.getElementById('v82MaintenanceOverlay');
     const msgEl = document.getElementById('v82MaintOverlayMsg');
     const admBanner = document.getElementById('v82AdminMaintBanner');
@@ -16952,7 +16959,6 @@ function launchWhatsApp(num) {
   }
 
   window.openAdminLoginFromMaintV82 = async function() {
-    // Trigger the REAL owner login directly (NOT WhatsApp / generic selector!)
     if (typeof handleBrandTap === 'function') {
       try {
         brandTapCount = 4;
@@ -16960,14 +16966,13 @@ function launchWhatsApp(num) {
       } catch (e) {
         alert('تعذر فتح تسجيل دخول الإدارة: ' + (e && e.message ? e.message : ''));
       }
-      // Refresh overlay state: stays hidden if owner logged in, stays closed ONLY for admin
-      setTimeout(applyMaintenanceUI, 150);
+      setTimeout(applyMaintenanceUI, 200);
     } else {
       alert('لم يتم العثور على نافذة دخول المالك.');
     }
   };
 
-  async function loadMaintenanceFromCloud() {
+  function subscribeMaintenanceFromCloud() {
     try {
       const cached = localStorage.getItem('ad_maint_state_v82');
       if (cached) {
@@ -16978,10 +16983,13 @@ function launchWhatsApp(num) {
       }
     } catch (e) {}
 
+    if (_maintUnsub) return;
     if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
     try {
-      const doc = await firebase.firestore().collection('store_meta').doc('config').get();
-      if (doc.exists) {
+      _maintUnsub = firebase.firestore().collection('store_meta').doc('config').onSnapshot(doc => {
+        if (!doc.exists) return;
+        // Don't let an older snapshot clobber a toggle the owner just made
+        if (Date.now() - _lastMaintToggleTs < 4000) return;
         const d = doc.data() || {};
         if (typeof d.maintenanceMode === 'boolean') _maintState.enabled = d.maintenanceMode;
         if (typeof d.maintenanceMessage === 'string' && d.maintenanceMessage.trim()) {
@@ -16989,32 +16997,52 @@ function launchWhatsApp(num) {
         }
         try { localStorage.setItem('ad_maint_state_v82', JSON.stringify(_maintState)); } catch (e) {}
         applyMaintenanceUI();
-      }
+      }, err => {
+        console.warn('V86 maintenance snapshot error:', err);
+      });
     } catch (e) {}
   }
 
   window.toggleV82MaintenanceMode = async function() {
-    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
+    const fb = document.getElementById('v82MaintSaveFeedback');
+    if (!isOwnerAdminNow()) {
+      if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '⚠️ هذا الخيار متاح للمالك فقط.'; }
+      return;
+    }
     const msgInp = document.getElementById('v82MaintMsgInput');
     const newMsg = (msgInp && msgInp.value.trim()) ? msgInp.value.trim() : _maintState.message;
     const nextEnabled = !_maintState.enabled;
 
+    _lastMaintToggleTs = Date.now();
     _maintState = { enabled: nextEnabled, message: newMsg };
     try { localStorage.setItem('ad_maint_state_v82', JSON.stringify(_maintState)); } catch (e) {}
     applyMaintenanceUI();
 
-    if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
-      try {
-        await firebase.firestore().collection('store_meta').doc('config').set({
-          maintenanceMode: nextEnabled,
-          maintenanceMessage: newMsg,
-          updatedAt: Date.now()
-        }, { merge: true });
-        if (typeof showSaveToast === 'function') {
-          showSaveToast(nextEnabled ? '🛠️ تم إخفاء التطبيق عن الزوار مؤقتاً' : '✅ تم إظهار التطبيق للزوار مجدداً');
-        }
-      } catch (e) {
-        alert('تم التغيير محلياً، تعذر الحفظ في السحابة: ' + e.message);
+    if (fb) { fb.style.color = '#0369a1'; fb.textContent = '⏳ جاري الحفظ في السحابة...'; }
+
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) {
+      if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '❌ تعذر الاتصال بـ Firebase! تحقق من الإنترنت.'; }
+      return;
+    }
+    try {
+      await firebase.firestore().collection('store_meta').doc('config').set({
+        maintenanceMode: nextEnabled,
+        maintenanceMessage: newMsg,
+        updatedAt: Date.now()
+      }, { merge: true });
+      if (fb) {
+        fb.style.color = '#15803d';
+        fb.textContent = nextEnabled
+          ? '✅ تم الحفظ في السحابة وإخفاء التطبيق عن الزوار فوراً'
+          : '✅ تم الحفظ في السحابة وإظهار التطبيق للزوار';
+      }
+      if (typeof showSaveToast === 'function') {
+        showSaveToast(nextEnabled ? '🛠️ تم إخفاء التطبيق عن الزوار' : '✅ تم إظهار التطبيق للزوار');
+      }
+    } catch (e) {
+      if (fb) {
+        fb.style.color = '#b91c1c';
+        fb.textContent = '❌ فشل الحفظ في السحابة: ' + (e && e.message ? e.message : 'خطأ غير معروف');
       }
     }
   };
@@ -17029,7 +17057,8 @@ function launchWhatsApp(num) {
       <div id="v82MaintStatusText" style="font-size:12px;font-weight:800;margin-bottom:8px;"></div>
       <textarea id="v82MaintMsgInput" rows="2" placeholder="الرسالة التي ستظهر للزوار أثناء التحديث..." style="width:100%;padding:8px;border:1px solid #fdba74;border-radius:10px;margin-bottom:8px;font-size:12px;"></textarea>
       <button type="button" id="v82MaintToggleBtn" onclick="window.toggleV82MaintenanceMode()" style="width:100%;padding:10px 14px;border:none;border-radius:11px;background:#ea580c;color:#fff;font-size:13px;font-weight:900;cursor:pointer;"></button>
-      <div style="font-size:11px;color:#64748b;margin-top:6px;">ملاحظة: أثناء تفعيل وضع الصيانة يبقى المتجر ظاهراً لك كمدير فقط، بينما يرى الزوار شاشة التحديث.</div>
+      <div id="v82MaintSaveFeedback" style="font-size:11.5px;font-weight:800;margin-top:6px;min-height:16px;"></div>
+      <div style="font-size:11px;color:#64748b;margin-top:4px;">ملاحظة: أثناء تفعيل وضع الصيانة يبقى المتجر ظاهراً لك كمدير فقط، بينما يرى الزوار شاشة التحديث.</div>
     `;
     panel.appendChild(card);
     applyMaintenanceUI();
@@ -17037,13 +17066,12 @@ function launchWhatsApp(num) {
 
   const initV82 = () => {
     ensureMaintenanceCard();
-    loadMaintenanceFromCloud();
+    subscribeMaintenanceFromCloud();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV82);
   else initV82();
-  setTimeout(initV82, 700);
-  setTimeout(applyMaintenanceUI, 1800);
-  // Keep admin banner in sync when admin logs in/out
+  setTimeout(initV82, 800);
+  setTimeout(subscribeMaintenanceFromCloud, 2000);
   setInterval(() => {
     if (document.getElementById('v82MaintenanceOverlay')) applyMaintenanceUI();
   }, 2500);
@@ -17311,6 +17339,455 @@ function launchWhatsApp(num) {
       setTimeout(afterMemberLogoutV85, 180);
     }
   }, true);
+})();
+</script>
+
+
+<!-- V87: Dedicated One-Tap Hide/Show ALL Prices Button with Instant Real-Time Cloud Save -->
+<style id="v87-prices-toggle-style">
+  #v87QuickPricesToggleCard {
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v87QuickPricesToggleCard h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  #v87PricesToggleBtn {
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    transition: transform 0.12s ease;
+  }
+  #v87PricesToggleBtn:active { transform: scale(0.98); }
+</style>
+
+<script id="v87-prices-toggle-script">
+(function() {
+  let _lastPriceToggleTs = 0;
+  let _priceMetaUnsub = null;
+
+  function isAdminOrMgr() {
+    return (typeof isAdmin !== 'undefined' && Boolean(isAdmin)) || document.body.classList.contains('admin-mode');
+  }
+
+  function updateV87UI() {
+    const isHidden = Boolean(typeof appData !== 'undefined' && appData && appData.hidePrices);
+    const statusEl = document.getElementById('v87PricesStatusText');
+    const btn = document.getElementById('v87PricesToggleBtn');
+    if (statusEl) {
+      statusEl.textContent = isHidden
+        ? '🔴 الحالة الآن: جميع الأسعار مخفية عن الزوار'
+        : '🟢 الحالة الآن: جميع الأسعار ظاهرة للزوار';
+      statusEl.style.color = isHidden ? '#b91c1c' : '#15803d';
+    }
+    if (btn) {
+      if (isHidden) {
+        btn.textContent = '👁️ إظهار جميع الأسعار للزوار الآن';
+        btn.style.background = 'linear-gradient(135deg, #059669, #16a34a)';
+      } else {
+        btn.textContent = '🙈 إخفاء جميع الأسعار عن الزوار الآن';
+        btn.style.background = 'linear-gradient(135deg, #dc2626, #ea580c)';
+      }
+    }
+  }
+
+  function applyGlobalPriceVisibilityV87() {
+    if (typeof window.applyPriceVisibilityMode === 'function') window.applyPriceVisibilityMode();
+    if (typeof window.updateV72PriceDiagBanner === 'function') window.updateV72PriceDiagBanner();
+    if (typeof window.renderAll === 'function') {
+      try { window.renderAll(); } catch (e) {}
+    }
+    if (typeof window.renderHomePreviewShowcase === 'function') {
+      try { window.renderHomePreviewShowcase(); } catch (e) {}
+    }
+    updateV87UI();
+  }
+
+  window.toggleAllPricesInstantV87 = async function() {
+    const fb = document.getElementById('v87PricesSaveFeedback');
+    if (!isAdminOrMgr()) {
+      if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '⚠️ هذا الخيار للإدارة فقط.'; }
+      return;
+    }
+    if (typeof appData === 'undefined') return;
+    const nextHidden = !Boolean(appData.hidePrices);
+    _lastPriceToggleTs = Date.now();
+    window._adLastLocalEditTs = Date.now();
+    appData.hidePrices = nextHidden;
+
+    if (typeof saveLocal === 'function') saveLocal();
+    applyGlobalPriceVisibilityV87();
+
+    if (fb) { fb.style.color = '#0369a1'; fb.textContent = '⏳ جاري الحفظ في السحابة...'; }
+
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) {
+      if (fb) { fb.style.color = '#b91c1c'; fb.textContent = '❌ تعذر الاتصال بـ Firebase! تحقق من الإنترنت.'; }
+      return;
+    }
+    try {
+      await firebase.firestore().collection('store_meta').doc('config').set({
+        hidePrices: nextHidden,
+        updatedAt: Date.now()
+      }, { merge: true });
+      if (fb) {
+        fb.style.color = '#15803d';
+        fb.textContent = nextHidden
+          ? '✅ تم الحفظ في السحابة وإخفاء جميع الأسعار فوراً'
+          : '✅ تم الحفظ في السحابة وإظهار جميع الأسعار فوراً';
+      }
+      if (typeof showSaveToast === 'function') {
+        showSaveToast(nextHidden ? '🙈 تم إخفاء جميع الأسعار في السحابة فوراً' : '👁️ تم إظهار جميع الأسعار في السحابة فوراً');
+      }
+    } catch (e) {
+      if (fb) {
+        fb.style.color = '#b91c1c';
+        fb.textContent = '❌ فشل الحفظ في السحابة: ' + (e && e.message ? e.message : 'خطأ غير معروف');
+      }
+    }
+  };
+
+  function subscribeHidePricesCloud() {
+    if (_priceMetaUnsub) return;
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    try {
+      _priceMetaUnsub = firebase.firestore().collection('store_meta').doc('config').onSnapshot(doc => {
+        if (!doc.exists || typeof appData === 'undefined') return;
+        if (Date.now() - _lastPriceToggleTs < 4000) return;
+        const d = doc.data() || {};
+        if (typeof d.hidePrices === 'boolean' && appData.hidePrices !== d.hidePrices) {
+          appData.hidePrices = d.hidePrices;
+          applyGlobalPriceVisibilityV87();
+        } else {
+          updateV87UI();
+        }
+      }, () => {});
+    } catch (e) {}
+  }
+
+  function ensureQuickToggleCard() {
+    const panel = document.getElementById('adminPanel');
+    if (!panel || document.getElementById('v87QuickPricesToggleCard')) return;
+    const card = document.createElement('div');
+    card.id = 'v87QuickPricesToggleCard';
+    card.innerHTML = `
+      <h4>⚡ التحكم السريع بإظهار / إخفاء جميع الأسعار</h4>
+      <div id="v87PricesStatusText" style="font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
+      <button type="button" id="v87PricesToggleBtn" onclick="window.toggleAllPricesInstantV87()"></button>
+      <div id="v87PricesSaveFeedback" style="font-size:11.5px;font-weight:800;margin-top:6px;min-height:16px;"></div>
+    `;
+    const pane = document.getElementById('tabPricesCtrl');
+    if (pane) pane.insertBefore(card, pane.firstChild);
+    else panel.appendChild(card);
+    updateV87UI();
+  }
+
+  const initV87 = () => {
+    ensureQuickToggleCard();
+    subscribeHidePricesCloud();
+    updateV87UI();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV87);
+  else initV87();
+  setTimeout(initV87, 800);
+  setTimeout(initV87, 2000);
+})();
+</script>
+
+
+<!-- V88: Active-Currency Cart/Invoice + 3-Line Discount Breakdown + Instant Single-Field Cloud Save -->
+<style id="v88-cart-breakdown-style">
+  #v88CartBreakdownBox {
+    margin: 8px 0 6px;
+    padding: 9px 11px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    font-size: 12.5px;
+    direction: rtl;
+  }
+  .v88-bd-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0;
+    color: #334155;
+    font-weight: 700;
+  }
+  .v88-bd-disc { color: #16a34a; }
+  .v88-bd-final {
+    border-top: 1px dashed #94a3b8;
+    margin-top: 4px;
+    padding-top: 5px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+</style>
+
+<script id="v88-invoice-and-instant-save-script">
+(function() {
+  function getActiveCur() {
+    if (typeof window.getActiveCurrency === 'function') return window.getActiveCurrency();
+    return (typeof appData !== 'undefined' && appData && appData.currency === 'USD') ? 'USD' : 'SYP';
+  }
+
+  function getCurLabel(cur) {
+    return cur === 'USD' ? '$' : 'ل.س';
+  }
+
+  function convertToActiveCur(rawAmount) {
+    const n = Number(rawAmount) || 0;
+    if (n <= 0) return 0;
+    const cur = getActiveCur();
+    if (cur === 'USD') return Math.round(n * 100) / 100;
+    const rate = Number(typeof appData !== 'undefined' && appData && appData.usdRate ? appData.usdRate : 1) || 1;
+    const roundStep = Number(typeof appData !== 'undefined' && appData && appData.sypRounding ? appData.sypRounding : 1) || 1;
+    const syp = n * rate;
+    return roundStep > 0 ? Math.round(syp / roundStep) * roundStep : Math.round(syp);
+  }
+
+  function fmtCur(amount, cur) {
+    const c = cur || getActiveCur();
+    const num = Number(amount) || 0;
+    return (c === 'USD'
+      ? num.toLocaleString('en-US', { maximumFractionDigits: 2 })
+      : Math.round(num).toLocaleString('en-US')) + ' ' + getCurLabel(c);
+  }
+
+  function calcCartBreakdownV88() {
+    const items = (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart : [];
+    const cur = getActiveCur();
+    const qd = (typeof appData !== 'undefined' && appData && appData.qtyDiscount) ? appData.qtyDiscount : {};
+    const qdOn = Boolean(qd.enabled) && Number(qd.minQty) > 0 && Number(qd.percent) > 0;
+    const qdMin = Number(qd.minQty) || 0;
+    const qdPct = Math.min(95, Math.max(0, Number(qd.percent) || 0));
+
+    let rawTotal = 0;
+    let finalTotal = 0;
+    let anyDisc = false;
+
+    const lineItems = items.map(it => {
+      const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+      // Use exact active display currency price!
+      const prod = (typeof appData !== 'undefined' && Array.isArray(appData.products))
+        ? appData.products.find(p => String(p.id) === String(it.id))
+        : null;
+      const baseUnit = prod && typeof window.getEffectivePrice === 'function'
+        ? Number(window.getEffectivePrice(prod)) || 0
+        : (Number(it.price) || 0);
+      const dispUnit = convertToActiveCur(baseUnit);
+      const rawSub = dispUnit * qty;
+      const hasDisc = qdOn && qty >= qdMin && rawSub > 0;
+      const sub = hasDisc ? (cur === 'USD' ? Math.round(rawSub * (1 - qdPct / 100) * 100) / 100 : Math.round(rawSub * (1 - qdPct / 100))) : rawSub;
+      if (hasDisc) anyDisc = true;
+      rawTotal += rawSub;
+      finalTotal += sub;
+      return {
+        id: it.id,
+        name: it.name || it.title || 'منتج',
+        qty,
+        unitPrice: dispUnit,
+        rawSub,
+        sub,
+        hasDisc
+      };
+    });
+
+    const discountAmount = Math.max(0, Math.round((rawTotal - finalTotal) * 100) / 100);
+    return { cur, curLabel: getCurLabel(cur), lineItems, rawTotal, discountAmount, finalTotal, anyDisc, qdPct };
+  }
+
+  // Render clean 3-line breakdown inside #cartModal in active currency
+  function updateCartBreakdownUI() {
+    const totalEl = document.getElementById('cartTotal');
+    if (!totalEl) return;
+    const bd = calcCartBreakdownV88();
+    const curLabel = bd.curLabel;
+
+    // Update each line subtotal in cart to active currency
+    bd.lineItems.forEach((li, idx) => {
+      const subEl = document.getElementById('cart_sub_' + idx);
+      if (subEl) {
+        if (li.hasDisc) {
+          subEl.innerHTML = `<span style="display:block;font-size:10.5px;color:#94a3b8;text-decoration:line-through;">${fmtCur(li.rawSub, bd.cur)}</span><b style="font-size:12.5px;color:#16a34a;">${fmtCur(li.sub, bd.cur)}</b>`;
+        } else {
+          subEl.textContent = fmtCur(li.sub, bd.cur);
+        }
+      }
+    });
+
+    let box = document.getElementById('v88CartBreakdownBox');
+    if (!bd.lineItems.length) {
+      if (box) box.remove();
+      totalEl.textContent = '0 ' + curLabel;
+      return;
+    }
+
+    if (bd.anyDisc && bd.discountAmount > 0) {
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'v88CartBreakdownBox';
+        const anchor = totalEl.closest('div') || totalEl.parentElement;
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(box, anchor);
+        }
+      }
+      box.innerHTML = `
+        <div class="v88-bd-row"><span>قيمة الفاتورة (قبل الحسم):</span><span>${fmtCur(bd.rawTotal, bd.cur)}</span></div>
+        <div class="v88-bd-row v88-bd-disc"><span>الحسم (${bd.qdPct}%):</span><span>- ${fmtCur(bd.discountAmount, bd.cur)}</span></div>
+        <div class="v88-bd-row v88-bd-final"><span>المجموع النهائي:</span><span>${fmtCur(bd.finalTotal, bd.cur)}</span></div>
+      `;
+    } else if (box) {
+      box.remove();
+    }
+
+    totalEl.textContent = fmtCur(bd.finalTotal, bd.cur);
+  }
+
+  // Wrap renderCartItems to always apply active currency + 3-line breakdown
+  const _origRenderCartItemsV88 = window.renderCartItems;
+  if (typeof _origRenderCartItemsV88 === 'function' && !_origRenderCartItemsV88._v88Wrapped) {
+    const w = function() {
+      const r = _origRenderCartItemsV88.apply(this, arguments);
+      try { updateCartBreakdownUI(); } catch (e) {}
+      return r;
+    };
+    w._v88Wrapped = true;
+    window.renderCartItems = w;
+  }
+
+  // Override recordInvoice so stored invoice ALWAYS matches the active currency & discount breakdown
+  const _origRecordInvV88 = window.recordInvoice;
+  if (typeof _origRecordInvV88 === 'function' && !_origRecordInvV88._v88Wrapped) {
+    const w = function() {
+      const inv = _origRecordInvV88.apply(this, arguments);
+      if (inv) {
+        const bd = calcCartBreakdownV88();
+        inv.currency = bd.cur;
+        inv.currencyLabel = bd.curLabel;
+        inv.subtotalBeforeDiscount = bd.rawTotal;
+        inv.discountAmount = bd.discountAmount;
+        inv.discountPercent = bd.anyDisc ? bd.qdPct : 0;
+        inv.total = bd.finalTotal;
+        inv.items = bd.lineItems.map(li => ({
+          id: li.id,
+          name: li.name,
+          qty: li.qty,
+          price: li.unitPrice,
+          rawSub: li.rawSub,
+          sub: li.sub
+        }));
+        if (typeof saveLocal === 'function') saveLocal();
+      }
+      return inv;
+    };
+    w._v88Wrapped = true;
+    window.recordInvoice = w;
+  }
+
+  // Also format WhatsApp & in-app checkout invoice messages with exact active currency & 3-line breakdown
+  window.buildInvoiceSummaryTextV88 = function(inv) {
+    const bd = inv && inv.currency ? {
+      cur: inv.currency,
+      curLabel: getCurLabel(inv.currency),
+      rawTotal: Number(inv.subtotalBeforeDiscount || inv.total || 0),
+      discountAmount: Number(inv.discountAmount || 0),
+      finalTotal: Number(inv.total || 0),
+      anyDisc: Number(inv.discountAmount || 0) > 0,
+      qdPct: Number(inv.discountPercent || 0)
+    } : calcCartBreakdownV88();
+
+    const lines = [];
+    if (bd.anyDisc && bd.discountAmount > 0) {
+      lines.push('قيمة الفاتورة (قبل الحسم): ' + fmtCur(bd.rawTotal, bd.cur));
+      lines.push('الحسم (' + (bd.qdPct || '') + '%): - ' + fmtCur(bd.discountAmount, bd.cur));
+      lines.push('المجموع النهائي: ' + fmtCur(bd.finalTotal, bd.cur));
+    } else if (bd.finalTotal > 0) {
+      lines.push('المجموع النهائي: ' + fmtCur(bd.finalTotal, bd.cur));
+    }
+    return lines.join('\n');
+  };
+
+  // Patch checkoutWhatsApp message cleanly
+  const _origWaV88 = window.checkoutWhatsApp;
+  if (typeof _origWaV88 === 'function' && !_origWaV88._v88Wrapped) {
+    const w = function() {
+      if (typeof cart === 'undefined' || !cart.length) return alert('السلة فارغة');
+      if (typeof validateCustomerFields === 'function' && !validateCustomerFields()) return;
+      const bd = calcCartBreakdownV88();
+      const inv = window.recordInvoice();
+      if (!inv) return alert('السلة فارغة');
+      let msg = '*طلب جديد - شركة علاء الدين*\n' +
+        'فاتورة: ' + inv.id + '\n' +
+        'الزبون: ' + inv.customer + '\n' +
+        'الهاتف: ' + inv.phone + '\n' +
+        'العملة: ' + (bd.cur === 'USD' ? 'دولار ($)' : 'ليرة سورية (ل.س)') + '\n' +
+        '----------\n';
+      bd.lineItems.forEach(i => {
+        msg += '• ' + i.name + ' | العدد: ' + i.qty + ' | السعر: ' + fmtCur(i.unitPrice, bd.cur) + ' | الإجمالي: ' + fmtCur(i.sub, bd.cur) + '\n';
+      });
+      msg += '----------\n';
+      if (bd.anyDisc && bd.discountAmount > 0) {
+        msg += 'قيمة الفاتورة (قبل الحسم): ' + fmtCur(bd.rawTotal, bd.cur) + '\n';
+        msg += 'الحسم (' + bd.qdPct + '%): - ' + fmtCur(bd.discountAmount, bd.cur) + '\n';
+      }
+      msg += 'المجموع النهائي: ' + fmtCur(bd.finalTotal, bd.cur);
+      cart = [];
+      if (typeof updateCartBadge === 'function') updateCartBadge();
+      if (typeof closeCart === 'function') closeCart();
+      if (typeof openWhatsAppDirectory === 'function') openWhatsAppDirectory(msg);
+    };
+    w._v88Wrapped = true;
+    window.checkoutWhatsApp = w;
+  }
+
+  // ---------------------------------------------------------
+  // Instant Single-Field Cloud Save Helper (1 lightweight write per change!)
+  // ---------------------------------------------------------
+  window.saveConfigFieldInstantV88 = async function(patchObj) {
+    if (!patchObj || typeof patchObj !== 'object') return;
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
+    try {
+      const payload = Object.assign({}, patchObj, { updatedAt: Date.now() });
+      await firebase.firestore().collection('store_meta').doc('config').set(payload, { merge: true });
+      if (typeof showSaveToast === 'function') {
+        showSaveToast('✅ تم الحفظ اللحظي في السحابة');
+      }
+    } catch (e) {
+      console.warn('V88 instant config save error:', e);
+    }
+  };
+
+  // Auto-hook currency / exchange rate / bot / qtyDiscount saves inside admin panel
+  document.addEventListener('click', function(ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!btn) return;
+    const id = btn.id || '';
+    if (id === 'v64BtnSYP' || id === 'v64BtnUSD') {
+      setTimeout(() => {
+        if (typeof appData !== 'undefined') {
+          window.saveConfigFieldInstantV88({ currency: appData.currency, usdRate: appData.usdRate, sypRounding: appData.sypRounding });
+          try { updateCartBreakdownUI(); } catch (e) {}
+        }
+      }, 150);
+    }
+  }, true);
+
+  setTimeout(() => { try { updateCartBreakdownUI(); } catch (e) {} }, 600);
 })();
 </script>
 
