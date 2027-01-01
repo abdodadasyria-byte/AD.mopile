@@ -1371,7 +1371,7 @@
   <meta property="og:locale" content="ar_SY">
   <meta property="og:site_name" content="متجر شركة علاء الدين">
   <meta property="og:title" content="متجر شركة علاء الدين">
-  <meta property="og:description" content="تسوّق أحدث المنتجات والعروض — سجّل عضويتك الآن برقم موبايل سوري وشارك رابطك لتكسب تذكرة حسم 10% لمدة شهر!">
+  <meta property="og:description" content="تسوّق أحدث المنتجات والعروض من متجر شركة علاء الدين.">
   <meta property="og:url" content="https://abdodadasyria-byte.github.io/AD.mopile/">
   <meta property="og:image" content="https://abdodadasyria-byte.github.io/AD.mopile/icon-512.png">
   <meta property="og:image:secure_url" content="https://abdodadasyria-byte.github.io/AD.mopile/icon-512.png">
@@ -1380,7 +1380,7 @@
   <meta property="og:image:height" content="512">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="متجر شركة علاء الدين">
-  <meta name="twitter:description" content="تسوّق أحدث المنتجات والعروض — سجّل عضويتك الآن وشارك رابطك لتحصل على تذكرة حسم 10%!">
+  <meta name="twitter:description" content="تسوّق أحدث المنتجات والعروض من متجر شركة علاء الدين.">
   <meta name="twitter:image" content="https://abdodadasyria-byte.github.io/AD.mopile/icon-512.png">
 </head>
 <body>
@@ -2400,6 +2400,8 @@
 
     async function init() {
       try {
+        // V83: Firestore is the single source of truth; skip stale data.json if cloud meta already exists
+        if (window._adStoreMetaLoadedFromCloud) { renderAll(); return; }
         const res = await fetch('data.json?v=' + Date.now());
         if (res.ok) {
           normalizeData(await res.json());
@@ -9794,7 +9796,7 @@ function launchWhatsApp(num) {
             </select>
             <div id="authRoleHint" style="font-size:11px;color:#b45309;display:none;line-height:1.45;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;"></div>
           </div>
-          <input type="tel" id="authPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الموبايل السوري 09XXXXXXXX (إجباري)">
+          <input type="tel" id="authPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (إجباري لمحل مفرق والموزع)">
           <input type="text" id="authAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
           <div class="auth-loc-box">
             <span id="authLocStatus">📍 لم يتم تحديد الموقع بعد</span>
@@ -9819,7 +9821,7 @@ function launchWhatsApp(num) {
           <div style="font-weight:800;color:#92400e;margin-bottom:8px;line-height:1.5;">⏳ حسابك بانتظار موافقة وتفعيل الإدارة. يمكنك التواصل مباشرةً مع قسم المبيعات لتسريع التفعيل:</div>
           <button type="button" onclick="contactSalesForActivation()" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📲 تواصل مع قسم المبيعات للتفعيل</button>
         </div>
-        <input type="tel" id="profPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الموبايل السوري 09XXXXXXXX (إجباري)">
+        <input type="tel" id="profPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (إجباري لمحل مفرق والموزع)">
         <input type="text" id="profAreaInput" class="auth-input" placeholder="المنطقة / العنوان (اختياري)">
         <div class="auth-loc-box">
           <span id="profLocStatus">📍 لم يتم تحديد الموقع</span>
@@ -10007,66 +10009,29 @@ function launchWhatsApp(num) {
           msgEl.textContent = "يرجى اختيار الصفة (مفرق / محل مفرق / موزع).";
           return;
         }
-        const rawPhone = (document.getElementById("authPhoneInput")?.value || "").trim();
-        const normPhone = (typeof window.normalizeSyrianPhoneV78 === "function")
-          ? window.normalizeSyrianPhoneV78(rawPhone)
-          : "";
-        if (!normPhone) {
-          msgEl.textContent = "يرجى إدخال رقم موبايل سوري صحيح يبدأ بـ 09 (10 أرقام) حصراً من داخل سوريا.";
-          return;
-        }
-        const deviceId = (typeof window.getAladdinDeviceIdV78 === "function") ? window.getAladdinDeviceIdV78() : "";
-        if (localStorage.getItem("ad_has_registered_v1")) {
-          msgEl.textContent = "تم تسجيل عضوية مسبقاً من هذا الجهاز. لا يمكن إنشاء أكثر من عضوية على نفس الجهاز.";
+        const phone = (document.getElementById("authPhoneInput")?.value || "").trim();
+        const needsApproval = (requestedRole === "wholesale" || requestedRole === "distributor");
+        if (needsApproval && !phone) {
+          msgEl.textContent = "رقم الهاتف إجباري لطلبات محل مفرق والموزع لتفعيل الحساب والتواصل.";
           return;
         }
         if (snap.exists) {
           msgEl.textContent = "هذا الاسم مسجّل مسبقًا، جرّب «تسجيل الدخول» أو اختر اسمًا آخر.";
           return;
         }
-        // Duplicate phone check in Firestore
-        try {
-          const dupPhone = await db.collection("customers").where("phone", "==", normPhone).limit(1).get();
-          if (!dupPhone.empty) {
-            msgEl.textContent = "رقم الهاتف هذا مسجّل مسبقًا لعضوية أخرى.";
-            return;
-          }
-        } catch (e) {}
-        // Duplicate device check in Firestore
-        if (deviceId) {
-          try {
-            const dupDev = await db.collection("customers").where("deviceId", "==", deviceId).limit(1).get();
-            if (!dupDev.empty) {
-              msgEl.textContent = "تم تسجيل عضوية مسبقًا من هذا الجهاز. لا يمكن تسجيل عضويتين من نفس الجهاز.";
-              return;
-            }
-          } catch (e) {}
-        }
-        const phone = normPhone;
-        const needsApproval = (requestedRole === "wholesale" || requestedRole === "distributor");
         const area = (document.getElementById("authAreaInput")?.value || "").trim();
         const roleLabels = { retail: "مفرق", wholesale: "محل مفرق", distributor: "موزع" };
         const roleLabel = roleLabels[requestedRole] || "مفرق";
-        const myRefCode = (typeof window.makeAladdinRefCodeV78 === "function") ? window.makeAladdinRefCodeV78(userKey) : userKey;
-        const pendingRefCode = (typeof window.getPendingRefCodeV78 === "function") ? window.getPendingRefCodeV78() : "";
         const profile = {
           userKey, name, passHash, phone, area,
           requestedRole,
           roleLabel,
           approved: !needsApproval,
           location: pendingLocation || null,
-          deviceId: deviceId || "",
-          refCode: myRefCode,
-          referredByCode: (pendingRefCode && pendingRefCode !== myRefCode) ? pendingRefCode : "",
-          referralDiscountUntil: 0,
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
         await ref.set(profile);
-        try { localStorage.setItem("ad_has_registered_v1", phone); } catch (e) {}
-        if (profile.referredByCode && typeof window.recordReferralV78 === "function") {
-          window.recordReferralV78(profile).catch(() => {});
-        }
         setSavedUser(Object.assign({}, profile, { passHash: undefined }));
         if (needsApproval) {
           const alertText = "🆕 طلب حساب " + roleLabel + " (بانتظار التفعيل)\nالاسم: " + name + "\nالهاتف: " + phone + (area ? "\nالمنطقة: " + area : "");
@@ -15768,7 +15733,6 @@ function launchWhatsApp(num) {
     v67OnlineMembersCard: "tabMembersOps",
     v70PassResetCard: "tabMembersOps",
     v70SuggestionsCard: "tabMembersOps",
-    v78ReferralsCard: "tabMembersOps",
     v63ManagersCard: "tabSystemAdmin",
     v56CloudUsageCard: "tabSystemAdmin",
     v82MaintenanceCard: "tabSystemAdmin"
@@ -16714,641 +16678,20 @@ function launchWhatsApp(num) {
 </script>
 
 
-<!-- V78: Referral System (Retail 10% for 30 days, Syrian Phone Only, 1 Account/Device, Telegram Alerts) -->
-<style id="v78-referral-style">
-  #v78RefBanner {
-    display: none;
-    background: linear-gradient(135deg, #059669, #10b981);
-    color: #fff;
-    text-align: center;
-    padding: 7px 12px;
-    font-size: 12px;
-    font-weight: 800;
-    direction: rtl;
-    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
-  }
-  #v78ReferralsCard {
-    margin: 0 0 12px;
-    padding: 14px 16px;
-    background: #f0fdf4;
-    border: 1.5px solid #86efac;
-    border-radius: 14px;
-    direction: rtl;
-    text-align: right;
-  }
-  #v78ReferralsCard h4 {
-    margin: 0 0 8px;
-    font-size: 14px;
-    font-weight: 900;
-    color: #166534;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .v78-ref-item {
-    background: #fff;
-    border: 1px solid #bbf7d0;
-    border-radius: 10px;
-    padding: 9px 11px;
-    margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.55;
-  }
-  .v78-ref-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: 7px;
-  }
-  .v78-btn {
-    border: none;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .v78-btn-ok { background: #16a34a; color: #fff; }
-  .v78-btn-no { background: #fee2e2; color: #b91c1c; }
-  .v78-btn-ref { background: #0ea5e9; color: #fff; }
-  #v78DrawerRefBox {
-    margin: 6px 0;
-    padding: 8px 10px;
-    background: #ecfdf5;
-    border: 1px solid #6ee7b7;
-    border-radius: 10px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #065f46;
-    text-align: center;
-  }
-</style>
-
-<script id="v78-referral-script">
-(function() {
-  const PENDING_REF_KEY = 'ad_pending_ref_v1';
-  const DEVICE_ID_KEY = 'ad_device_id_v1';
-  const DEFAULT_STORE_URL = 'https://abdodadasyria-byte.github.io/AD.mopile/';
-  const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-
-  let _activeRefDiscountUntil = 0;
-
-  // Capture ?ref=CODE from URL immediately on load
-  try {
-    const params = new URLSearchParams(window.location.search || '');
-    const refParam = (params.get('ref') || '').trim().toUpperCase();
-    if (refParam && /^AD-[A-Z0-9_-]{3,24}$/.test(refParam)) {
-      localStorage.setItem(PENDING_REF_KEY, refParam);
-    }
-  } catch (e) {}
-
-  window.getPendingRefCodeV78 = function() {
-    try { return (localStorage.getItem(PENDING_REF_KEY) || '').trim().toUpperCase(); } catch (e) { return ''; }
-  };
-
-  window.getAladdinDeviceIdV78 = function() {
-    try {
-      let id = localStorage.getItem(DEVICE_ID_KEY);
-      if (!id) {
-        const rand = (window.crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
-        id = 'dev_' + rand;
-        localStorage.setItem(DEVICE_ID_KEY, id);
-      }
-      return id;
-    } catch (e) {
-      return '';
-    }
-  };
-
-  // Strictly validate & normalize Syrian mobile number to 09XXXXXXXX
-  window.normalizeSyrianPhoneV78 = function(raw) {
-    if (!raw) return '';
-    let s = String(raw)
-      .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
-      .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
-      .replace(/[^\d+]/g, '');
-    if (s.startsWith('+963')) s = '0' + s.slice(4);
-    else if (s.startsWith('00963')) s = '0' + s.slice(5);
-    else if (s.startsWith('963')) s = '0' + s.slice(3);
-    else if (s.startsWith('9') && s.length === 9) s = '0' + s;
-    return /^09\d{8}$/.test(s) ? s : '';
-  };
-
-  window.makeAladdinRefCodeV78 = function(userKey) {
-    const raw = String(userKey || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    let h = 0;
-    for (let i = 0; i < raw.length; i++) {
-      h = ((h << 5) - h) + raw.charCodeAt(i);
-      h |= 0;
-    }
-    const tag = Math.abs(h).toString(36).toUpperCase().padStart(5, '0').slice(0, 6);
-    return 'AD-' + tag;
-  };
-
-  function getLoggedInUserSafe() {
-    try {
-      const raw = localStorage.getItem('ad_cust_user_v1') || localStorage.getItem('ad_saved_user');
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
-  }
-
-  function hasActiveRetailReferralDiscount() {
-    const tier = (typeof window.getActivePriceTier === 'function') ? window.getActivePriceTier() : 'retail';
-    if (tier !== 'retail') return false;
-    return _activeRefDiscountUntil > Date.now();
-  }
-
-  // Refresh current member's referralDiscountUntil from Firestore
-  async function syncMyReferralStatus() {
-    const u = getLoggedInUserSafe();
-    if (!u || !u.userKey) {
-      _activeRefDiscountUntil = 0;
-      updateRefBanner();
-      return;
-    }
-    _activeRefDiscountUntil = Number(u.referralDiscountUntil || 0);
-    if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
-      try {
-        const doc = await firebase.firestore().collection('customers').doc(u.userKey).get();
-        if (doc.exists) {
-          const data = doc.data() || {};
-          _activeRefDiscountUntil = Number(data.referralDiscountUntil || 0);
-          // Ensure member has a refCode saved in Firestore
-          if (!data.refCode) {
-            const rc = window.makeAladdinRefCodeV78(u.userKey);
-            await doc.ref.set({ refCode: rc }, { merge: true }).catch(() => {});
-            u.refCode = rc;
-          } else {
-            u.refCode = data.refCode;
-          }
-          u.referralDiscountUntil = _activeRefDiscountUntil;
-          try { localStorage.setItem('ad_cust_user_v1', JSON.stringify(u)); } catch (e) {}
-        }
-      } catch (e) {}
-    }
-    updateRefBanner();
-    injectDrawerRefCode();
-    if (typeof window.renderAll === 'function') {
-      try { window.renderAll(); } catch (e) {}
-    }
-  }
-
-  function updateRefBanner() {
-    let banner = document.getElementById('v78RefBanner');
-    if (hasActiveRetailReferralDiscount()) {
-      if (!banner) {
-        banner = document.createElement('div');
-        banner.id = 'v78RefBanner';
-        const header = document.querySelector('header');
-        if (header && header.parentElement) {
-          header.parentElement.insertBefore(banner, header.nextSibling);
-        } else {
-          document.body.prepend(banner);
-        }
-      }
-      const d = new Date(_activeRefDiscountUntil).toLocaleDateString('ar-SY');
-      banner.textContent = '🎉 لديك حسم إحالة 10% (مفرق) فعّال على جميع المنتجات حتى ' + d;
-      banner.style.display = 'block';
-    } else if (banner) {
-      banner.style.display = 'none';
-    }
-  }
-
-  // Record referral in Firestore + send instant Telegram alert
-  window.recordReferralV78 = async function(newProfile) {
-    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
-    const db = firebase.firestore();
-    const refCode = newProfile.referredByCode;
-    if (!refCode) return;
-
-    let referrerKey = '';
-    let referrerName = 'كود: ' + refCode;
-    try {
-      const q = await db.collection('customers').where('refCode', '==', refCode).limit(1).get();
-      if (!q.empty) {
-        const rd = q.docs[0].data() || {};
-        referrerKey = rd.userKey || q.docs[0].id;
-        referrerName = rd.name || referrerKey;
-      }
-    } catch (e) {}
-
-    // Prevent self-referral
-    if (referrerKey && referrerKey === newProfile.userKey) return;
-
-    await db.collection('referrals').add({
-      refCode,
-      referrerKey,
-      referrerName,
-      newUserKey: newProfile.userKey,
-      newUserName: newProfile.name,
-      newPhone: newProfile.phone,
-      role: newProfile.requestedRole,
-      status: 'pending',
-      ts: Date.now()
-    });
-
-    try { localStorage.removeItem(PENDING_REF_KEY); } catch (e) {}
-
-    if (typeof window.sendTelegramStoreAlert === 'function') {
-      window.sendTelegramStoreAlert(
-        '🎁 تسجيل عضو جديد عبر إحالة!\n' +
-        'الداعي: ' + referrerName + ' (' + refCode + ')\n' +
-        'العضو الجديد: ' + newProfile.name + '\n' +
-        'الهاتف (سوري): ' + newProfile.phone + '\n' +
-        'الفئة: ' + (newProfile.roleLabel || 'مفرق') + '\n' +
-        'لتفعيل حسم 10% (لمدة شهر للمفرق) افتح: الأعضاء والطلبات ← الإحالات'
-      ).catch(() => {});
-    }
-  };
-
-  // Wrap getEffectivePrice to apply 10% discount ONLY for retail tier with active referral reward
-  const _origGetEffV78 = window.getEffectivePrice;
-  if (typeof _origGetEffV78 === 'function' && !_origGetEffV78._v78Wrapped) {
-    const wrapped = function(p) {
-      const base = _origGetEffV78.apply(this, arguments);
-      if (base > 0 && hasActiveRetailReferralDiscount()) {
-        return Math.round(base * 0.9 * 100) / 100;
-      }
-      return base;
-    };
-    wrapped._v78Wrapped = true;
-    window.getEffectivePrice = wrapped;
-  }
-
-  // Upgrade shareAladdinApp to include logged-in member's personal referral link
-  const _origShareV78 = window.shareAladdinApp;
-  window.shareAladdinApp = async function() {
-    const u = getLoggedInUserSafe();
-    let refCode = '';
-    if (u && u.userKey) {
-      refCode = u.refCode || window.makeAladdinRefCodeV78(u.userKey);
-    }
-    const baseUrl = "https://abdodadasyria-byte.github.io/AD.mopile/";
-    const shareUrl = refCode ? (baseUrl + '?ref=' + encodeURIComponent(refCode)) : baseUrl;
-        const shareMsg = refCode
-      ? 'سجّل عضويتك في متجر شركة علاء الدين عبر رابطي الخاص واستمتع بأحدث المنتجات والعروض (التسجيل برقم موبايل سوري):'
-      : 'تسوّق من متجر شركة علاء الدين — أسعار مميزة وتحديث مستمر للمنتجات والعروض:';
-    const fullText = shareMsg + '\n\n' + shareUrl + '\n';
-
-    if (navigator.share) {
-      try {
-        // Put URL cleanly on its own line inside text (without trailing colon glued to URL)
-        await navigator.share({ title: 'متجر شركة علاء الدين', text: fullText });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    // Fallback: open WhatsApp directly with clickable link (or copy link)
-    try {
-      window.open('https://wa.me/?text=' + encodeURIComponent(fullText), '_blank');
-    } catch (e) {}
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      if (typeof showSaveToast === 'function') {
-        showSaveToast('✅ تم فتح المشاركة ونسخ الرابط القابل للضغط');
-      }
-    } catch (e) {}
-  };
-
-  function injectDrawerRefCode() {
-    const drawer = document.querySelector('.side-drawer, #sideDrawer, #appSideDrawer');
-    if (!drawer) return;
-    const u = getLoggedInUserSafe();
-    let box = document.getElementById('v78DrawerRefBox');
-    if (!u || !u.userKey) {
-      if (box) box.remove();
-      return;
-    }
-    const code = u.refCode || window.makeAladdinRefCodeV78(u.userKey);
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'v78DrawerRefBox';
-      const shareBtn = document.getElementById('v77DrawerShareBtn');
-      if (shareBtn && shareBtn.parentElement) {
-        shareBtn.parentElement.insertBefore(box, shareBtn);
-      } else {
-        drawer.appendChild(box);
-      }
-    }
-    const activeTxt = hasActiveRetailReferralDiscount()
-      ? '<br><span style="color:#059669;">🎉 حسم 10% فعّال حتى ' + new Date(_activeRefDiscountUntil).toLocaleDateString('ar-SY') + '</span>'
-      : '<br><span style="color:#475569;font-size:10.5px;">شارك الرابط لتحصل على حسم 10% لمدة شهر (مفرق)</span>';
-    box.innerHTML = '🎁 كود الإحالة الخاص بك: <strong style="direction:ltr;display:inline-block;">' + code + '</strong>' + activeTxt;
-  }
-
-  // Admin panel card: Manage referrals & approve 30-day 10% retail reward
-  function ensureAdminReferralsCard() {
-    const panel = document.getElementById('adminPanel');
-    if (!panel || document.getElementById('v78ReferralsCard')) return;
-    const card = document.createElement('div');
-    card.id = 'v78ReferralsCard';
-    card.innerHTML = `
-      <h4>
-        <span>🎁 نظام الإحالات وحسم 10% (مفرق فقط)</span>
-        <button type="button" class="v78-btn v78-btn-ref" onclick="window.refreshV78Referrals()">🔄 تحديث</button>
-      </h4>
-      <div style="font-size:11.5px;color:#475569;margin-bottom:6px;">عند الموافقة على إحالة، يُفعّل حسم <strong>10% لمدة 30 يوماً</strong> لحساب الداعي (فئة مفرق فقط) تلقائياً ويُرسل إشعار على تلجرام.</div>
-      <div id="v78RefList"><div style="font-size:11.5px;color:#64748b;">اضغط «تحديث» لعرض الإحالات.</div></div>
-    `;
-    panel.appendChild(card);
-  }
-
-  window.refreshV78Referrals = async function() {
-    const box = document.getElementById('v78RefList');
-    if (!box || typeof firebase === 'undefined' || !firebase.firestore) return;
-    box.innerHTML = '<div style="font-size:11.5px;color:#64748b;">جاري التحميل...</div>';
-    try {
-      const snap = await firebase.firestore().collection('referrals').orderBy('ts', 'desc').limit(30).get();
-      if (snap.empty) {
-        box.innerHTML = '<div style="font-size:11.5px;color:#64748b;">لا توجد إحالات مسجلة حالياً.</div>';
-        return;
-      }
-      box.innerHTML = snap.docs.map(doc => {
-        const d = doc.data() || {};
-        const dt = d.ts ? new Date(d.ts).toLocaleString('ar-SY') : '';
-        const isPending = d.status === 'pending';
-        const statusBadge = isPending
-          ? '<span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">بانتظار الموافقة</span>'
-          : (d.status === 'rewarded'
-              ? '<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">✅ تم تفعيل الحسم</span>'
-              : '<span style="background:#fee2e2;color:#b91c1c;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">مرفوض</span>');
-        return `<div class="v78-ref-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <strong>الداعي: ${String(d.referrerName || d.refCode || '—')}</strong>
-            ${statusBadge}
-          </div>
-          <div>العضو الجديد: <strong>${String(d.newUserName || '')}</strong> • هاتف: <span dir="ltr">${String(d.newPhone || '')}</span></div>
-          <div style="font-size:10.5px;color:#64748b;">${dt}</div>
-          ${isPending ? `<div class="v78-ref-actions">
-            <button type="button" class="v78-btn v78-btn-ok" onclick="window.approveV78Referral('${doc.id}', '${String(d.referrerKey || '').replace(/'/g, '')}', '${String(d.referrerName || '').replace(/'/g, '')}', '${String(d.newUserName || '').replace(/'/g, '')}')">✅ تفعيل حسم 10% لمدة شهر</button>
-            <button type="button" class="v78-btn v78-btn-no" onclick="window.rejectV78Referral('${doc.id}')">رفض</button>
-          </div>` : ''}
-        </div>`;
-      }).join('');
-    } catch (e) {
-      box.innerHTML = '<div style="font-size:11.5px;color:#b91c1c;">تعذر تحميل الإحالات.</div>';
-    }
-  };
-
-  window.approveV78Referral = async function(refDocId, referrerKey, referrerName, newUserName) {
-    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
-    if (!referrerKey) {
-      alert('لم يتم العثور على حساب الداعي. تأكد من كود الإحالة.');
-      return;
-    }
-    const db = firebase.firestore();
-    try {
-      const custRef = db.collection('customers').doc(referrerKey);
-      const custSnap = await custRef.get();
-      const curUntil = (custSnap.exists && Number(custSnap.data().referralDiscountUntil || 0)) || 0;
-      const newUntil = Math.max(Date.now(), curUntil) + THIRTY_DAYS_MS;
-      await custRef.set({ referralDiscountUntil: newUntil }, { merge: true });
-      await db.collection('referrals').doc(refDocId).set({ status: 'rewarded', rewardedAt: Date.now() }, { merge: true });
-      if (typeof window.sendTelegramStoreAlert === 'function') {
-        window.sendTelegramStoreAlert(
-          '✅ تم تفعيل حسم إحالة 10% (مفرق فقط)\n' +
-          'للمستفيد: ' + referrerName + '\n' +
-          'بسبب دعوة: ' + newUserName + '\n' +
-          'فعّال حتى: ' + new Date(newUntil).toLocaleDateString('ar-SY')
-        ).catch(() => {});
-      }
-      if (typeof showSaveToast === 'function') showSaveToast('✅ تم تفعيل حسم 10% لمدة 30 يوماً');
-      window.refreshV78Referrals();
-    } catch (e) {
-      alert('تعذر تفعيل الحسم: ' + e.message);
-    }
-  };
-
-  window.rejectV78Referral = async function(refDocId) {
-    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
-    try {
-      await firebase.firestore().collection('referrals').doc(refDocId).set({ status: 'rejected' }, { merge: true });
-      window.refreshV78Referrals();
-    } catch (e) {}
-  };
-
-  // Init
-  const initV78 = () => {
-    ensureAdminReferralsCard();
-    syncMyReferralStatus();
-    injectDrawerRefCode();
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV78);
-  else initV78();
-  setTimeout(initV78, 900);
-  setTimeout(initV78, 2200);
-})();
-</script>
 
 
-<!-- V79: Startup Referral Promo Popup + Disable Desktop Shortcut / Install Banners -->
-<style id="v79-promo-and-hide-install-style">
-  /* Permanently hide desktop shortcut & PWA install banners */
+
+<!-- Install / Desktop Shortcut Banner Blocker (Referral Promo Removed) -->
+<style id="v83-hide-install-style">
   #pwaShortcutBanner,
   #pwaInstallBanner {
     display: none !important;
     visibility: hidden !important;
     pointer-events: none !important;
   }
-
-  /* Polished Startup Referral Announcement Popup */
-  #v79PromoModal {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.68);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 10080;
-    padding: 18px;
-    direction: rtl;
-    animation: v79FadeIn 0.22s ease;
-  }
-  #v79PromoModal.open {
-    display: flex;
-  }
-  @keyframes v79FadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  .v79-promo-card {
-    position: relative;
-    width: 100%;
-    max-width: 390px;
-    background: #ffffff;
-    border-radius: 22px;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
-    text-align: center;
-    animation: v79PopUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes v79PopUp {
-    from { transform: scale(0.9) translateY(14px); opacity: 0; }
-    to { transform: scale(1) translateY(0); opacity: 1; }
-  }
-  .v79-promo-hero {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
-    color: #ffffff;
-    padding: 24px 18px 20px;
-    position: relative;
-  }
-  .v79-promo-close {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    width: 30px;
-    height: 30px;
-    border: none;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-    font-size: 18px;
-    font-weight: 800;
-    cursor: pointer;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .v79-promo-badge {
-    display: inline-block;
-    background: linear-gradient(135deg, #facc15, #f59e0b);
-    color: #0f172a;
-    font-size: 11.5px;
-    font-weight: 900;
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
-  }
-  .v79-promo-percent {
-    font-size: 46px;
-    font-weight: 900;
-    line-height: 1.05;
-    color: #fde047;
-    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    margin: 2px 0 4px;
-  }
-  .v79-promo-hero h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 900;
-    line-height: 1.4;
-  }
-  .v79-promo-body {
-    padding: 16px 18px 18px;
-  }
-  .v79-promo-desc {
-    margin: 0 0 12px;
-    font-size: 13px;
-    line-height: 1.65;
-    color: #334155;
-    font-weight: 600;
-  }
-  .v79-promo-points {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 12px;
-    padding: 10px 12px;
-    text-align: right;
-    font-size: 12px;
-    font-weight: 700;
-    color: #166534;
-    line-height: 1.75;
-    margin-bottom: 14px;
-  }
-  .v79-promo-share-btn {
-    width: 100%;
-    padding: 12px 16px;
-    border: none;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #059669, #10b981);
-    color: #ffffff;
-    font-size: 14.5px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
-    margin-bottom: 8px;
-  }
-  .v79-promo-skip-btn {
-    width: 100%;
-    padding: 9px 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #f8fafc;
-    color: #475569;
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .v79-promo-hide-today {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    font-size: 11.5px;
-    color: #64748b;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .v79-promo-hide-today input {
-    margin: 0 !important;
-    width: auto !important;
-  }
 </style>
-
-<div id="v79PromoModal" role="dialog" aria-modal="true" aria-label="عرض خاص" onclick="if(event.target===this)window.closeV79PromoModal()">
-  <div class="v79-promo-card">
-    <div class="v79-promo-hero">
-      <button type="button" class="v79-promo-close" onclick="window.closeV79PromoModal()" aria-label="إغلاق">×</button>
-      <div class="v79-promo-badge">🎁 هدية متجر شركة علاء الدين</div>
-      <div class="v79-promo-percent">10%</div>
-      <h3>تذكرة حسم على جميع المنتجات!</h3>
-    </div>
-    <div class="v79-promo-body">
-      <p class="v79-promo-desc">
-        شارك رابط التطبيق مع أصدقائك، واحصل على <strong>تذكرة حسم تصل إلى 10% على جميع المنتجات</strong> لمدة شهر كامل فور تسجيل صديقك وتفعيل العضوية.
-      </p>
-      <div class="v79-promo-points">
-        ✅ الحسم يشمل جميع المنتجات لمدة <strong>30 يوماً</strong> (فئة المفرق)<br>
-        ✅ التسجيل برقم موبايل سوري حصراً<br>
-        ✅ كل دعوة إضافية تمدّد فرصتك بالاستفادة
-      </div>
-      <button type="button" class="v79-promo-share-btn" onclick="window.shareFromV79Promo()">📤 شارك الرابط مع أصدقائك الآن</button>
-      <button type="button" class="v79-promo-skip-btn" onclick="window.closeV79PromoModal()">تصفّح المتجر الآن</button>
-      <label class="v79-promo-hide-today">
-        <input type="checkbox" id="v79HideTodayChk">
-        <span>عدم إظهار هذا الإعلان اليوم</span>
-      </label>
-    </div>
-  </div>
-</div>
-
-<script id="v79-promo-and-hide-install-script">
+<script id="v83-hide-install-script">
 (function() {
-  const SESSION_KEY = 'ad_v79_promo_shown_session';
-  const HIDE_DAY_KEY = 'ad_v79_promo_hide_day';
-
-  function todayStr() {
-    const d = new Date();
-    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  }
-
-  function getLoggedInMemberV80() {
-    try {
-      const raw = localStorage.getItem('ad_cust_user_v1') || localStorage.getItem('ad_saved_user');
-      const u = raw ? JSON.parse(raw) : null;
-      return (u && u.userKey) ? u : null;
-    } catch (e) { return null; }
-  }
-
   function removeInstallBanners() {
     const b1 = document.getElementById('pwaShortcutBanner');
     if (b1) b1.remove();
@@ -17359,130 +16702,15 @@ function launchWhatsApp(num) {
     try { e.preventDefault(); } catch (err) {}
     setTimeout(removeInstallBanners, 0);
   }, true);
-
-  window.closeV79PromoModal = function() {
-    const chk = document.getElementById('v79HideTodayChk');
-    if (chk && chk.checked) {
-      try { localStorage.setItem(HIDE_DAY_KEY, todayStr()); } catch (e) {}
-    }
-    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
-    document.getElementById('v79PromoModal')?.classList.remove('open');
-  };
-
-  window.openRegisterFromV80Promo = function() {
-    window.closeV79PromoModal();
-    if (typeof window.openCustAuthModal === 'function') {
-      window.openCustAuthModal();
-      setTimeout(() => {
-        const regTab = Array.from(document.querySelectorAll('#custAuthModal button, .auth-tab')).find(b => (b.textContent || '').includes('حساب جديد') || (b.textContent || '').includes('تسجيل جديد'));
-        if (regTab) regTab.click();
-      }, 120);
-    }
-  };
-
-  window.shareFromV79Promo = function() {
-    window.closeV79PromoModal();
-    if (typeof window.shareAladdinApp === 'function') {
-      window.shareAladdinApp();
-    }
-  };
-
-  window.shareAladdinWhatsAppV80 = function() {
-    const u = (function() {
-      try {
-        const raw = localStorage.getItem('ad_cust_user_v1') || localStorage.getItem('ad_saved_user');
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
-    })();
-    const refCode = (u && u.userKey) ? (u.refCode || (window.makeAladdinRefCodeV78 ? window.makeAladdinRefCodeV78(u.userKey) : '')) : '';
-    const baseUrl = "https://abdodadasyria-byte.github.io/AD.mopile/";
-    const url = refCode ? (baseUrl + '?ref=' + encodeURIComponent(refCode)) : baseUrl;
-    const text = (refCode
-      ? 'سجّل عضويتك في متجر شركة علاء الدين عبر رابطي الخاص واستمتع بأحدث المنتجات والعروض (التسجيل برقم موبايل سوري)'
-      : 'تسوّق من متجر شركة علاء الدين — أسعار مميزة وتحديث مستمر') + '\n\n' + url + '\n';
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-  };
-
-  function hydratePromoForUser() {
-    const modal = document.getElementById('v79PromoModal');
-    if (!modal) return;
-    const u = getLoggedInMemberV80();
-    const desc = modal.querySelector('.v79-promo-desc');
-    const shareBtn = modal.querySelector('.v79-promo-share-btn');
-    const waBtnId = 'v80PromoWaBtn';
-    let waBtn = document.getElementById(waBtnId);
-
-    if (!u) {
-      // Visitor (NOT logged in) -> prompt to register first!
-      if (desc) {
-        desc.innerHTML = 'سجّل عضويتك الآن مجاناً لتحصل على <strong>رابط الإحالة الخاص بك</strong>، وشاركه مع أصدقائك لتكسب <strong>تذكرة حسم 10%</strong> على جميع المنتجات لمدة شهر كامل!';
-      }
-      if (shareBtn) {
-        shareBtn.textContent = '📝 سجّل عضويتك الآن واحصل على رابطك';
-        shareBtn.onclick = window.openRegisterFromV80Promo;
-      }
-      if (waBtn) waBtn.remove();
-    } else {
-      // Logged-in member -> share personal clickable referral link!
-      const code = u.refCode || (window.makeAladdinRefCodeV78 ? window.makeAladdinRefCodeV78(u.userKey) : '');
-      if (desc) {
-        desc.innerHTML = 'شارك رابطك الشخصي مع أصدقائك واحصل على <strong>تذكرة حسم 10% على جميع المنتجات</strong> لمدة شهر فور تسجيل صديقك وتفعيل العضوية.' +
-          (code ? '<br><span style="display:inline-block;margin-top:6px;background:#f1f5f9;padding:3px 10px;border-radius:999px;font-size:11.5px;color:#0f172a;font-weight:900;" dir="ltr">' + code + '</span>' : '');
-      }
-      if (shareBtn) {
-        shareBtn.textContent = '📤 شارك رابطك الآن';
-        shareBtn.onclick = window.shareFromV79Promo;
-      }
-      if (!waBtn && shareBtn && shareBtn.parentElement) {
-        waBtn = document.createElement('button');
-        waBtn.id = waBtnId;
-        waBtn.type = 'button';
-        waBtn.style.cssText = 'width:100%;padding:10px 14px;border:none;border-radius:14px;background:#16a34a;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 12px rgba(22,163,74,0.28);';
-        waBtn.textContent = '💬 إرسال عبر واتساب';
-        waBtn.onclick = () => { window.closeV79PromoModal(); window.shareAladdinWhatsAppV80(); };
-        shareBtn.parentElement.insertBefore(waBtn, shareBtn.nextSibling);
-      }
-    }
-  }
-
-  function injectDrawerWaShareBtn() {
-    const shareBtn = document.getElementById('v77DrawerShareBtn');
-    if (!shareBtn || !shareBtn.parentElement || document.getElementById('v80DrawerWaBtn')) return;
-    const b = document.createElement('button');
-    b.id = 'v80DrawerWaBtn';
-    b.type = 'button';
-    b.style.cssText = 'width:100%;margin:4px 0 6px;padding:9px 12px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;';
-    b.textContent = '💬 إرسال رابط الإحالة عبر واتساب';
-    b.onclick = () => window.shareAladdinWhatsAppV80();
-    shareBtn.parentElement.insertBefore(b, shareBtn.nextSibling);
-  }
-
-  function maybeOpenPromo() {
-    removeInstallBanners();
-    injectDrawerWaShareBtn();
-    try {
-      if (localStorage.getItem(HIDE_DAY_KEY) === todayStr()) return;
-      if (sessionStorage.getItem(SESSION_KEY) === '1') return;
-    } catch (e) {}
-    const modal = document.getElementById('v79PromoModal');
-    if (modal) {
-      hydratePromoForUser();
-      modal.classList.add('open');
-      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
-    }
-  }
-
   removeInstallBanners();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      removeInstallBanners();
-      setTimeout(maybeOpenPromo, 900);
-      setTimeout(injectDrawerWaShareBtn, 1600);
-    });
-  } else {
-    setTimeout(maybeOpenPromo, 900);
-    setTimeout(injectDrawerWaShareBtn, 1600);
+    document.addEventListener('DOMContentLoaded', removeInstallBanners);
   }
+  window.shareAladdinWhatsAppV80 = function() {
+    const url = 'https://abdodadasyria-byte.github.io/AD.mopile/';
+    const text = 'تسوّق من متجر شركة علاء الدين — أحدث المنتجات والعروض\n\n' + url + '\n';
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  };
 })();
 </script>
 
@@ -17687,7 +16915,7 @@ function launchWhatsApp(num) {
   let _maintState = { enabled: false, message: 'نعمل حالياً على إضافة تحديثات وتحسينات جديدة لتقديم أفضل تجربة تسوّق. سنعود للعمل بعد قليل!' };
 
   function applyMaintenanceUI() {
-    const isAdm = (typeof isAdmin !== 'undefined' && Boolean(isAdmin));
+    const isAdm = (typeof isAdmin !== 'undefined' && Boolean(isAdmin)) || document.body.classList.contains('admin-mode');
     const overlay = document.getElementById('v82MaintenanceOverlay');
     const msgEl = document.getElementById('v82MaintOverlayMsg');
     const admBanner = document.getElementById('v82AdminMaintBanner');
@@ -17723,13 +16951,19 @@ function launchWhatsApp(num) {
     }
   }
 
-  window.openAdminLoginFromMaintV82 = function() {
-    document.getElementById('v82MaintenanceOverlay')?.classList.remove('open');
-    if (typeof window.openAdminLogin === 'function') {
-      window.openAdminLogin();
+  window.openAdminLoginFromMaintV82 = async function() {
+    // Trigger the REAL owner login directly (NOT WhatsApp / generic selector!)
+    if (typeof handleBrandTap === 'function') {
+      try {
+        brandTapCount = 4;
+        await handleBrandTap();
+      } catch (e) {
+        alert('تعذر فتح تسجيل دخول الإدارة: ' + (e && e.message ? e.message : ''));
+      }
+      // Refresh overlay state: stays hidden if owner logged in, stays closed ONLY for admin
+      setTimeout(applyMaintenanceUI, 150);
     } else {
-      const btn = document.querySelector('#adminBtn, .admin-btn, [onclick*="toggleAdmin"], [onclick*="adminLogin"]');
-      if (btn) btn.click();
+      alert('لم يتم العثور على نافذة دخول المالك.');
     }
   };
 
