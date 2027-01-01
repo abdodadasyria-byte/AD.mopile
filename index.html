@@ -2805,6 +2805,11 @@
       let image = '';
       if (fileInput.files.length) image = await compressImage(fileInput.files[0], 500, 0.64, 500);
 
+      const _dupCheck = (typeof window.findDuplicateProductV70 === 'function') ? window.findDuplicateProductV70(name, custom) : null;
+      if (_dupCheck) {
+        alert('⚠️ هذا المنتج موجود مسبقاً: «' + (_dupCheck.name || name) + '»! لا يمكن تكرار الاسم أو رقم/موديل المنتج.');
+        return;
+      }
       appData.products.unshift({ id: Date.now(), section, name, price, priceWholesale, priceDistributor, custom, image });
       if (document.getElementById('prodPriceWholesale')) document.getElementById('prodPriceWholesale').value = '';
       if (document.getElementById('prodPriceDistributor')) document.getElementById('prodPriceDistributor').value = '';
@@ -9719,7 +9724,9 @@ function launchWhatsApp(num) {
       <div class="auth-body">
         <input type="text" id="authNameInput" class="auth-input" autocomplete="username" placeholder="الاسم (مطلوب) *">
         <input type="password" id="authPassInput" class="auth-input" autocomplete="current-password" placeholder="كلمة السر (مطلوب) *">
+        <div style="text-align:left;margin:-4px 0 4px;" id="authForgotLinkWrap"><button type="button" onclick="window.openV70ForgotPass()" style="background:none;border:none;color:#2563eb;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;padding:0;">نسيت كلمة المرور؟</button></div>
         <div id="authExtraRegFields" style="display:none;flex-direction:column;gap:9px;">
+          <input type="password" id="authPassConfirmInput" class="auth-input" autocomplete="new-password" placeholder="تأكيد كلمة السر (مطلوب) *">
           <div style="display:flex;flex-direction:column;gap:4px;">
             <label for="authRoleSelect" style="font-size:12px;font-weight:800;color:#2b1e38;">الصفة / نوع الحساب (مطلوب) *</label>
             <select id="authRoleSelect" class="auth-input" onchange="onAuthRoleChange()" style="background:#fff;cursor:pointer;">
@@ -9931,6 +9938,13 @@ function launchWhatsApp(num) {
     try {
       const snap = await ref.get();
       if (authMode === "register") {
+        const confirmPassEl = document.getElementById("authPassConfirmInput");
+        const confirmPass = confirmPassEl ? confirmPassEl.value : "";
+        if (!confirmPass || confirmPass !== pass) {
+          alert("⚠️ كلمتا السر غير متطابقتين. يرجى إعادة كتابة نفس كلمة السر للتأكيد.");
+          if (confirmPassEl) confirmPassEl.focus();
+          return;
+        }
         const requestedRole = (document.getElementById("authRoleSelect")?.value || "").trim();
         if (!requestedRole) {
           msgEl.textContent = "يرجى اختيار الصفة (مفرق / محل مفرق / موزع).";
@@ -13130,7 +13144,7 @@ function launchWhatsApp(num) {
     const scored = [];
     for (const p of products) {
       if (!p || (!p.name && !p.model && !p.sku && !p.code)) continue;
-      const hay = normText([p.name, p.model, p.sku, p.code, p.brand, p.section, p.sec].filter(Boolean).join(" "));
+      const _custVals = (p.custom && typeof p.custom === 'object') ? Object.values(p.custom).join(' ') : ''; const hay = normText([p.name, p.model, p.sku, p.code, p.brand, p.section, p.sec, p.desc, p.description, p.details, p.notes, p.meta, _custVals].filter(Boolean).join(" "));
       if (!hay) continue;
       let score = 0;
       if (hay.includes(cleaned)) score += 12;
@@ -13188,6 +13202,7 @@ function launchWhatsApp(num) {
     appData.hidePrices = Boolean(hideEl && hideEl.checked);
     appData.botCanRevealPrices = Boolean(botEl && botEl.checked);
     appData.botPriceAudience = (audEl && audEl.value === "approved") ? "approved" : "everyone";
+    window._adLastLocalEditTs = Date.now();
 
     if (typeof saveLocal === "function") saveLocal();
     if (typeof window.applyPriceVisibilityMode === "function") window.applyPriceVisibilityMode();
@@ -13898,7 +13913,7 @@ function launchWhatsApp(num) {
       return;
     }
     const next = (cur === "USD") ? "USD" : "SYP";
-    if (typeof appData !== "undefined") appData.currency = next;
+    if (typeof appData !== "undefined") { appData.currency = next; window._adLastLocalEditTs = Date.now(); }
     syncCurrencyButtons();
     if (typeof saveLocal === "function") saveLocal();
     if (typeof renderAll === "function") renderAll();
@@ -14059,27 +14074,7 @@ function launchWhatsApp(num) {
       syncCurrencyButtons();
     }
 
-    if (!document.getElementById("v64TeamChatCard")) {
-      const tc = document.createElement("div");
-      tc.id = "v64TeamChatCard";
-      tc.innerHTML = `
-        <h4>👥💬 الدردشة الجماعية للإدارة والمدراء</h4>
-        <div id="v64TeamChatMsgs">
-          <div style="text-align:center;color:#94a3b8;font-size:12px;margin:auto;">جاري تحميل المحادثة...</div>
-        </div>
-        <div class="v64-chat-input-row">
-          <input type="text" id="v64TeamChatInput" placeholder="اكتب رسالة للفريق..." onkeydown="if(event.key==='Enter'){event.preventDefault();window.sendV64TeamMsg();}">
-          <button type="button" id="v64TeamChatSendBtn" onclick="window.sendV64TeamMsg()">إرسال</button>
-        </div>
-      `;
-      const v63 = document.getElementById("v63ManagersCard");
-      if (v63 && v63.nextSibling) {
-        v63.parentNode.insertBefore(tc, v63.nextSibling);
-      } else {
-        adminPanel.appendChild(tc);
-      }
-      subscribeTeamChat();
-    }
+    // Admin team group chat removed per owner request in v70
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -14175,6 +14170,7 @@ function launchWhatsApp(num) {
     }
     appData.usdRate = rate;
     appData.sypRounding = step;
+    window._adLastLocalEditTs = Date.now();
     if (typeof saveLocal === "function") saveLocal();
     if (typeof renderAll === "function") renderAll();
     updateV65Preview();
@@ -14731,6 +14727,7 @@ function launchWhatsApp(num) {
         p.hidePriceDistributor = false;
       });
     }
+    window._adLastLocalEditTs = Date.now();
     if (typeof saveLocal === "function") saveLocal();
     if (typeof window.applyPriceVisibilityMode === "function") window.applyPriceVisibilityMode();
     if (typeof renderAll === "function") renderAll();
@@ -14744,8 +14741,27 @@ function launchWhatsApp(num) {
           currency: nextCur,
           updatedAt: Date.now()
         }, { merge: true });
+        // Sync cleared per-product flags inside nested data object in chunks of 400
+        const prods = Array.isArray(appData.products) ? appData.products : [];
+        for (let i = 0; i < prods.length; i += 400) {
+          const batch = db.batch();
+          const slice = prods.slice(i, i + 400);
+          slice.forEach((p, j) => {
+            if (!p) return;
+            const docId = String(p.id || ("prod_" + (i + j))).trim().replace(/[\/\\#?%]+/g, "_").slice(0, 120);
+            batch.set(db.collection("store_products").doc(docId), {
+              data: {
+                hidePrice: false,
+                hidePriceRetail: false,
+                hidePriceWholesale: false,
+                hidePriceDistributor: false
+              }
+            }, { merge: true });
+          });
+          await batch.commit();
+        }
         if (typeof showSaveToast === "function") {
-          showSaveToast("✅ تم إظهار كافة الأسعار بـ " + (nextCur === "USD" ? "الدولار ($)" : "الليرة السورية (ل.س)") + " — اضغط حفظ للمنتجات لمزامنة الفردية");
+          showSaveToast("✅ تم إظهار كافة الأسعار وحفظها في السحابة بـ " + (nextCur === "USD" ? "الدولار ($)" : "الليرة السورية (ل.س)"));
         }
       }
     } catch (e) {}
@@ -14764,6 +14780,7 @@ function launchWhatsApp(num) {
       p.stock = checked ? 0 : 1;
       p.available = !checked;
     }
+    window._adLastLocalEditTs = Date.now();
     if (typeof saveLocal === "function") saveLocal();
     if (typeof renderAll === "function") renderAll();
 
@@ -14771,13 +14788,18 @@ function launchWhatsApp(num) {
     if (st) st.textContent = "جاري حفظ المنتج...";
     try {
       if (typeof firebase !== "undefined" && firebase.firestore && firebase.apps && firebase.apps.length) {
-        const docId = String(p.id).replace(/[^a-zA-Z0-9_\-]/g, "_");
-        const patch = { [flagKey]: Boolean(checked), updatedAt: Date.now() };
+        const idx = products.indexOf(p);
+        const docId = String(p.id || ("prod_" + idx)).trim().replace(/[\/\\#?%]+/g, "_").slice(0, 120);
+        const dataPatch = { [flagKey]: Boolean(checked) };
         if (flagKey === "outOfStock") {
-          patch.stock = checked ? 0 : 1;
-          patch.available = !checked;
+          dataPatch.stock = checked ? 0 : 1;
+          dataPatch.available = !checked;
         }
-        await firebase.firestore().collection("store_products").doc(docId).set(patch, { merge: true });
+        await firebase.firestore().collection("store_products").doc(docId).set({
+          _order: idx >= 0 ? idx : 0,
+          data: dataPatch,
+          updatedAt: Date.now()
+        }, { merge: true });
       }
       if (st) st.textContent = "✅ تم حفظ «" + (p.name || "المنتج") + "» في السحابة";
     } catch (e) {
@@ -14792,7 +14814,7 @@ function launchWhatsApp(num) {
     const q = (document.getElementById("v68ProdSearchInput")?.value || "").trim().toLowerCase();
     const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
     const filtered = q
-      ? products.filter(p => p && ((p.name || "") + " " + (p.model || "") + " " + (p.section || "")).toLowerCase().includes(q))
+      ? products.filter(p => (typeof window.matchesProductSearchV70 === "function") ? window.matchesProductSearchV70(p, q) : (p && ((p.name || "") + " " + (p.model || "") + " " + (p.section || "")).toLowerCase().includes(q)))
       : products;
     const shown = filtered.slice(0, 40);
     if (!shown.length) {
@@ -14891,6 +14913,527 @@ function launchWhatsApp(num) {
     padding: 3px 8px !important;
   }
 </style>
+
+
+<!-- V70: Partial/Description Search, Duplicate Guard, Password Change/Reset (Admin+WhatsApp), Member Suggestions -->
+<style id="v70-suite-style">
+  #v70PassResetCard, #v70SuggestionsCard {
+    margin: 12px 0;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v70PassResetCard h4, #v70SuggestionsCard h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v70-item {
+    padding: 9px 11px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .v70-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .v70-btn-blue { background: #2563eb; color: #fff; }
+  .v70-btn-green { background: #16a34a; color: #fff; }
+  .v70-btn-muted { background: #e2e8f0; color: #334155; }
+  .v70-btn-red { background: #fee2e2; color: #b91c1c; }
+  .v70-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 100010;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+  }
+  .v70-modal-bg.open { display: flex; }
+  .v70-modal-box {
+    width: 100%;
+    max-width: 390px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .v70-modal-box input, .v70-modal-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    margin-bottom: 9px;
+  }
+  #v70SuggestFab {
+    position: fixed;
+    left: 14px;
+    bottom: 78px;
+    z-index: 9900;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.38);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  body.ad-manager-mode #v70PassResetCard { display: none !important; }
+</style>
+
+<!-- Forgot Password Modal -->
+<div id="v70ForgotModal" class="v70-modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="v70-modal-box">
+    <h4 style="margin:0 0 6px;font-size:15px;color:#0f172a;">🔑 طلب استعادة كلمة المرور</h4>
+    <p style="margin:0 0 12px;font-size:12px;color:#64748b;">أدخل رقم هاتفك المسجّل ليصل طلبك للإدارة ونرسل لك كلمة مرور جديدة عبر واتساب.</p>
+    <input type="text" id="v70ForgotName" placeholder="اسم الحساب (اختياري)">
+    <input type="tel" id="v70ForgotPhone" placeholder="رقم هاتفك *" dir="ltr">
+    <div id="v70ForgotStatus" style="font-size:11.5px;color:#059669;font-weight:700;min-height:16px;margin-bottom:6px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="v70-btn v70-btn-muted" onclick="document.getElementById('v70ForgotModal').classList.remove('open')">إلغاء</button>
+      <button type="button" class="v70-btn v70-btn-blue" onclick="window.submitV70ForgotPass()">إرسال الطلب</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password Modal (Logged-in Member) -->
+<div id="v70ChangePassModal" class="v70-modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="v70-modal-box">
+    <h4 style="margin:0 0 6px;font-size:15px;color:#0f172a;">🔒 تغيير كلمة المرور</h4>
+    <input type="password" id="v70OldPass" placeholder="كلمة المرور الحالية *">
+    <input type="password" id="v70NewPass" placeholder="كلمة المرور الجديدة *">
+    <input type="password" id="v70NewPassConfirm" placeholder="تأكيد كلمة المرور الجديدة *">
+    <div id="v70ChangePassStatus" style="font-size:11.5px;color:#059669;font-weight:700;min-height:16px;margin-bottom:6px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="v70-btn v70-btn-muted" onclick="document.getElementById('v70ChangePassModal').classList.remove('open')">إغلاق</button>
+      <button type="button" class="v70-btn v70-btn-blue" onclick="window.submitV70ChangePass()">حفظ كلمة المرور</button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Suggestion Modal -->
+<div id="v70SuggestModal" class="v70-modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="v70-modal-box">
+    <h4 style="margin:0 0 6px;font-size:15px;color:#0f172a;">💡 مقترحات الأعضاء</h4>
+    <p style="margin:0 0 10px;font-size:12px;color:#64748b;">شاركنا أي منتج تود توفره أو فكرة لتحسين المتجر.</p>
+    <input type="text" id="v70SugName" placeholder="اسمك (اختياري)">
+    <input type="tel" id="v70SugPhone" placeholder="رقم هاتفك (اختياري)" dir="ltr">
+    <textarea id="v70SugText" placeholder="اكتب مقترحك هنا..." style="min-height:95px;"></textarea>
+    <div id="v70SugStatus" style="font-size:11.5px;color:#059669;font-weight:700;min-height:16px;margin-bottom:6px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" class="v70-btn v70-btn-muted" onclick="document.getElementById('v70SuggestModal').classList.remove('open')">إغلاق</button>
+      <button type="button" class="v70-btn v70-btn-green" onclick="window.submitV70Suggestion()">إرسال المقترح</button>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="v70SuggestFab" onclick="window.openV70SuggestModal()" title="مقترحات الأعضاء">💡 اقتراح</button>
+
+<script id="v70-suite-script">
+(function() {
+  function normAr(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/[\u064B-\u065F]/g, "")
+      .replace(/[؟?!.,،:;\-_\/\\()\[\]]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function makeUserKey(name) {
+    return String(name || "").trim().toLowerCase().replace(/\s+/g, "_").replace(/[\/\\#?%]+/g, "").slice(0, 60);
+  }
+
+  async function sha256Salted(raw) {
+    const str = "aladdin_salt_v1:" + String(raw || "");
+    if (window.crypto && window.crypto.subtle) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+    return (h >>> 0).toString(16);
+  }
+
+  // 1. Universal partial/description product search
+  window.matchesProductSearchV70 = function(p, rawQuery) {
+    if (!p) return false;
+    const nq = normAr(rawQuery);
+    if (!nq) return true;
+    const custVals = (p.custom && typeof p.custom === "object") ? Object.values(p.custom).join(" ") : "";
+    const hay = normAr([
+      p.id, p.name, p.model, p.sku, p.code, p.brand, p.section, p.sec,
+      p.desc, p.description, p.details, p.notes, p.meta, custVals
+    ].filter(Boolean).join(" "));
+    if (!hay) return false;
+    if (hay.includes(nq)) return true;
+    const tokens = nq.split(" ").filter(Boolean);
+    return tokens.every(t => hay.includes(t));
+  };
+
+  // 2. Duplicate product name or model/code detector
+  window.findDuplicateProductV70 = function(name, customObj, excludeId) {
+    const products = (typeof appData !== "undefined" && Array.isArray(appData.products)) ? appData.products : [];
+    const targetName = normAr(name);
+    const targetCodes = [];
+    if (customObj && typeof customObj === "object") {
+      Object.entries(customObj).forEach(([k, v]) => {
+        const nk = normAr(k);
+        if (nk.includes("رقم") || nk.includes("موديل") || nk.includes("كود") || nk.includes("model") || nk.includes("sku") || nk.includes("code")) {
+          const nv = normAr(v);
+          if (nv.length >= 2) targetCodes.push(nv);
+        }
+      });
+    }
+    for (const p of products) {
+      if (!p) continue;
+      if (excludeId && String(p.id) === String(excludeId)) continue;
+      if (targetName && normAr(p.name) === targetName) return p;
+      if (targetCodes.length) {
+        const pCodes = [];
+        if (p.model) pCodes.push(normAr(p.model));
+        if (p.code) pCodes.push(normAr(p.code));
+        if (p.sku) pCodes.push(normAr(p.sku));
+        if (p.custom && typeof p.custom === "object") {
+          Object.entries(p.custom).forEach(([k, v]) => {
+            const nk = normAr(k);
+            if (nk.includes("رقم") || nk.includes("موديل") || nk.includes("كود") || nk.includes("model") || nk.includes("sku") || nk.includes("code")) {
+              const nv = normAr(v);
+              if (nv.length >= 2) pCodes.push(nv);
+            }
+          });
+        }
+        if (targetCodes.some(c => pCodes.includes(c))) return p;
+      }
+    }
+    return null;
+  };
+
+  // 3. Forgot password request -> Firestore + optional Apps Script webhook notice
+  window.openV70ForgotPass = function() {
+    document.getElementById("v70ForgotStatus").textContent = "";
+    document.getElementById("v70ForgotModal")?.classList.add("open");
+    setTimeout(() => document.getElementById("v70ForgotPhone")?.focus(), 80);
+  };
+
+  window.submitV70ForgotPass = async function() {
+    const name = (document.getElementById("v70ForgotName")?.value || "").trim();
+    const phone = (document.getElementById("v70ForgotPhone")?.value || "").trim();
+    const st = document.getElementById("v70ForgotStatus");
+    if (!phone || phone.length < 6) {
+      st.style.color = "#b91c1c";
+      st.textContent = "يرجى إدخال رقم هاتف صحيح.";
+      return;
+    }
+    if (typeof firebase === "undefined" || !firebase.firestore || !firebase.apps || !firebase.apps.length) {
+      st.style.color = "#b91c1c";
+      st.textContent = "تعذر الاتصال بالخادم.";
+      return;
+    }
+    st.style.color = "#059669";
+    st.textContent = "جاري إرسال الطلب...";
+    try {
+      await firebase.firestore().collection("password_reset_requests").add({
+        name: name || "غير محدد",
+        phone,
+        status: "pending",
+        ts: Date.now()
+      });
+      st.textContent = "✅ تم إرسال طلبك للإدارة! سنرسل لك كلمة مرور جديدة عبر واتساب.";
+      document.getElementById("v70ForgotName").value = "";
+      document.getElementById("v70ForgotPhone").value = "";
+      setTimeout(() => document.getElementById("v70ForgotModal")?.classList.remove("open"), 1800);
+    } catch (e) {
+      st.style.color = "#b91c1c";
+      st.textContent = "حدث خطأ أثناء الإرسال.";
+    }
+  };
+
+  // 4. Member change password modal
+  window.openV70ChangePassModal = function() {
+    document.getElementById("v70ChangePassStatus").textContent = "";
+    document.getElementById("v70OldPass").value = "";
+    document.getElementById("v70NewPass").value = "";
+    document.getElementById("v70NewPassConfirm").value = "";
+    document.getElementById("v70ChangePassModal")?.classList.add("open");
+  };
+
+  window.submitV70ChangePass = async function() {
+    const oldP = document.getElementById("v70OldPass")?.value || "";
+    const newP = document.getElementById("v70NewPass")?.value || "";
+    const cnfP = document.getElementById("v70NewPassConfirm")?.value || "";
+    const st = document.getElementById("v70ChangePassStatus");
+    st.style.color = "#b91c1c";
+    if (!oldP || !newP || !cnfP) { st.textContent = "يرجى ملء جميع الحقول."; return; }
+    if (newP.length < 4) { st.textContent = "كلمة المرور الجديدة قصيرة جداً."; return; }
+    if (newP !== cnfP) { st.textContent = "كلمتا المرور الجديدتان غير متطابقتين."; return; }
+
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null"); } catch (e) {}
+    if (!u || !u.name) { st.textContent = "يجب تسجيل الدخول أولاً."; return; }
+    const db = firebase.firestore();
+    const userKey = makeUserKey(u.userKey || u.name);
+    const ref = db.collection("customers").doc(userKey);
+    try {
+      const snap = await ref.get();
+      if (!snap.exists) { st.textContent = "تعذر العثور على الحساب."; return; }
+      const d = snap.data() || {};
+      const oldHash = await sha256Salted(oldP);
+      if (d.passHash && d.passHash !== oldHash) {
+        st.textContent = "كلمة المرور الحالية غير صحيحة.";
+        return;
+      }
+      const newHash = await sha256Salted(newP);
+      await ref.set({ passHash: newHash, updatedAt: Date.now() }, { merge: true });
+      st.style.color = "#059669";
+      st.textContent = "✅ تم تغيير كلمة المرور بنجاح!";
+      setTimeout(() => document.getElementById("v70ChangePassModal")?.classList.remove("open"), 1200);
+    } catch (e) {
+      st.textContent = "تعذر حفظ كلمة المرور. تحقق من الاتصال.";
+    }
+  };
+
+  // 5. Admin Password Reset Requests card (assign new password + WhatsApp send)
+  window.refreshV70PassResets = async function() {
+    const box = document.getElementById("v70PassResetList");
+    if (!box || typeof firebase === "undefined" || !firebase.firestore) return;
+    box.innerHTML = '<div style="font-size:12px;color:#64748b;">جاري التحميل...</div>';
+    try {
+      const snap = await firebase.firestore().collection("password_reset_requests").orderBy("ts", "desc").limit(20).get();
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      if (!rows.length) {
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;">لا توجد طلبات استعادة حالياً.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(r => {
+        const cleanPhone = String(r.phone || "").replace(/[^0-9]/g, "");
+        return `<div class="v70-item">
+          <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong>${esc(r.name || "عضو")} — <span dir="ltr">${esc(r.phone)}</span></strong>
+            <span style="font-size:10.5px;font-weight:800;color:${r.status === "done" ? "#16a34a" : "#d97706"};">${r.status === "done" ? "تم التعيين" : "بانتظار الرد"}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="v70NewPwd_${esc(r.id)}" placeholder="كلمة مرور جديدة" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;width:130px;">
+            <button type="button" class="v70-btn v70-btn-blue" onclick="window.applyV70ResetPass('${esc(r.id)}','${esc(r.name || "")}','${esc(cleanPhone)}')">تعيين وإرسال واتس</button>
+            <button type="button" class="v70-btn v70-btn-red" onclick="window.deleteV70ResetReq('${esc(r.id)}')">حذف</button>
+          </div>
+        </div>`;
+      }).join("");
+    } catch (e) {
+      box.innerHTML = '<div style="font-size:12px;color:#b91c1c;">تعذر تحميل الطلبات.</div>';
+    }
+  };
+
+  window.applyV70ResetPass = async function(reqId, name, phoneDigits) {
+    const inp = document.getElementById("v70NewPwd_" + reqId);
+    const newPwd = (inp ? inp.value : "").trim();
+    if (!newPwd || newPwd.length < 4) { alert("أدخل كلمة مرور جديدة (4 أحرف على الأقل)."); return; }
+    try {
+      const db = firebase.firestore();
+      const qSnap = await db.collection("customers").get();
+      let matchedRef = null;
+      let matchedName = name;
+      qSnap.forEach(d => {
+        const data = d.data() || {};
+        const pDig = String(data.phone || "").replace(/[^0-9]/g, "");
+        if ((phoneDigits && pDig && (pDig === phoneDigits || pDig.endsWith(phoneDigits.slice(-9)))) || (name && normAr(data.name) === normAr(name))) {
+          matchedRef = d.ref;
+          matchedName = data.name || name;
+        }
+      });
+      if (matchedRef) {
+        const newHash = await sha256Salted(newPwd);
+        await matchedRef.set({ passHash: newHash, updatedAt: Date.now() }, { merge: true });
+      }
+      await db.collection("password_reset_requests").doc(reqId).set({ status: "done", handledAt: Date.now() }, { merge: true });
+      const msg = encodeURIComponent("مرحباً " + (matchedName || "") + "، تم إعادة تعيين كلمة المرور لحسابك في متجر شركة علاء الدين.\nكلمة المرور الجديدة: " + newPwd);
+      const waPhone = phoneDigits.startsWith("0") ? ("963" + phoneDigits.slice(1)) : phoneDigits;
+      window.open("https://wa.me/" + waPhone + "?text=" + msg, "_blank");
+      window.refreshV70PassResets();
+    } catch (e) {
+      alert("تعذر تعيين كلمة المرور.");
+    }
+  };
+
+  window.deleteV70ResetReq = async function(id) {
+    try {
+      await firebase.firestore().collection("password_reset_requests").doc(id).delete();
+      window.refreshV70PassResets();
+    } catch (e) {}
+  };
+
+  // 6. Member Suggestions
+  window.openV70SuggestModal = function() {
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem("ad_cust_user_v1") || "null"); } catch (e) {}
+    if (u) {
+      if (document.getElementById("v70SugName") && !document.getElementById("v70SugName").value) document.getElementById("v70SugName").value = u.name || "";
+      if (document.getElementById("v70SugPhone") && !document.getElementById("v70SugPhone").value) document.getElementById("v70SugPhone").value = u.phone || "";
+    }
+    document.getElementById("v70SugStatus").textContent = "";
+    document.getElementById("v70SuggestModal")?.classList.add("open");
+  };
+
+  window.submitV70Suggestion = async function() {
+    const name = (document.getElementById("v70SugName")?.value || "").trim() || "زائر";
+    const phone = (document.getElementById("v70SugPhone")?.value || "").trim();
+    const text = (document.getElementById("v70SugText")?.value || "").trim();
+    const st = document.getElementById("v70SugStatus");
+    if (!text) { st.style.color = "#b91c1c"; st.textContent = "اكتب مقترحك أولاً."; return; }
+    st.style.color = "#059669";
+    st.textContent = "جاري الإرسال...";
+    try {
+      await firebase.firestore().collection("member_suggestions").add({
+        name, phone, text, status: "new", ts: Date.now()
+      });
+      st.textContent = "✅ شكراً لك! وصل مقترحك للإدارة.";
+      document.getElementById("v70SugText").value = "";
+      setTimeout(() => document.getElementById("v70SuggestModal")?.classList.remove("open"), 1400);
+    } catch (e) {
+      st.style.color = "#b91c1c";
+      st.textContent = "تعذر إرسال المقترح.";
+    }
+  };
+
+  window.refreshV70Suggestions = async function() {
+    const box = document.getElementById("v70SugList");
+    if (!box || typeof firebase === "undefined" || !firebase.firestore) return;
+    box.innerHTML = '<div style="font-size:12px;color:#64748b;">جاري التحميل...</div>';
+    try {
+      const snap = await firebase.firestore().collection("member_suggestions").orderBy("ts", "desc").limit(30).get();
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+      if (!rows.length) {
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;">لا توجد مقترحات بعد.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(r => `<div class="v70-item">
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong>${esc(r.name || "زائر")} ${r.phone ? `<span dir="ltr" style="color:#64748b;font-size:11px;">(${esc(r.phone)})</span>` : ""}</strong>
+          <span style="font-size:10.5px;font-weight:800;color:${r.status === "read" ? "#64748b" : "#2563eb"};">${r.status === "read" ? "تمت القراءة" : "جديد"}</span>
+        </div>
+        <div style="color:#1e293b;margin-bottom:6px;line-height:1.5;">${esc(r.text)}</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="v70-btn v70-btn-muted" onclick="window.markV70SugRead('${esc(r.id)}')">${r.status === "read" ? "إعادة كجديد" : "تمت القراءة"}</button>
+          <button type="button" class="v70-btn v70-btn-red" onclick="window.deleteV70Sug('${esc(r.id)}')">حذف</button>
+        </div>
+      </div>`).join("");
+    } catch (e) {
+      box.innerHTML = '<div style="font-size:12px;color:#b91c1c;">تعذر تحميل المقترحات.</div>';
+    }
+  };
+
+  window.markV70SugRead = async function(id) {
+    try {
+      const ref = firebase.firestore().collection("member_suggestions").doc(id);
+      const snap = await ref.get();
+      const next = (snap.data()?.status === "read") ? "new" : "read";
+      await ref.set({ status: next }, { merge: true });
+      window.refreshV70Suggestions();
+    } catch (e) {}
+  };
+
+  window.deleteV70Sug = async function(id) {
+    try {
+      await firebase.firestore().collection("member_suggestions").doc(id).delete();
+      window.refreshV70Suggestions();
+    } catch (e) {}
+  };
+
+  function injectV70UI() {
+    // 1. Add Change Password button inside logged-in member modal view
+    const loggedInView = document.getElementById("authLoggedInView");
+    if (loggedInView && !document.getElementById("v70OpenChangePassBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "v70OpenChangePassBtn";
+      btn.type = "button";
+      btn.textContent = "🔒 تغيير كلمة المرور";
+      btn.style.cssText = "width:100%;margin-top:8px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;";
+      btn.onclick = () => window.openV70ChangePassModal();
+      loggedInView.appendChild(btn);
+    }
+
+    // 2. Add Admin Password Reset Requests + Member Suggestions cards
+    const adminPanel = document.getElementById("adminPanel");
+    if (!adminPanel) return;
+
+    if (!document.getElementById("v70PassResetCard")) {
+      const c = document.createElement("div");
+      c.id = "v70PassResetCard";
+      c.innerHTML = `
+        <h4>
+          <span>🔑 طلبات إعادة تعيين كلمة المرور</span>
+          <button type="button" class="v70-btn v70-btn-muted" onclick="window.refreshV70PassResets()">↻ تحديث</button>
+        </h4>
+        <div id="v70PassResetList"><div style="font-size:12px;color:#64748b;">اضغط تحديث لعرض الطلبات.</div></div>
+      `;
+      adminPanel.appendChild(c);
+    }
+
+    if (!document.getElementById("v70SuggestionsCard")) {
+      const sc = document.createElement("div");
+      sc.id = "v70SuggestionsCard";
+      sc.innerHTML = `
+        <h4>
+          <span>💡 مقترحات الأعضاء</span>
+          <button type="button" class="v70-btn v70-btn-muted" onclick="window.refreshV70Suggestions()">↻ تحديث</button>
+        </h4>
+        <div id="v70SugList"><div style="font-size:12px;color:#64748b;">اضغط تحديث لعرض المقترحات.</div></div>
+      `;
+      adminPanel.appendChild(sc);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectV70UI, 1250);
+  });
+  setTimeout(injectV70UI, 2300);
+})();
+</script>
 
 </body>
 </html>
