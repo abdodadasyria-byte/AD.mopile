@@ -1935,7 +1935,7 @@
 
         <div class="box-group">
           <h4>2. إضافة منتج أو بند توافق إلى قسم</h4>
-          <select id="prodSection" onchange="toggleAddFormMode()"></select>
+          <select id="prodSection" onchange="try{localStorage.setItem('ad_last_prod_section_v94',this.value||'');}catch(e){} toggleAddFormMode()"></select>
 
           <div id="compatInputBox" style="display:none;">
             <textarea id="compatDevicesText" rows="3" placeholder="اكتب الأجهزة المتوافقة في بند واحد (مثال: Samsung A14 / A24 / A34 / A54)"></textarea>
@@ -2163,6 +2163,16 @@
         <div class="slides-track" id="slidesTrack"></div>
         <div class="slider-dots" id="sliderDots"></div>
       </div>
+      <div id="v91CoverCompatBar" class="v91-cover-compat-bar">
+        <button type="button" class="v91-cover-compat-btn v91-btn-glass" onclick="window.openCompatSectionV91('glass')">
+          <span class="v91-ccb-ico">🛡️</span>
+          <span class="v91-ccb-txt">توافقيات الجامات</span>
+        </button>
+        <button type="button" class="v91-cover-compat-btn v91-btn-cover" onclick="window.openCompatSectionV91('cover')">
+          <span class="v91-ccb-ico">📱</span>
+          <span class="v91-ccb-txt">توافقيات الكفرات</span>
+        </button>
+      </div>
     </div>
 
     <div id="homeView">
@@ -2379,7 +2389,7 @@
         const effP = (typeof window.getEffectivePrice === 'function') ? (Number(window.getEffectivePrice(p)) || 0) : (Number(p && p.price) || 0);
         if (effP <= 0) {
           const pidZero = String((p && p.id) || '').replace(/'/g, "\\'");
-          return `<div class="${c} v63-price-hidden-row"><span class="v63-hidden-price-lbl">حسب الطلب</span><button type="button" class="v63-ask-price-btn" onclick="event.stopPropagation(); if(window.askBotForProductPrice) window.askBotForProductPrice('${pidZero}');">💬 طلب السعر</button>${outBadge}</div>`;
+          return `<div class="${c} v63-price-hidden-row v94-price-hidden-row"><span class="v63-hidden-price-lbl">حسب الطلب</span><button type="button" class="v63-ask-price-btn v94-ask-price-btn" onclick="event.stopPropagation(); if(window.askBotForProductPrice) window.askBotForProductPrice('${pidZero}');">💬 طلب السعر</button>${outBadge}</div>`;
         }
         return `<div class="${c}">${window.getDisplayPriceText(p)} ${outBadge}</div>`;
       }
@@ -2444,6 +2454,7 @@
       if (typeof data.headerCover === "string") { appData.headerCover = data.headerCover; }
       if (data.qtyDiscount && typeof data.qtyDiscount === "object") { appData.qtyDiscount = data.qtyDiscount; }
       if (typeof data.hidePrices === "boolean") { appData.hidePrices = data.hidePrices; }
+      if (data.sliderConfig && typeof data.sliderConfig === "object") { appData.sliderConfig = data.sliderConfig; }
       if (typeof data.botCanRevealPrices === "boolean") { appData.botCanRevealPrices = data.botCanRevealPrices; }
       if (typeof data.botPriceAudience === "string") { appData.botPriceAudience = (data.botPriceAudience === "approved") ? "approved" : "everyone"; }
       if (Array.isArray(data.managers)) { appData.managers = data.managers; }
@@ -2472,6 +2483,68 @@
       brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1600);
       if (brandTapCount >= 5) {
         brandTapCount = 0;
+        // V91: Check if currently logged-in member has owner or admin role
+        try {
+          const _rawU = localStorage.getItem('ad_cust_user_v1');
+          const _u = _rawU ? JSON.parse(_rawU) : null;
+          if (_u && _u.userKey) {
+            let _role = _u.adminRole || '';
+            let _perms = _u.adminPerms || {};
+            let _name = _u.name || _u.userKey;
+            if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
+              try {
+                const _snap = await firebase.firestore().collection('customers').doc(_u.userKey).get();
+                if (_snap.exists) {
+                  const _d = _snap.data() || {};
+                  _role = _d.adminRole || _role || '';
+                  _perms = _d.adminPerms || _perms || {};
+                  _name = _d.name || _name;
+                  _u.adminRole = _role;
+                  _u.adminPerms = _perms;
+                  localStorage.setItem('ad_cust_user_v1', JSON.stringify(_u));
+                }
+              } catch (_fe) {}
+            }
+            if (_role === 'owner') {
+              try { localStorage.removeItem('ad_manager_session_v1'); } catch(_e) {}
+              isAdmin = true;
+              document.body.classList.add('admin-mode');
+              if (typeof window.applyManagerPermClasses === 'function') window.applyManagerPermClasses();
+              if (typeof renderAll === 'function') renderAll();
+              const _to = document.getElementById('adSaveToast');
+              if (_to) {
+                _to.textContent = '👑 أهلاً بك بصلاحيات المالك: ' + _name;
+                _to.classList.add('show');
+                clearTimeout(_to._authTimer);
+                _to._authTimer = setTimeout(() => _to.classList.remove('show'), 2600);
+              }
+              return;
+            }
+            if (_role === 'admin') {
+              try {
+                localStorage.setItem('ad_manager_session_v1', JSON.stringify({
+                  id: _u.userKey,
+                  name: _name,
+                  username: _u.userKey,
+                  role: 'admin',
+                  perms: _perms || {}
+                }));
+              } catch(_e) {}
+              isAdmin = true;
+              document.body.classList.add('admin-mode');
+              if (typeof window.applyManagerPermClasses === 'function') window.applyManagerPermClasses();
+              if (typeof renderAll === 'function') renderAll();
+              const _to = document.getElementById('adSaveToast');
+              if (_to) {
+                _to.textContent = '🛡️ تم الدخول بصلاحيات الأدمن: ' + _name;
+                _to.classList.add('show');
+                clearTimeout(_to._authTimer);
+                _to._authTimer = setTimeout(() => _to.classList.remove('show'), 2600);
+              }
+              return;
+            }
+          }
+        } catch (_v91AuthErr) {}
         const p = prompt('أدخل كلمة مرور الإدارة:');
         if (p === null) return;
         const trimmed = p.trim();
@@ -2513,10 +2586,17 @@
     }
 
     function exitAdmin() {
-      try { localStorage.removeItem('ad_gs_admin_key'); sessionStorage.removeItem('ad_gs_admin_key'); } catch(e) {}
+      try {
+        localStorage.removeItem('ad_gs_admin_key');
+        sessionStorage.removeItem('ad_gs_admin_key');
+        localStorage.removeItem('ad_manager_session_v1');
+      } catch(e) {}
       isAdmin = false;
       document.body.classList.remove('admin-preview-store');
       document.body.classList.remove('admin-mode');
+      if (typeof window.applyManagerPermClasses === 'function') {
+        try { window.applyManagerPermClasses(); } catch(e) {}
+      }
       try {
         if (typeof goHome === 'function') goHome();
         window.scrollTo(0, 0);
@@ -2698,27 +2778,63 @@
       slideIndex = 0; saveLocal();
     }
 
+    function getSliderConfigV94() {
+      const cfg = (appData && appData.sliderConfig && typeof appData.sliderConfig === 'object') ? appData.sliderConfig : {};
+      return {
+        mode: cfg.mode === 'pin' ? 'pin' : 'auto',
+        intervalSec: Math.max(2, Math.min(20, parseInt(cfg.intervalSec, 10) || 4)),
+        pinnedSlideId: cfg.pinnedSlideId ? String(cfg.pinnedSlideId) : ''
+      };
+    }
+
     function renderSlider() {
       const track = document.getElementById('slidesTrack');
       const dots = document.getElementById('sliderDots');
-      if (!appData.slides.length) {
+      if (!track || !dots) return;
+      const slides = Array.isArray(appData.slides) ? appData.slides : [];
+      if (!slides.length) {
         track.innerHTML = `<div class="slide" style="display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;">لا توجد عروض مضافة حالياً</div>`;
         dots.innerHTML = ''; return;
       }
-      track.innerHTML = appData.slides.map(s => `
-        <div class="slide">
-          <button class="del-btn" onclick="deleteSlide('${String(s.id).replace(/'/g, '')}')">✕</button>
-          <span class="slide-tag">${s.tag || 'جديد'}</span>
+      const cfg = getSliderConfigV94();
+      if (cfg.mode === 'pin' && cfg.pinnedSlideId) {
+        const pi = slides.findIndex(s => String(s.id) === cfg.pinnedSlideId);
+        if (pi >= 0) slideIndex = pi;
+      }
+      if (slideIndex >= slides.length) slideIndex = 0;
+
+      track.innerHTML = slides.map(s => {
+        const animCls = s.anim && s.anim !== 'none' ? `v94-anim-${s.anim}` : '';
+        const fontStyle = s.fontFamily ? `font-family:${s.fontFamily};` : '';
+        const textColor = s.textColor || '#ffffff';
+        const badgeBg = s.badgeBg || '#e86343';
+        const hasPrices = (s.oldPrice || s.newPrice);
+        const safeId = String(s.id).replace(/'/g, '');
+        return `
+        <div class="slide v94-slide-item">
+          <button class="del-btn" onclick="deleteSlide('${safeId}')">✕</button>
+          <span class="slide-tag ${animCls}" style="background:${badgeBg};color:${textColor};${fontStyle}">${s.tag || 'جديد'}</span>
           <img src="${s.image}" onclick="openZoom('${s.image}')">
-          ${s.title ? `<div class="slide-caption">${s.title}</div>` : ''}
-        </div>
-      `).join('');
-      dots.innerHTML = appData.slides.map((_, i) => `<span class="dot ${i === slideIndex ? 'active' : ''}" onclick="slideIndex=${i};updateSlidePos()"></span>`).join('');
+          ${(s.title || hasPrices) ? `
+            <div class="slide-caption v94-slide-overlay ${animCls}" style="color:${textColor};${fontStyle}">
+              ${s.title ? `<div class="v94-so-title">${s.title}</div>` : ''}
+              ${hasPrices ? `<div class="v94-so-prices">
+                ${s.oldPrice ? `<span class="v94-so-old">${s.oldPrice}</span>` : ''}
+                ${s.newPrice ? `<span class="v94-so-new" style="background:${badgeBg};color:${textColor};">${s.newPrice}</span>` : ''}
+              </div>` : ''}
+            </div>
+          ` : ''}
+        </div>`;
+      }).join('');
+      dots.innerHTML = slides.map((_, i) => `<span class="dot ${i === slideIndex ? 'active' : ''}" onclick="slideIndex=${i};updateSlidePos()"></span>`).join('');
       updateSlidePos();
+      if (typeof window.refreshV94SliderControls === 'function') window.refreshV94SliderControls();
+      if (typeof startSlider === 'function') startSlider();
     }
 
     function updateSlidePos() {
-      document.getElementById('slidesTrack').style.transform = `translateX(${slideIndex * 100}%)`;
+      const track = document.getElementById('slidesTrack');
+      if (track) track.style.transform = `translateX(${slideIndex * 100}%)`;
       document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === slideIndex));
     }
     function stepSlide(dir) {
@@ -2728,7 +2844,11 @@
     }
     function startSlider() {
       if (slideTimer) clearInterval(slideTimer);
-      slideTimer = setInterval(() => { if (appData.slides.length > 1) stepSlide(1); }, 3200);
+      const cfg = getSliderConfigV94();
+      if (cfg.mode === 'pin') return;
+      slideTimer = setInterval(() => {
+        if (appData.slides.length > 1) stepSlide(1);
+      }, cfg.intervalSec * 1000);
     }
 
     function openSection(sec) {
@@ -2894,7 +3014,7 @@
 
     function renderSectionsGrid() {
       const grid = document.getElementById('sectionsGrid');
-      grid.innerHTML = appData.sections.map(sec => {
+      grid.innerHTML = appData.sections.filter(sec => !isCompatSection(sec)).map(sec => {
         const count = appData.products.filter(p => p.section === sec).length;
         return `
           <div class="sec-card" onclick="openSection('${sec}')">
@@ -2905,10 +3025,20 @@
         `;
       }).join('');
 
+      const _prodSel = document.getElementById('prodSection');
+      const _prevProdSec = (_prodSel && _prodSel.value) || (function(){ try { return localStorage.getItem('ad_last_prod_section_v94') || ''; } catch(e) { return ''; } })();
       const opts = appData.sections.map(s => `<option value="${s}">${s}</option>`).join('');
-      document.getElementById('prodSection').innerHTML = opts;
+      if (_prodSel) {
+        _prodSel.innerHTML = opts;
+        if (_prevProdSec && appData.sections.includes(_prevProdSec)) _prodSel.value = _prevProdSec;
+      }
+      const _fldSel = document.getElementById('fieldSectionSelect');
+      const _prevFldSec = _fldSel ? _fldSel.value : '';
       const regSecs = appData.sections.filter(s => !isCompatSection(s));
-      document.getElementById('fieldSectionSelect').innerHTML = regSecs.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (_fldSel) {
+        _fldSel.innerHTML = regSecs.map(s => `<option value="${s}">${s}</option>`).join('');
+        if (_prevFldSec && regSecs.includes(_prevFldSec)) _fldSel.value = _prevFldSec;
+      }
       toggleAddFormMode();
       renderSectionFieldsList();
     }
@@ -2934,15 +3064,16 @@
 
       if (isCompatSection(currentSection)) {
         box.innerHTML = `<div class="compat-list">` + list.map(item => `
-          <div class="compat-card">
-            <button class="del-btn" style="position:static;flex-shrink:0;" onclick="deleteProduct(${item.id})">✕</button>
-            <button class="edit-prod-btn" style="position:static;flex-shrink:0;" title="تعديل" onclick="openEditProduct(${item.id})">✎</button>
-            <div class="prod-move-btns prod-move-inline">
-              <button type="button" onclick="moveProductInSection(${item.id}, -1)" title="تحريك لأعلى">▲</button>
-              <button type="button" onclick="moveProductInSection(${item.id}, 1)" title="تحريك لأسفل">▼</button>
+          <div class="compat-card v91-compat-card">
+            <div class="v91-compat-admin-bar">
+              <button class="del-btn" style="position:static;flex-shrink:0;" onclick="deleteProduct(${item.id})">✕</button>
+              <button class="edit-prod-btn" style="position:static;flex-shrink:0;" title="تعديل" onclick="openEditProduct(${item.id})">✎</button>
+              <div class="prod-move-btns prod-move-inline">
+                <button type="button" onclick="moveProductInSection(${item.id}, -1)" title="تحريك لأعلى">▲</button>
+                <button type="button" onclick="moveProductInSection(${item.id}, 1)" title="تحريك لأسفل">▼</button>
+              </div>
             </div>
-            <div class="compat-text">${item.name || item.title || item.compat || "صنف"}</div>
-            <button class="copy-mini" onclick="navigator.clipboard.writeText(\`${item.name.replace(/`/g,'')}\`);this.textContent='تم النسخ'">نسخ</button>
+            <div class="compat-text v91-compat-text">${item.name || item.title || item.compat || "صنف"}</div>
           </div>
         `).join('') + `</div>`;
         return;
@@ -2954,6 +3085,7 @@
           <div class="card">
             <button class="del-btn" onclick="deleteProduct(${p.id})">✕</button>
             <button class="edit-prod-btn" title="تعديل المنتج" onclick="openEditProduct(${p.id})">✎</button>
+            ${p.image ? `<button type="button" class="v94-send-offer-btn" title="إرسال إلى صفحة العروض" onclick="event.stopPropagation(); if(window.openOfferStudioForProductV94) window.openOfferStudioForProductV94('${String(p.id).replace(/'/g, '')}');">🎯</button>` : ''}
             <div class="prod-move-btns">
               <button type="button" onclick="moveProductInSection(${p.id}, -1)" title="تقديم المنتج">▲</button>
               <button type="button" onclick="moveProductInSection(${p.id}, 1)" title="تأخير المنتج">▼</button>
@@ -4018,12 +4150,9 @@ function launchWhatsApp(num) {
 
       if (compatMatches.length) {
         html += `<div class="compat-list" style="margin-bottom:14px;">` + compatMatches.map(item => `
-          <div class="compat-card">
-            <div style="flex:1;">
-              <span class="sec-pill-badge">${item.section}</span>
-              <div class="compat-text">${item.name}</div>
-            </div>
-            <button class="copy-mini" onclick="navigator.clipboard.writeText(\`${(item.name || '').replace(/`/g, '')}\`);this.textContent='تم النسخ'">نسخ</button>
+          <div class="compat-card v91-compat-card">
+            <span class="sec-pill-badge">${item.section}</span>
+            <div class="compat-text v91-compat-text">${item.name}</div>
           </div>
         `).join('') + `</div>`;
       }
@@ -4058,7 +4187,7 @@ function launchWhatsApp(num) {
     function syncTopDropdown() {
       if (!dropdown || !appData || !Array.isArray(appData.sections)) return;
       const optionsHtml = [`<option value="">🏠 جميع الأقسام (الرئيسية)</option>`]
-        .concat(appData.sections.map(sec => {
+        .concat(appData.sections.filter(sec => !(typeof isCompatSection === 'function' && isCompatSection(sec))).map(sec => {
           const count = (appData.products || []).filter(p => p.section === sec).length;
           return `<option value="${sec}">${sec} (${count})</option>`;
         }))
@@ -4308,12 +4437,9 @@ function launchWhatsApp(num) {
 
       if (compatMatches.length) {
         html += `<div class="compat-list" style="margin-bottom:12px;">` + compatMatches.map(item => `
-          <div class="compat-card" style="background:#fcfbfd;">
-            <div style="flex:1;">
-              <span class="sec-pill-badge" style="background:#2b1e38;color:#fff;">${item.section}</span>
-              <div class="compat-text">${highlightMatch(item.name, rawQ)}</div>
-            </div>
-            <button class="copy-mini" onclick="navigator.clipboard.writeText(\`${(item.name || '').replace(/`/g, '')}\`);this.textContent='✓ تم'">نسخ</button>
+          <div class="compat-card v91-compat-card" style="background:#fcfbfd;">
+            <span class="sec-pill-badge" style="background:#2b1e38;color:#fff;">${item.section}</span>
+            <div class="compat-text v91-compat-text">${highlightMatch(item.name, rawQ)}</div>
           </div>
         `).join('') + `</div>`;
       }
@@ -5342,7 +5468,7 @@ function launchWhatsApp(num) {
     if (typeof _origRenderGrid === 'function') _origRenderGrid();
     const grid = document.getElementById('sectionsGrid');
     if (grid && Array.isArray(appData.sections)) {
-      grid.innerHTML = appData.sections.map((sec, idx) => {
+      grid.innerHTML = appData.sections.filter(sec => !(typeof isCompatSection === 'function' && isCompatSection(sec))).map((sec, idx) => {
         const count = (appData.products || []).filter(p => p.section === sec).length;
         const st = getSectionStyle(sec, idx);
         const bg = hexToRgba(st.color, 0.12);
@@ -13603,14 +13729,12 @@ function launchWhatsApp(num) {
 
     if (banner) {
       const allowed = Object.keys(PERM_LABELS).filter(k => m.perms && m.perms[k]).map(k => PERM_LABELS[k]).join("، ") || "عرض فقط";
-      banner.innerHTML = `<span>👤 دخول مدير: <strong>${(m.name || m.username)}</strong> — الصلاحيات: ${allowed}</span><button type="button" class="v63-btn v63-btn-danger" onclick="window.logoutManagerSession()">خروج المدير</button>`;
+      banner.innerHTML = `<span>🛡️ دخول أدمن: <strong>${(m.name || m.username)}</strong> — الصلاحيات: ${allowed}</span><button type="button" class="v63-btn v63-btn-danger" onclick="window.logoutManagerSession()">خروج الأدمن</button>`;
     }
   };
 
   window.openManagerLoginModal = function() {
-    document.getElementById("v63MgrLoginErr").textContent = "";
-    document.getElementById("v63MgrLoginModal")?.classList.add("open");
-    setTimeout(() => document.getElementById("v63MgrUserInput")?.focus(), 80);
+    if (typeof showSaveToast === "function") showSaveToast("🔒 دخول الإدارة والأدمن يتم بالضغط 5 مرات على شعار AD");
   };
   window.closeManagerLoginModal = function() {
     document.getElementById("v63MgrLoginModal")?.classList.remove("open");
@@ -13780,26 +13904,19 @@ function launchWhatsApp(num) {
       const card = document.createElement("div");
       card.id = "v63ManagersCard";
       card.innerHTML = `
-        <h4>👥 إدارة المديرين والصلاحيات (للمالك فقط)</h4>
-        <div class="v63-form-grid">
-          <input type="text" id="v63NewMgrName" placeholder="اسم المدير">
-          <input type="text" id="v63NewMgrUser" placeholder="اسم المستخدم (إنجليزي)">
-          <input type="password" id="v63NewMgrPass" placeholder="كلمة المرور">
-        </div>
-        <div class="v63-perms-grid">
-          <label><input type="checkbox" id="v63PermPricing" checked> تعديل الأسعار</label>
-          <label><input type="checkbox" id="v63PermAddEdit"> إضافة وتعديل منتجات</label>
-          <label><input type="checkbox" id="v63PermDelete"> حذف منتجات</label>
-          <label><input type="checkbox" id="v63PermCover"> تغيير الغلاف والبانرات</label>
-          <label><input type="checkbox" id="v63PermChat"> الدردشة والطلبات</label>
-          <label><input type="checkbox" id="v63PermRate"> تعديل سعر الصرف</label>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button type="button" class="v63-btn v63-btn-primary" onclick="window.addV63Manager()">➕ إنشاء حساب مدير</button>
-          <button type="button" class="v63-btn v63-btn-muted" onclick="window.openManagerLoginModal()">🔑 تجربة دخول مدير</button>
+        <h4>👥 صلاحيات الأعضاء وترقية الرتب (للمالك فقط)</h4>
+        <p style="margin:0 0 10px;font-size:12px;color:#475569;line-height:1.5;">
+          اختر أي عضو مسجل لتحويله بين <strong>عضو عادي</strong> أو <strong>أدمن بصلاحيات محددة</strong> أو <strong>مالك</strong>.
+          الدخول إلى الإدارة (للمالك والأدمن) يتم بالضغط <strong>5 مرات</strong> على شعار <strong>AD</strong>.
+        </p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+          <input type="text" id="v91MemberRoleSearch" placeholder="ابحث باسم العضو أو رقمه..." oninput="window.filterV91RoleMembers()" style="flex:1;min-width:160px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px;font-family:inherit;font-size:12.5px;background:#fff;">
+          <button type="button" class="v63-btn v63-btn-primary" onclick="window.loadV91RoleMembers()">🔄 تحديث الأعضاء</button>
           <span id="v63MgrStatus" style="font-size:11.5px;color:#059669;font-weight:700;"></span>
         </div>
-        <div id="v63ManagersList" style="margin-top:10px;"></div>
+        <div id="v91MembersRoleList" style="margin-top:8px;">
+          <div style="font-size:12px;color:#64748b;padding:8px 0;">اضغط «تحديث الأعضاء» لجلب قائمة الأعضاء المسجلين.</div>
+        </div>
       `;
       const v62Card = document.getElementById("v62PriceVisibilityCard");
       if (v62Card && v62Card.nextSibling) {
@@ -13807,20 +13924,12 @@ function launchWhatsApp(num) {
       } else {
         adminPanel.appendChild(card);
       }
-      window.renderV63ManagersList();
+      if (typeof window.loadV91RoleMembers === "function") setTimeout(window.loadV91RoleMembers, 400);
     }
 
-    // Add a subtle Manager Login link inside the side drawer if present
-    const drawer = document.querySelector(".side-drawer, #sideDrawer, #appSideDrawer");
-    if (drawer && !document.getElementById("v63DrawerMgrLoginBtn")) {
-      const btn = document.createElement("button");
-      btn.id = "v63DrawerMgrLoginBtn";
-      btn.type = "button";
-      btn.textContent = "🔑 دخول مدير";
-      btn.style.cssText = "width:100%;margin-top:8px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;";
-      btn.onclick = () => window.openManagerLoginModal();
-      drawer.appendChild(btn);
-    }
+    // V91: Visible manager login button removed (5-tap on AD logo only).
+    const _oldMgrBtn = document.getElementById("v63DrawerMgrLoginBtn");
+    if (_oldMgrBtn) _oldMgrBtn.remove();
 
     // Restore active manager session across reload
     const activeMgr = window.getActiveManagerSession();
@@ -16875,10 +16984,9 @@ function launchWhatsApp(num) {
 
 <div id="v82MaintenanceOverlay" role="dialog" aria-modal="true" aria-label="المتجر قيد التحديث">
   <div class="v82-maint-box">
-    <img src="./icon-192.png" alt="شركة علاء الدين" class="v82-maint-icon">
+    <img src="./icon-192.png" alt="شركة علاء الدين" class="v82-maint-icon" onclick="if(typeof handleBrandTap==='function')handleBrandTap();" style="cursor:pointer;">
     <h2>🛠️ المتجر قيد التحديث</h2>
     <p id="v82MaintOverlayMsg">نعمل حالياً على إضافة تحديثات وتحسينات جديدة لتقديم أفضل تجربة تسوّق. سنعود للعمل بعد قليل!</p>
-    <button type="button" class="v82-maint-admin-btn" onclick="window.openAdminLoginFromMaintV82()">🔑 دخول الإدارة</button>
   </div>
 </div>
 
@@ -17855,33 +17963,45 @@ function launchWhatsApp(num) {
 
 <!-- V90: Cart Live Qty Currency Fix + Header Avatar Above ☰ + Welcome Offers Strip + Maintenance Sales Button -->
 <style id="v90-consolidated-style">
-  /* Stack member name/avatar pill directly ABOVE the ☰ drawer button cleanly */
+  /* V93: Place ☰ drawer button on the far RIGHT with member name/avatar pill right beside it */
   #v90HeaderUserStack {
     display: inline-flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-shrink: 0;
+    order: -2;
+  }
+  #v90HeaderUserStack #headerMenuDrawerBtn {
+    order: 1;
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 18px !important;
     flex-shrink: 0;
   }
   #v90HeaderUserStack #headerAuthPillBtn {
+    order: 2;
     margin: 0 !important;
-    padding: 3px 8px !important;
-    font-size: 10.5px !important;
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
     line-height: 1.2 !important;
-    max-width: 112px;
+    max-width: 120px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    flex-shrink: 0;
   }
   #v90HeaderUserStack #headerAuthAvatar {
-    width: 18px !important;
-    height: 18px !important;
-    font-size: 11px !important;
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 11.5px !important;
+    flex-shrink: 0;
   }
 
-  /* Mini Offers Slider inside Welcome / Login Gate */
-  #v90WelcomeOffersWrap {
+  /* V91: Mini Offers Slider removed from Welcome / Login Gate */
+  #v90WelcomeOffersWrap { display: none !important; }
+  .__v91_removed_offers_wrap {
     width: 100%;
     height: 118px;
     border-radius: 14px;
@@ -18001,9 +18121,9 @@ function launchWhatsApp(num) {
     if (!parent) return;
     const stack = document.createElement('div');
     stack.id = 'v90HeaderUserStack';
-    parent.insertBefore(stack, menuBtn);
-    stack.appendChild(authBtn);
+    parent.insertBefore(stack, parent.firstChild);
     stack.appendChild(menuBtn);
+    stack.appendChild(authBtn);
   }
 
   // ---------------------------------------------------------
@@ -18013,6 +18133,11 @@ function launchWhatsApp(num) {
   let _v90SlideTimer = null;
 
   function hydrateWelcomeOffersStrip() {
+    const _oldStrip = document.getElementById('v90WelcomeOffersWrap');
+    if (_oldStrip) _oldStrip.remove();
+    return;
+  }
+  function _unusedHydrateWelcomeOffersStripV90() {
     const gateCard = document.querySelector('#v84WelcomeGate .v84-gate-card');
     if (!gateCard) return;
     const slides = (typeof appData !== 'undefined' && Array.isArray(appData.slides))
@@ -18105,6 +18230,907 @@ function launchWhatsApp(num) {
   setTimeout(initV90, 700);
   setTimeout(initV90, 1800);
   setTimeout(hydrateWelcomeOffersStrip, 3200);
+})();
+</script>
+
+
+<!-- V91: Member Role & Permissions, Hidden 5-Tap Admin Entry, Cover Compat Buttons, Full-Width Compat & No-Copy -->
+<style id="v91-consolidated-style">
+  /* 1) Compatibility cards: full-width horizontal text, zero vertical squishing */
+  .compat-card,
+  .v91-compat-card {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 13px 14px !important;
+    border-right: 4px solid var(--accent, #e86343) !important;
+    background: #ffffff !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  .compat-card .compat-text,
+  .v91-compat-text {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: none !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-align: right !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.75 !important;
+    color: #1e293b !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  .v91-compat-admin-bar {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-start;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  body.admin-mode .v91-compat-admin-bar {
+    display: flex !important;
+  }
+
+  /* 2) Completely hide copy button & disable selection inside compatibility views */
+  .copy-mini {
+    display: none !important;
+  }
+
+  /* 3) Two compact, refined buttons on the Cover screen (.hero-box) — V92 */
+  .v91-cover-compat-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    direction: rtl;
+  }
+  .v91-cover-compat-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+  .v91-cover-compat-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .v91-cover-compat-btn:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .v91-cover-compat-btn.v91-btn-glass {
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+  .v91-cover-compat-btn.v91-btn-cover {
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+  .v91-ccb-ico {
+    font-size: 12.5px;
+    line-height: 1;
+    opacity: 0.9;
+  }
+  .v91-ccb-txt {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  /* 4) Member Roles & Permissions cards */
+  .v91-role-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    direction: rtl;
+    text-align: right;
+  }
+  .v91-role-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v91-role-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+  .v91-role-sub {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 700;
+  }
+  .v91-role-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+  .v91-badge-member { background: #f1f5f9; color: #475569; }
+  .v91-badge-admin  { background: #dbeafe; color: #1d4ed8; }
+  .v91-badge-owner  { background: #fef3c7; color: #b45309; }
+  .v91-role-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .v91-role-select {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  .v91-role-perms-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .v91-role-perms-box label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+
+  /* 5) Ensure removed visible admin login buttons never show */
+  #v63DrawerMgrLoginBtn,
+  .v82-maint-admin-btn,
+  #v90WelcomeOffersWrap {
+    display: none !important;
+  }
+</style>
+
+<script id="v91-consolidated-script">
+(function() {
+  // 1) Open compatibility section directly from cover screen buttons
+  window.openCompatSectionV91 = function(kind) {
+    const secs = (typeof appData !== 'undefined' && Array.isArray(appData.sections)) ? appData.sections : [];
+    const norm = s => String(s || '').trim();
+    let target = '';
+    if (kind === 'glass') {
+      target = secs.find(s => norm(s).includes('جام') && (typeof isCompatSection !== 'function' || isCompatSection(s)))
+            || secs.find(s => norm(s).includes('جام'))
+            || 'توافقيات الجامات';
+    } else {
+      target = secs.find(s => norm(s).includes('كفر') && (typeof isCompatSection !== 'function' || isCompatSection(s)))
+            || secs.find(s => norm(s).includes('كفر'))
+            || 'توافقيات الكفرات';
+    }
+    if (typeof window.openSection === 'function') {
+      window.openSection(target);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+  };
+
+  // 2) Block copy & context menu inside compatibility cards/sections
+  document.addEventListener('copy', function(ev) {
+    const sel = ev.target && ev.target.closest ? ev.target.closest('.compat-card, .compat-list') : null;
+    const inCompatSec = (typeof currentSection !== 'undefined' && typeof isCompatSection === 'function' && currentSection && isCompatSection(currentSection));
+    if (sel || (inCompatSec && ev.target && ev.target.closest && ev.target.closest('#sectionContentBox'))) {
+      ev.preventDefault();
+      return false;
+    }
+  }, true);
+  document.addEventListener('contextmenu', function(ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('.compat-card, .v91-compat-text')) {
+      ev.preventDefault();
+      return false;
+    }
+  }, true);
+
+  // 3) Member Roles & Permissions Manager (inside #v63ManagersCard — Owner only)
+  const ROLE_LABELS = {
+    member: 'عضو عادي',
+    admin: 'أدمن بصلاحيات',
+    owner: 'مالك (كامل الصلاحيات)'
+  };
+  const PERM_DEFS = [
+    { key: 'pricing', label: 'الأسعار' },
+    { key: 'addEdit', label: 'إضافة/تعديل منتجات' },
+    { key: 'delete', label: 'حذف منتجات' },
+    { key: 'cover', label: 'الغلاف والبانرات' },
+    { key: 'chat', label: 'الدردشة والطلبات' },
+    { key: 'exchangeRate', label: 'سعر الصرف' }
+  ];
+  let _v91MembersCache = [];
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  window.loadV91RoleMembers = async function() {
+    const box = document.getElementById('v91MembersRoleList');
+    const st = document.getElementById('v63MgrStatus');
+    if (!box) return;
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.apps || !firebase.apps.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#b91c1c;padding:6px 0;">تعذر الاتصال بـ Firebase لجلب الأعضاء.</div>';
+      return;
+    }
+    if (st) st.textContent = '⏳ جاري جلب الأعضاء...';
+    try {
+      const snap = await firebase.firestore().collection('customers').get();
+      _v91MembersCache = snap.docs.map(doc => {
+        const d = doc.data() || {};
+        return {
+          userKey: doc.id,
+          name: d.name || doc.id,
+          phone: d.phone || '',
+          area: d.area || '',
+          adminRole: (d.adminRole === 'owner' || d.adminRole === 'admin') ? d.adminRole : 'member',
+          adminPerms: (d.adminPerms && typeof d.adminPerms === 'object') ? d.adminPerms : {}
+        };
+      }).sort((a, b) => {
+        const rank = { owner: 0, admin: 1, member: 2 };
+        return (rank[a.adminRole] - rank[b.adminRole]) || a.name.localeCompare(b.name, 'ar');
+      });
+      if (st) st.textContent = '✅ تم تحديث القائمة (' + _v91MembersCache.length + ' عضو)';
+      setTimeout(() => { if (st) st.textContent = ''; }, 2800);
+      window.filterV91RoleMembers();
+    } catch (e) {
+      if (st) st.textContent = '';
+      box.innerHTML = '<div style="font-size:12px;color:#b91c1c;padding:6px 0;">تعذر جلب قائمة الأعضاء: ' + escapeHtml(e && e.message) + '</div>';
+    }
+  };
+
+  window.onV91RoleSelectChange = function(userKey, selEl) {
+    const safeId = userKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const permsBox = document.getElementById('v91_perms_' + safeId);
+    if (permsBox) {
+      permsBox.style.display = (selEl && selEl.value === 'admin') ? 'flex' : 'none';
+    }
+  };
+
+  window.saveV91MemberRole = async function(userKey) {
+    if (typeof window.getActiveManagerSession === 'function' && window.getActiveManagerSession()) {
+      alert('⚠️ تغيير رتب وصلاحيات الأعضاء متاح للمالك فقط.');
+      return;
+    }
+    const safeId = userKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const sel = document.getElementById('v91_role_' + safeId);
+    const role = sel ? sel.value : 'member';
+    const perms = {};
+    if (role === 'admin') {
+      PERM_DEFS.forEach(p => {
+        const cb = document.getElementById('v91_perm_' + safeId + '_' + p.key);
+        perms[p.key] = Boolean(cb && cb.checked);
+      });
+    }
+    const st = document.getElementById('v63MgrStatus');
+    if (st) st.textContent = '⏳ جاري الحفظ...';
+    try {
+      await firebase.firestore().collection('customers').doc(userKey).set({
+        adminRole: role,
+        adminPerms: role === 'admin' ? perms : {},
+        updatedAt: Date.now()
+      }, { merge: true });
+      const idx = _v91MembersCache.findIndex(x => x.userKey === userKey);
+      if (idx >= 0) {
+        _v91MembersCache[idx].adminRole = role;
+        _v91MembersCache[idx].adminPerms = role === 'admin' ? perms : {};
+      }
+      // If editing own logged-in member record, update localStorage too
+      try {
+        const curRaw = localStorage.getItem('ad_cust_user_v1');
+        if (curRaw) {
+          const cur = JSON.parse(curRaw);
+          if (cur && cur.userKey === userKey) {
+            cur.adminRole = role;
+            cur.adminPerms = role === 'admin' ? perms : {};
+            localStorage.setItem('ad_cust_user_v1', JSON.stringify(cur));
+          }
+        }
+      } catch (e) {}
+      if (st) st.textContent = '✅ تم حفظ الرتبة والصلاحيات';
+      if (typeof showSaveToast === 'function') showSaveToast('✅ تم تحديث صلاحيات العضو بنجاح');
+      setTimeout(() => { if (st) st.textContent = ''; }, 3000);
+      window.filterV91RoleMembers();
+    } catch (e) {
+      if (st) st.textContent = '❌ فشل الحفظ';
+      alert('تعذر حفظ الصلاحيات: ' + (e && e.message ? e.message : ''));
+    }
+  };
+
+  window.filterV91RoleMembers = function() {
+    const box = document.getElementById('v91MembersRoleList');
+    if (!box) return;
+    const q = (document.getElementById('v91MemberRoleSearch')?.value || '').trim().toLowerCase();
+    const list = q
+      ? _v91MembersCache.filter(m =>
+          m.name.toLowerCase().includes(q) ||
+          m.phone.toLowerCase().includes(q) ||
+          m.userKey.toLowerCase().includes(q)
+        )
+      : _v91MembersCache;
+
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 0;">لا يوجد أعضاء مطابقون.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(m => {
+      const safeId = m.userKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const badgeCls = m.adminRole === 'owner' ? 'v91-badge-owner' : (m.adminRole === 'admin' ? 'v91-badge-admin' : 'v91-badge-member');
+      const badgeTxt = ROLE_LABELS[m.adminRole] || ROLE_LABELS.member;
+      const permsHtml = PERM_DEFS.map(p => {
+        const checked = m.adminPerms && m.adminPerms[p.key] ? 'checked' : '';
+        return `<label><input type="checkbox" id="v91_perm_${safeId}_${p.key}" ${checked}> ${p.label}</label>`;
+      }).join('');
+      const safeKeyAttr = m.userKey.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return `
+        <div class="v91-role-item">
+          <div class="v91-role-head">
+            <div>
+              <span class="v91-role-name">${escapeHtml(m.name)}</span>
+              ${m.phone ? `<div class="v91-role-sub">📱 ${escapeHtml(m.phone)}${m.area ? ' • ' + escapeHtml(m.area) : ''}</div>` : ''}
+            </div>
+            <span class="v91-role-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="v91-role-controls">
+            <select id="v91_role_${safeId}" class="v91-role-select" onchange="window.onV91RoleSelectChange('${safeKeyAttr}', this)">
+              <option value="member" ${m.adminRole === 'member' ? 'selected' : ''}>عضو عادي</option>
+              <option value="admin" ${m.adminRole === 'admin' ? 'selected' : ''}>أدمن بصلاحيات محددة</option>
+              <option value="owner" ${m.adminRole === 'owner' ? 'selected' : ''}>مالك (كامل الصلاحيات)</option>
+            </select>
+            <button type="button" class="v63-btn v63-btn-primary" onclick="window.saveV91MemberRole('${safeKeyAttr}')">💾 حفظ</button>
+          </div>
+          <div id="v91_perms_${safeId}" class="v91-role-perms-box" style="display:${m.adminRole === 'admin' ? 'flex' : 'none'};">
+            ${permsHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  // 4) Cleanup any leftover elements from previous versions on load
+  const cleanupV91 = () => {
+    ['v63DrawerMgrLoginBtn', 'v90WelcomeOffersWrap'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    document.querySelectorAll('.v82-maint-admin-btn').forEach(el => el.remove());
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanupV91);
+  else cleanupV91();
+  setTimeout(cleanupV91, 800);
+  setTimeout(cleanupV91, 2000);
+})();
+</script>
+
+
+<!-- V94: Offer Studio (Product->Slider + Styled Text/Prices/Fonts/Colors/Animations) + Slider Auto/Pin Controls + Compact Ask-Price + Safe Slide Delete -->
+<style id="v94-consolidated-style">
+  /* 1) Compact, unclipped Ask-Price button inside narrow mobile product cards */
+  .v63-price-hidden-row,
+  .v94-price-hidden-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    text-align: center !important;
+  }
+  .v63-ask-price-btn,
+  .v94-ask-price-btn {
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    border-radius: 999px !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    flex-shrink: 1 !important;
+  }
+  .v63-hidden-price-lbl {
+    font-size: 10.5px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 2) Admin "Send to Offers" button on product card */
+  .v94-send-offer-btn {
+    display: none;
+    position: absolute;
+    top: 8px;
+    right: 68px;
+    z-index: 8;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.7);
+    background: linear-gradient(135deg, #0f172a, #2563eb);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+  }
+  body.admin-mode .v94-send-offer-btn {
+    display: inline-flex !important;
+  }
+
+  /* 3) Offer Studio Overlay Typography & Prices on Slider */
+  .v94-slide-overlay {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    padding: 10px 12px 12px !important;
+    background: linear-gradient(transparent, rgba(2, 6, 23, 0.86)) !important;
+  }
+  .v94-so-title {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.3;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+  }
+  .v94-so-prices {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .v94-so-old {
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: line-through;
+    opacity: 0.82;
+    color: #fca5a5;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+  }
+  .v94-so-new {
+    font-size: 13px;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  }
+
+  /* Text/Badge Animations */
+  @keyframes v94Pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes v94Float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes v94Slide { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+  @keyframes v94Glow  { 0%,100% { opacity: 1; filter: brightness(1); } 50% { opacity: 0.88; filter: brightness(1.22); } }
+  .v94-anim-pulse { animation: v94Pulse 1.8s ease-in-out infinite; }
+  .v94-anim-float { animation: v94Float 2.4s ease-in-out infinite; }
+  .v94-anim-slide { animation: v94Slide 2.6s ease-in-out infinite; }
+  .v94-anim-glow  { animation: v94Glow 2.0s ease-in-out infinite; }
+
+  /* 4) Offer Studio Modal */
+  #v94OfferStudioModal {
+    position: fixed;
+    inset: 0;
+    z-index: 100020;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    direction: rtl;
+  }
+  #v94OfferStudioModal.open { display: flex; }
+  .v94-studio-box {
+    width: 100%;
+    max-width: 420px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    text-align: right;
+  }
+  .v94-studio-preview {
+    position: relative;
+    width: 100%;
+    height: 175px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0f172a;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+  }
+  .v94-studio-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .v94-studio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .v94-studio-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 3px;
+  }
+  .v94-studio-box input[type="text"],
+  .v94-studio-box select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  .v94-studio-box input[type="color"] {
+    width: 100%;
+    height: 34px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 2px;
+    cursor: pointer;
+    background: #fff;
+  }
+
+  /* 5) Slider Controls Card in Admin */
+  #v94SliderCtrlCard {
+    margin-top: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v94SliderCtrlCard h5 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+</style>
+
+<div id="v94OfferStudioModal" onclick="if(event.target===this)window.closeOfferStudioV94()">
+  <div class="v94-studio-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">🎯 تصميم وإرسال إلى صفحة العروض</h3>
+      <button type="button" onclick="window.closeOfferStudioV94()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="v94-studio-preview">
+      <img id="v94PrevImg" src="" alt="معاينة العرض">
+      <span id="v94PrevTag" class="slide-tag">عرض خاص</span>
+      <div id="v94PrevOverlay" class="slide-caption v94-slide-overlay">
+        <div id="v94PrevTitle" class="v94-so-title"></div>
+        <div class="v94-so-prices">
+          <span id="v94PrevOld" class="v94-so-old"></span>
+          <span id="v94PrevNew" class="v94-so-new"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="v94-studio-grid">
+      <div>
+        <label>الشارة (مثل: عرض خاص)</label>
+        <input type="text" id="v94InTag" value="عرض خاص" oninput="window.updateOfferStudioPreviewV94()">
+      </div>
+      <div>
+        <label>العنوان فوق الصورة</label>
+        <input type="text" id="v94InTitle" placeholder="اسم المنتج أو العرض" oninput="window.updateOfferStudioPreviewV94()">
+      </div>
+    </div>
+
+    <div class="v94-studio-grid">
+      <div>
+        <label>السعر القديم (مشطوب)</label>
+        <input type="text" id="v94InOldPrice" placeholder="مثال: 25$" oninput="window.updateOfferStudioPreviewV94()">
+      </div>
+      <div>
+        <label>السعر الجديد</label>
+        <input type="text" id="v94InNewPrice" placeholder="مثال: 19$" oninput="window.updateOfferStudioPreviewV94()">
+      </div>
+    </div>
+
+    <div class="v94-studio-grid">
+      <div>
+        <label>نوع الخط</label>
+        <select id="v94InFont" onchange="window.updateOfferStudioPreviewV94()">
+          <option value="inherit">الخط الافتراضي</option>
+          <option value="'Cairo', sans-serif">Cairo (عصري)</option>
+          <option value="'Tajawal', sans-serif">Tajawal (ناعم)</option>
+          <option value="'Almarai', sans-serif">Almarai (واضح)</option>
+          <option value="'Changa', sans-serif">Changa (عريض)</option>
+          <option value="Tahoma, Arial, sans-serif">Tahoma (كلاسيكي)</option>
+        </select>
+      </div>
+      <div>
+        <label>حركة النص والشارة</label>
+        <select id="v94InAnim" onchange="window.updateOfferStudioPreviewV94()">
+          <option value="none">ثابت (بدون حركة)</option>
+          <option value="pulse" selected>نبض (Pulse)</option>
+          <option value="float">طفو ناعم (Float)</option>
+          <option value="slide">انزلاق خفيف (Slide)</option>
+          <option value="glow">وميض لامع (Glow)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="v94-studio-grid">
+      <div>
+        <label>لون الخط</label>
+        <input type="color" id="v94InTextColor" value="#ffffff" oninput="window.updateOfferStudioPreviewV94()">
+      </div>
+      <div>
+        <label>لون الشارة والسعر الجديد</label>
+        <input type="color" id="v94InBadgeBg" value="#e86343" oninput="window.updateOfferStudioPreviewV94()">
+      </div>
+    </div>
+
+    <p style="margin:6px 0 12px;font-size:11px;color:#64748b;line-height:1.5;">
+      ✅ تُحفظ الشريحة كنسخة مستقلة تماماً — حذفها لاحقاً من العروض <strong>لا يحذف</strong> المنتج أو صورته من قسمه.
+    </p>
+
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-accent" style="flex:1;margin:0;" onclick="window.saveOfferStudioSlideV94()">🚀 نشر في صفحة العروض</button>
+      <button type="button" class="btn btn-outline" style="margin:0;" onclick="window.closeOfferStudioV94()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script id="v94-consolidated-script">
+(function() {
+  let _studioImg = '';
+  let _studioProdId = '';
+
+  window.openOfferStudioForProductV94 = function(prodId) {
+    const list = (typeof appData !== 'undefined' && Array.isArray(appData.products)) ? appData.products : [];
+    const p = list.find(x => String(x.id) === String(prodId));
+    if (!p || !p.image) {
+      alert('لا توجد صورة لهذا المنتج.');
+      return;
+    }
+    _studioImg = p.image;
+    _studioProdId = String(p.id);
+    const imgEl = document.getElementById('v94PrevImg');
+    if (imgEl) imgEl.src = p.image;
+    const tEl = document.getElementById('v94InTitle');
+    if (tEl) tEl.value = p.name || '';
+    const oldEl = document.getElementById('v94InOldPrice');
+    if (oldEl) {
+      const disp = (typeof window.getDisplayPriceText === 'function') ? window.getDisplayPriceText(p) : '';
+      oldEl.value = (disp && disp !== 'حسب الطلب') ? disp : '';
+    }
+    const newEl = document.getElementById('v94InNewPrice');
+    if (newEl) newEl.value = '';
+    const tagEl = document.getElementById('v94InTag');
+    if (tagEl) tagEl.value = 'عرض خاص';
+    window.updateOfferStudioPreviewV94();
+    document.getElementById('v94OfferStudioModal')?.classList.add('open');
+  };
+
+  window.closeOfferStudioV94 = function() {
+    document.getElementById('v94OfferStudioModal')?.classList.remove('open');
+  };
+
+  window.updateOfferStudioPreviewV94 = function() {
+    const tag = (document.getElementById('v94InTag')?.value || '').trim();
+    const title = (document.getElementById('v94InTitle')?.value || '').trim();
+    const oldP = (document.getElementById('v94InOldPrice')?.value || '').trim();
+    const newP = (document.getElementById('v94InNewPrice')?.value || '').trim();
+    const font = document.getElementById('v94InFont')?.value || 'inherit';
+    const anim = document.getElementById('v94InAnim')?.value || 'none';
+    const tc = document.getElementById('v94InTextColor')?.value || '#ffffff';
+    const bg = document.getElementById('v94InBadgeBg')?.value || '#e86343';
+
+    const animCls = anim !== 'none' ? 'v94-anim-' + anim : '';
+    const tagEl = document.getElementById('v94PrevTag');
+    const ovEl = document.getElementById('v94PrevOverlay');
+    const tEl = document.getElementById('v94PrevTitle');
+    const oEl = document.getElementById('v94PrevOld');
+    const nEl = document.getElementById('v94PrevNew');
+
+    if (tagEl) {
+      tagEl.textContent = tag || 'عرض خاص';
+      tagEl.className = 'slide-tag ' + animCls;
+      tagEl.style.background = bg;
+      tagEl.style.color = tc;
+      tagEl.style.fontFamily = font;
+    }
+    if (ovEl) {
+      ovEl.className = 'slide-caption v94-slide-overlay ' + animCls;
+      ovEl.style.fontFamily = font;
+      ovEl.style.color = tc;
+      ovEl.style.display = (title || oldP || newP) ? 'flex' : 'none';
+    }
+    if (tEl) { tEl.textContent = title; tEl.style.display = title ? 'block' : 'none'; }
+    if (oEl) { oEl.textContent = oldP; oEl.style.display = oldP ? 'inline-block' : 'none'; }
+    if (nEl) {
+      nEl.textContent = newP;
+      nEl.style.display = newP ? 'inline-block' : 'none';
+      nEl.style.background = bg;
+      nEl.style.color = tc;
+    }
+  };
+
+  window.saveOfferStudioSlideV94 = async function() {
+    if (!_studioImg) return;
+    if (!Array.isArray(appData.slides)) appData.slides = [];
+    const newSlide = {
+      id: 'sl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      image: _studioImg,
+      tag: (document.getElementById('v94InTag')?.value || 'عرض خاص').trim(),
+      title: (document.getElementById('v94InTitle')?.value || '').trim(),
+      oldPrice: (document.getElementById('v94InOldPrice')?.value || '').trim(),
+      newPrice: (document.getElementById('v94InNewPrice')?.value || '').trim(),
+      fontFamily: document.getElementById('v94InFont')?.value || 'inherit',
+      anim: document.getElementById('v94InAnim')?.value || 'none',
+      textColor: document.getElementById('v94InTextColor')?.value || '#ffffff',
+      badgeBg: document.getElementById('v94InBadgeBg')?.value || '#e86343',
+      sourceProductId: _studioProdId,
+      createdAt: Date.now()
+    };
+    appData.slides.unshift(newSlide);
+    if (typeof slideIndex !== 'undefined') slideIndex = 0;
+    if (typeof saveLocal === 'function') saveLocal();
+    if (typeof renderSlider === 'function') renderSlider();
+    try {
+      if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
+        const safeId = String(newSlide.id).replace(/[\/\\#?%]+/g, '_').slice(0, 120);
+        await firebase.firestore().collection('store_slides').doc(safeId).set({
+          _order: 0,
+          data: newSlide,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+    } catch (e) {}
+    window.closeOfferStudioV94();
+    if (typeof showSaveToast === 'function') showSaveToast('✅ تم نشر العرض كنسخة مستقلة (لن يتأثر المنتج عند الحذف)');
+  };
+
+  // Slider Auto-Play / Speed / Pin Single Image Controls Card inside #tabAdd
+  function injectV94SliderCtrlCard() {
+    const tabAdd = document.getElementById('tabAdd');
+    if (!tabAdd || document.getElementById('v94SliderCtrlCard')) return;
+    const card = document.createElement('div');
+    card.id = 'v94SliderCtrlCard';
+    card.innerHTML = `
+      <h5>🎞️ التحكم في حركة شاشة العروض</h5>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px;">وضع العرض</label>
+          <select id="v94SliderModeSel" onchange="window.onV94SliderModeChange()" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
+            <option value="auto">حركة تلقائية للشرائح</option>
+            <option value="pin">تثبيت صورة معيّنة</option>
+          </select>
+        </div>
+        <div id="v94SliderSpeedWrap">
+          <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px;">سرعة التبديل</label>
+          <select id="v94SliderIntervalSel" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
+            <option value="3">كل 3 ثوانٍ</option>
+            <option value="4" selected>كل 4 ثوانٍ</option>
+            <option value="6">كل 6 ثوانٍ</option>
+            <option value="9">كل 9 ثوانٍ</option>
+          </select>
+        </div>
+      </div>
+      <div id="v94SliderPinWrap" style="display:none;margin-bottom:8px;">
+        <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px;">اختر الصورة المثبّتة</label>
+        <select id="v94SliderPinSel" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;"></select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="v63-btn v63-btn-primary" onclick="window.saveV94SliderConfig()">💾 حفظ إعدادات العروض</button>
+        <span id="v94SliderSaveMsg" style="font-size:11px;color:#059669;font-weight:700;"></span>
+      </div>
+    `;
+    const firstBox = tabAdd.querySelector('.box-group');
+    if (firstBox && firstBox.nextSibling) tabAdd.insertBefore(card, firstBox.nextSibling);
+    else tabAdd.appendChild(card);
+    window.refreshV94SliderControls();
+  }
+
+  window.onV94SliderModeChange = function() {
+    const mode = document.getElementById('v94SliderModeSel')?.value || 'auto';
+    const sw = document.getElementById('v94SliderSpeedWrap');
+    const pw = document.getElementById('v94SliderPinWrap');
+    if (sw) sw.style.display = mode === 'auto' ? 'block' : 'none';
+    if (pw) pw.style.display = mode === 'pin' ? 'block' : 'none';
+  };
+
+  window.refreshV94SliderControls = function() {
+    const modeSel = document.getElementById('v94SliderModeSel');
+    const intSel = document.getElementById('v94SliderIntervalSel');
+    const pinSel = document.getElementById('v94SliderPinSel');
+    if (!modeSel || !intSel || !pinSel) return;
+    const cfg = (typeof getSliderConfigV94 === 'function') ? getSliderConfigV94() : { mode: 'auto', intervalSec: 4, pinnedSlideId: '' };
+    modeSel.value = cfg.mode;
+    intSel.value = String(cfg.intervalSec);
+    const slides = (typeof appData !== 'undefined' && Array.isArray(appData.slides)) ? appData.slides : [];
+    pinSel.innerHTML = slides.length
+      ? slides.map((s, i) => `<option value="${String(s.id)}">${(s.title || s.tag || ('عرض #' + (i + 1)))}</option>`).join('')
+      : '<option value="">لا توجد شرائح حالياً</option>';
+    if (cfg.pinnedSlideId) pinSel.value = cfg.pinnedSlideId;
+    window.onV94SliderModeChange();
+  };
+
+  window.saveV94SliderConfig = async function() {
+    const mode = document.getElementById('v94SliderModeSel')?.value || 'auto';
+    const intervalSec = parseInt(document.getElementById('v94SliderIntervalSel')?.value || '4', 10) || 4;
+    const pinnedSlideId = document.getElementById('v94SliderPinSel')?.value || '';
+    appData.sliderConfig = { mode, intervalSec, pinnedSlideId };
+    if (typeof saveLocal === 'function') saveLocal();
+    if (typeof renderSlider === 'function') renderSlider();
+    if (typeof startSlider === 'function') startSlider();
+    const msg = document.getElementById('v94SliderSaveMsg');
+    if (msg) msg.textContent = '⏳ جاري الحفظ...';
+    try {
+      if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
+        await firebase.firestore().collection('store_meta').doc('config').set({
+          sliderConfig: appData.sliderConfig,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      if (msg) msg.textContent = '✅ تم حفظ إعدادات العروض';
+    } catch (e) {
+      if (msg) msg.textContent = 'تم الحفظ محلياً';
+    }
+    setTimeout(() => { if (msg) msg.textContent = ''; }, 3000);
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectV94SliderCtrlCard);
+  else injectV94SliderCtrlCard();
+  setTimeout(injectV94SliderCtrlCard, 900);
+  setTimeout(injectV94SliderCtrlCard, 2000);
 })();
 </script>
 
