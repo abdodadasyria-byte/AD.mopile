@@ -8116,9 +8116,18 @@ function launchWhatsApp(num) {
     isApplyingRemote = true;
     window._adStoreMetaLoadedFromCloud = true;
     try {
+      // V99 Protection: Never overwrite non-empty local products/slides with empty cloud arrays
+      const localProdsSafe = Array.isArray(appData.products) ? appData.products : [];
+      const localSlidesSafe = Array.isArray(appData.slides) ? appData.slides : [];
+      const safeProducts = (Array.isArray(remoteProducts) && remoteProducts.length > 0)
+        ? remoteProducts
+        : (localProdsSafe.length > 0 ? localProdsSafe : (Array.isArray(remoteProducts) ? remoteProducts : []));
+      const safeSlides = (Array.isArray(remoteSlides) && remoteSlides.length > 0)
+        ? remoteSlides
+        : (localSlidesSafe.length > 0 ? localSlidesSafe : (Array.isArray(remoteSlides) ? remoteSlides : []));
       const merged = Object.assign({}, remoteMeta, {
-        products: Array.isArray(remoteProducts) ? remoteProducts : (appData.products || []),
-        slides: Array.isArray(remoteSlides) ? remoteSlides : (appData.slides || []),
+        products: safeProducts,
+        slides: safeSlides,
         invoices: Array.isArray(appData.invoices) ? appData.invoices : []
       });
       if (typeof normalizeData === "function") {
@@ -8253,6 +8262,30 @@ function launchWhatsApp(num) {
         .sort((a, b) => a._order - b._order)
         .map(x => x.item);
 
+      // V99 Protection: Never overwrite non-empty local products if cloud store_products is empty
+      const localProdCount = Array.isArray(appData.products) ? appData.products.length : 0;
+      if (remoteProducts.length === 0 && localProdCount > 0) {
+        setCloudStatus("🛡️ تم إيقاف الاستبدال — السحابة لا تحتوي منتجات (" + localProdCount + " منتج محفوظ محلياً)", "#b45309");
+        if (manualForce) {
+          alert(
+            "🛡️ حماية البيانات (V99):\n" +
+            "السحابة لا تحتوي على أي منتجات حالياً (0 منتج)، بينما هاتفك يحتوي على " + localProdCount + " منتج.\n\n" +
+            "تم إيقاف الاستبدال لحماية شغلك من المسح.\n" +
+            "إذا كانت منتجاتك على الهاتف صحيحة، اضغط «☁️ حفظ ونشر للسحابة» لرفعها."
+          );
+        }
+        return false;
+      }
+
+      // V99 Safety snapshot in localStorage before replacing local data
+      try {
+        if (localProdCount > 0) {
+          const snapObj = { ts: Date.now(), reason: "pre_pull", products: appData.products, slides: appData.slides || [] };
+          const snapStr = JSON.stringify(snapObj);
+          if (snapStr.length < 2200000) localStorage.setItem("ad_store_safety_backup_v99", snapStr);
+        }
+      } catch (_bErr) {}
+
       // Clear local dirty flag so pulled cloud data applies cleanly
       localStorage.setItem("ad_store_has_unsaved_backup", "0");
       window._adLastLocalEditTs = 0;
@@ -8286,12 +8319,86 @@ function launchWhatsApp(num) {
     setCloudStatus("☁️ جاري الحفظ والمزامنة مع السحابة...", "#0369a1");
 
     try {
-      // 1. Save metadata
+      const products = Array.isArray(appData.products) ? appData.products : [];
+      const slides = Array.isArray(appData.slides) ? appData.slides : [];
+
+      // V99 Pre-flight: Inspect existing cloud collections BEFORE writing or deleting anything
+      const [existingProdsSnap, existingSlidesSnap] = await Promise.all([
+        db.collection("store_products").get(),
+        db.collection("store_slides").get()
+      ]);
+      const cloudProdCount = existingProdsSnap.size || 0;
+      const cloudSlideCount = existingSlidesSnap.size || 0;
+
+      // V99 Rule A: HARD BLOCK if local products is empty while cloud has products
+      if (products.length === 0 && cloudProdCount > 0) {
+        setCloudStatus("🛡️ تم إيقاف النشر — حماية البيانات من المسح", "#b91c1c");
+        if (manualForce) {
+          alert(
+            "🛡️ حماية البيانات (V99):\n" +
+            "تم إيقاف النشر نهائياً لحماية شغلك!\n\n" +
+            "هاتفك يحتوي على 0 منتج، بينما السحابة تحتوي على " + cloudProdCount + " منتج.\n" +
+            "لا يُسمح برفع قائمة فارغة ومسح منتجات السحابة.\n\n" +
+            "اضغط «🔄 تحديث من السحابة» لجلب المنتجات أولاً."
+          );
+        }
+        return false;
+      }
+
+      // V99 Rule B: Two-step confirmation if local drops >=50% below cloud (when cloud has >=5 products)
+      if (cloudProdCount >= 5 && products.length < cloudProdCount * 0.5) {
+        const diffCount = cloudProdCount - products.length;
+        if (!manualForce) {
+          setCloudStatus("🛡️ تم إيقاف النشر التلقائي — انخفاض كبير بعدد المنتجات", "#b91c1c");
+          return false;
+        }
+        const ok1 = confirm(
+          "🛡️ تحذير حماية البيانات (V99):\n\n" +
+          "السحابة تحتوي على: " + cloudProdCount + " منتج\n" +
+          "هاتفك يحتوي على: " + products.length + " منتج\n" +
+          "المنتجات التي ستُحذف من السحابة: " + diffCount + " منتج!\n\n" +
+          "هل أنت متأكد أنك تريد استبدال السحابة بهذه القائمة الأصغر؟"
+        );
+        if (!ok1) {
+          setCloudStatus("🛡️ تم إلغاء النشر — بيانات السحابة بأمان", "#15803d");
+          return false;
+        }
+        const typed = prompt("للتأكيد النهائي وحذف " + diffCount + " منتج من السحابة، اكتب كلمة: حذف");
+        if (String(typed || "").trim() !== "حذف") {
+          setCloudStatus("🛡️ تم إلغاء النشر — لم يُحذف أي منتج", "#15803d");
+          alert("تم الإلغاء بأمان. لم يُحذف أي منتج من السحابة.");
+          return false;
+        }
+      }
+
+      // V99 Rule C: Protect cloud slides from accidental wipe when local slides is empty
+      let allowDeleteSlides = true;
+      if (slides.length === 0 && cloudSlideCount > 0) {
+        if (manualForce) {
+          allowDeleteSlides = confirm(
+            "🛡️ حماية الشرائح (V99):\n" +
+            "هاتفك لا يحتوي على شرائح عرض (0)، بينما السحابة تحتوي على " + cloudSlideCount + " شريحة.\n\n" +
+            "اضغط «إلغاء» للإبقاء على شرائح السحابة محفوظة (موصى به)، أو «موافق» لحذفها."
+          );
+        } else {
+          allowDeleteSlides = false;
+        }
+      }
+
+      // V99 Local safety backup before any write/delete
+      try {
+        if (products.length > 0) {
+          const snapObj = { ts: Date.now(), reason: "pre_push", products: products, slides: slides };
+          const snapStr = JSON.stringify(snapObj);
+          if (snapStr.length < 2200000) localStorage.setItem("ad_store_safety_backup_v99", snapStr);
+        }
+      } catch (_bErr) {}
+
+      // 1. Save metadata (after pre-flight safety checks pass)
       const meta = buildMetaPayload();
       await db.collection("store_meta").doc("config").set(meta);
 
       // 2. Sync products (one doc per product, diff-based unless manualForce)
-      const products = Array.isArray(appData.products) ? appData.products : [];
       const currentProdIds = new Set();
       const prodOps = [];
       products.forEach((p, idx) => {
@@ -8303,8 +8410,7 @@ function launchWhatsApp(num) {
         }
       });
 
-      // Delete removed products
-      const existingProdsSnap = await db.collection("store_products").get();
+      // Delete removed products (only after V99 rules passed)
       const delRefs = [];
       existingProdsSnap.docs.forEach(d => {
         if (!currentProdIds.has(d.id)) delRefs.push(d.ref);
@@ -8329,7 +8435,6 @@ function launchWhatsApp(num) {
       lastPushedProductHashes = nextProdHashes;
 
       // 3. Sync slides (one doc per slide)
-      const slides = Array.isArray(appData.slides) ? appData.slides : [];
       const currentSlideIds = new Set();
       const slideOps = [];
       slides.forEach((s, idx) => {
@@ -8340,11 +8445,12 @@ function launchWhatsApp(num) {
           slideOps.push({ ref: db.collection("store_slides").doc(docId), data: { _order: idx, data: s }, docId, h });
         }
       });
-      const existingSlidesSnap = await db.collection("store_slides").get();
       const delSlideRefs = [];
-      existingSlidesSnap.docs.forEach(d => {
-        if (!currentSlideIds.has(d.id)) delSlideRefs.push(d.ref);
-      });
+      if (allowDeleteSlides) {
+        existingSlidesSnap.docs.forEach(d => {
+          if (!currentSlideIds.has(d.id)) delSlideRefs.push(d.ref);
+        });
+      }
       const allSlideOps = slideOps.map(o => ({ type: "set", ref: o.ref, data: o.data }))
         .concat(delSlideRefs.map(ref => ({ type: "del", ref })));
       for (let i = 0; i < allSlideOps.length; i += 400) {
@@ -9978,7 +10084,7 @@ function launchWhatsApp(num) {
           <div style="font-size:11px;color:#64748b;margin-top:4px;">بياناتك محفوظة وتُعبَّأ تلقائيًا عند الطلب والمحادثة</div>
         </div>
         <div id="profActivationBox" style="display:none;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px;font-size:12px;">
-          <div style="font-weight:800;color:#92400e;margin-bottom:8px;line-height:1.5;">✅ تم التسجيل وطلبك قيد مراجعة الإدارة. يمكنك التواصل مباشرةً مع قسم المبيعات لتسريع التفعيل:</div>
+          <div style="font-weight:800;color:#92400e;margin-bottom:8px;line-height:1.5;"><span style="display:block;font-size:15px;font-weight:900;color:#15803d;margin-bottom:4px;">✅ تم التسجيل — سيتم تفعيل حسابك قريباً</span>طلبك قيد مراجعة الإدارة. يمكنك التواصل مباشرةً مع قسم المبيعات لتسريع التفعيل:</div>
           <button type="button" onclick="contactSalesForActivation()" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📲 تواصل مع قسم المبيعات للتفعيل</button>
         </div>
         <input type="tel" id="profPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (إجباري لمحل مفرق والموزع)">
@@ -10202,8 +10308,10 @@ function launchWhatsApp(num) {
           } catch (e) {}
           if (typeof renderCustProfileView === "function") renderCustProfileView();
           if (typeof watchPendingCustomerApproval === "function") watchPendingCustomerApproval();
-          if (typeof showSaveToast === "function") showSaveToast("✅ تم التسجيل وطلبك قيد مراجعة الإدارة");
-          try { alert("✅ تم التسجيل بنجاح!\nطلبك قيد مراجعة الإدارة، وسيتم تفعيل حسابك فور الموافقة."); } catch (e) {}
+          if (typeof showSaveToast === "function") showSaveToast("✅ تم التسجيل — سيتم تفعيل حسابك قريباً");
+          if (typeof window.showV98AccountActivationModal === "function") {
+            window.showV98AccountActivationModal(roleLabel);
+          }
         } else {
           closeCustAuthModal();
           if (typeof showSaveToast === "function") showSaveToast("✅ تم إنشاء حساب مفرق بنجاح!");
@@ -19543,6 +19651,92 @@ function launchWhatsApp(num) {
     transform: rotateY(0deg) scale(1);
   }
 </style>
+
+
+<!-- V98: Clear Bold Account Activation Notice Modal -->
+<style id="v98-activation-modal-style">
+  #v98ActivationModal {
+    position: fixed;
+    inset: 0;
+    z-index: 100090;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    direction: rtl;
+  }
+  #v98ActivationModal.open { display: flex; }
+  .v98-act-card {
+    width: 100%;
+    max-width: 370px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 26px 20px 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    border-top: 5px solid #16a34a;
+  }
+  .v98-act-ico {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+  .v98-act-title {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .v98-act-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    line-height: 1.65;
+  }
+  .v98-act-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #16a34a, #059669);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+  }
+</style>
+
+<div id="v98ActivationModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="v98-act-card">
+    <div class="v98-act-ico">✅</div>
+    <h3 class="v98-act-title">سيتم تفعيل حسابك</h3>
+    <p class="v98-act-sub" id="v98ActSubText">تم تسجيل طلبك بنجاح وهو الآن قيد مراجعة الإدارة، وسيتم تفعيل حسابك فور الموافقة.</p>
+    <button type="button" class="v98-act-btn" onclick="document.getElementById('v98ActivationModal').classList.remove('open')">حسناً، فهمت</button>
+  </div>
+</div>
+
+<script id="v98-activation-modal-script">
+window.showV98AccountActivationModal = function(roleLabel) {
+  const sub = document.getElementById('v98ActSubText');
+  if (sub) {
+    sub.textContent = 'تم تسجيل طلبك' + (roleLabel ? ' (' + roleLabel + ')' : '') + ' بنجاح، وهو الآن قيد مراجعة الإدارة. سيتم تفعيل حسابك فور الموافقة.';
+  }
+  document.getElementById('v98ActivationModal')?.classList.add('open');
+};
+</script>
 
 </body>
 </html>
