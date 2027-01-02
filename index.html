@@ -1382,6 +1382,7 @@
   <meta name="twitter:title" content="متجر شركة علاء الدين">
   <meta name="twitter:description" content="تسوّق أحدث المنتجات والعروض من متجر شركة علاء الدين.">
   <meta name="twitter:image" content="https://abdodadasyria-byte.github.io/AD.mopile/icon-512.png">
+<link id="v95-offer-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@700;800&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Bebas+Neue&family=Cairo:wght@700;900&family=Changa:wght@700;800&family=Marhey:wght@600;700&family=Montserrat:wght@700;900&family=Oswald:wght@600;700&family=Pacifico&family=Playfair+Display:wght@700;900&family=Reem+Kufi:wght@600;700&family=Tajawal:wght@700;900&display=swap">
 </head>
 <body>
 <style id="ad-splash-style">
@@ -2597,6 +2598,9 @@
       if (typeof window.applyManagerPermClasses === 'function') {
         try { window.applyManagerPermClasses(); } catch(e) {}
       }
+      if (typeof window.clearAppCacheOnLogoutV95 === 'function') {
+        window.clearAppCacheOnLogoutV95('admin');
+      }
       try {
         if (typeof goHome === 'function') goHome();
         window.scrollTo(0, 0);
@@ -2780,10 +2784,12 @@
 
     function getSliderConfigV94() {
       const cfg = (appData && appData.sliderConfig && typeof appData.sliderConfig === 'object') ? appData.sliderConfig : {};
+      const validTrans = ['slide', 'fade', 'flash', 'zoom', 'blur', 'flip'];
       return {
         mode: cfg.mode === 'pin' ? 'pin' : 'auto',
         intervalSec: Math.max(2, Math.min(20, parseInt(cfg.intervalSec, 10) || 4)),
-        pinnedSlideId: cfg.pinnedSlideId ? String(cfg.pinnedSlideId) : ''
+        pinnedSlideId: cfg.pinnedSlideId ? String(cfg.pinnedSlideId) : '',
+        transition: validTrans.includes(cfg.transition) ? cfg.transition : 'fade'
       };
     }
 
@@ -2805,19 +2811,26 @@
 
       track.innerHTML = slides.map(s => {
         const animCls = s.anim && s.anim !== 'none' ? `v94-anim-${s.anim}` : '';
+        const decorCls = s.decor && s.decor !== 'none' ? `v95-decor-${s.decor}` : '';
+        const tagPosCls = `v95-tpos-${s.tagPos || 'top-right'}`;
+        const capPosCls = `v95-cpos-${s.capPos || 'bottom'}`;
+        const ox = parseInt(s.capOffsetX || 0, 10) || 0;
+        const oy = parseInt(s.capOffsetY || 0, 10) || 0;
+        const offsetStyle = (ox || oy) ? `transform:translate(${ox}%, ${oy}%);` : '';
         const fontStyle = s.fontFamily ? `font-family:${s.fontFamily};` : '';
         const textColor = s.textColor || '#ffffff';
         const badgeBg = s.badgeBg || '#e86343';
         const hasPrices = (s.oldPrice || s.newPrice);
         const safeId = String(s.id).replace(/'/g, '');
+        const titleDisp = (s.title && s.decor === 'stars') ? `✨ ${s.title} ✨` : (s.title || '');
         return `
         <div class="slide v94-slide-item">
           <button class="del-btn" onclick="deleteSlide('${safeId}')">✕</button>
-          <span class="slide-tag ${animCls}" style="background:${badgeBg};color:${textColor};${fontStyle}">${s.tag || 'جديد'}</span>
+          <span class="slide-tag v95-tag-base ${tagPosCls} ${animCls} ${decorCls}" style="background:${badgeBg};color:${textColor};${fontStyle}">${s.tag || 'جديد'}</span>
           <img src="${s.image}" onclick="openZoom('${s.image}')">
-          ${(s.title || hasPrices) ? `
-            <div class="slide-caption v94-slide-overlay ${animCls}" style="color:${textColor};${fontStyle}">
-              ${s.title ? `<div class="v94-so-title">${s.title}</div>` : ''}
+          ${(titleDisp || hasPrices) ? `
+            <div class="slide-caption v94-slide-overlay v95-cap-base ${capPosCls} ${animCls} ${decorCls}" style="color:${textColor};${fontStyle}${offsetStyle}">
+              ${titleDisp ? `<div class="v94-so-title">${titleDisp}</div>` : ''}
               ${hasPrices ? `<div class="v94-so-prices">
                 ${s.oldPrice ? `<span class="v94-so-old">${s.oldPrice}</span>` : ''}
                 ${s.newPrice ? `<span class="v94-so-new" style="background:${badgeBg};color:${textColor};">${s.newPrice}</span>` : ''}
@@ -2834,7 +2847,23 @@
 
     function updateSlidePos() {
       const track = document.getElementById('slidesTrack');
-      if (track) track.style.transform = `translateX(${slideIndex * 100}%)`;
+      const box = track ? track.closest('.slider-box') : null;
+      const cfg = (typeof getSliderConfigV94 === 'function') ? getSliderConfigV94() : { transition: 'fade' };
+      const tr = cfg.transition || 'fade';
+      if (box) {
+        ['v96-tr-slide','v96-tr-fade','v96-tr-flash','v96-tr-zoom','v96-tr-blur','v96-tr-flip'].forEach(c => box.classList.remove(c));
+        box.classList.add('v96-tr-' + tr);
+      }
+      if (track) {
+        const slides = Array.from(track.querySelectorAll('.slide'));
+        if (tr === 'slide') {
+          track.style.transform = `translateX(${slideIndex * 100}%)`;
+          slides.forEach((s, i) => s.classList.toggle('v96-active-slide', i === slideIndex));
+        } else {
+          track.style.transform = 'none';
+          slides.forEach((s, i) => s.classList.toggle('v96-active-slide', i === slideIndex));
+        }
+      }
       document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === slideIndex));
     }
     function stepSlide(dir) {
@@ -9949,7 +9978,7 @@ function launchWhatsApp(num) {
           <div style="font-size:11px;color:#64748b;margin-top:4px;">بياناتك محفوظة وتُعبَّأ تلقائيًا عند الطلب والمحادثة</div>
         </div>
         <div id="profActivationBox" style="display:none;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px;font-size:12px;">
-          <div style="font-weight:800;color:#92400e;margin-bottom:8px;line-height:1.5;">⏳ حسابك بانتظار موافقة وتفعيل الإدارة. يمكنك التواصل مباشرةً مع قسم المبيعات لتسريع التفعيل:</div>
+          <div style="font-weight:800;color:#92400e;margin-bottom:8px;line-height:1.5;">✅ تم التسجيل وطلبك قيد مراجعة الإدارة. يمكنك التواصل مباشرةً مع قسم المبيعات لتسريع التفعيل:</div>
           <button type="button" onclick="contactSalesForActivation()" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;">📲 تواصل مع قسم المبيعات للتفعيل</button>
         </div>
         <input type="tel" id="profPhoneInput" class="auth-input" dir="ltr" style="text-align:right;" placeholder="رقم الهاتف (إجباري لمحل مفرق والموزع)">
@@ -10173,7 +10202,8 @@ function launchWhatsApp(num) {
           } catch (e) {}
           if (typeof renderCustProfileView === "function") renderCustProfileView();
           if (typeof watchPendingCustomerApproval === "function") watchPendingCustomerApproval();
-          if (typeof showSaveToast === "function") showSaveToast("⏳ تم تسجيل طلبك — تواصل مع قسم المبيعات للتفعيل");
+          if (typeof showSaveToast === "function") showSaveToast("✅ تم التسجيل وطلبك قيد مراجعة الإدارة");
+          try { alert("✅ تم التسجيل بنجاح!\nطلبك قيد مراجعة الإدارة، وسيتم تفعيل حسابك فور الموافقة."); } catch (e) {}
         } else {
           closeCustAuthModal();
           if (typeof showSaveToast === "function") showSaveToast("✅ تم إنشاء حساب مفرق بنجاح!");
@@ -12092,6 +12122,7 @@ function launchWhatsApp(num) {
     const blocks = [];
     secs.forEach(sec => {
       const secKey = String(sec || '').trim();
+      if ((typeof isCompatSection === 'function' && isCompatSection(secKey)) || /توافقيات/.test(secKey)) return;
       let items = prods.filter(p => String(p.section || '').trim() === secKey).slice(0, 2);
       const _secHasBanner = (appData.sectionBanners && appData.sectionBanners[secKey]) && Array.isArray(appData.jam3dSections) && appData.jam3dSections.includes(secKey);
       if (!items.length && _secHasBanner) {
@@ -13769,8 +13800,9 @@ function launchWhatsApp(num) {
     if (typeof isAdmin !== "undefined") isAdmin = false;
     document.body.classList.remove("admin-mode");
     window.applyManagerPermClasses();
+    if (typeof window.clearAppCacheOnLogoutV95 === "function") window.clearAppCacheOnLogoutV95("manager");
     if (typeof renderAll === "function") renderAll();
-    if (typeof showSaveToast === "function") showSaveToast("تم تسجيل خروج المدير");
+    if (typeof showSaveToast === "function") showSaveToast("تم تسجيل الخروج وتنظيف الكاش");
   };
 
   // One-tap Ask-Price button next to every product when prices are hidden
@@ -16511,7 +16543,8 @@ function launchWhatsApp(num) {
       const secName = (titleEl.textContent || '').trim();
       const bannerUrl = banners[secName];
       const existing = card.querySelector('.sec-pill-banner-thumb');
-      if (bannerUrl && listSecs.includes(secName)) {
+      const _isJamSecV95 = /جام/.test(secName);
+      if (bannerUrl && listSecs.includes(secName) && !_isJamSecV95) {
         if (!existing) {
           const img = document.createElement('img');
           img.className = 'sec-pill-banner-thumb';
@@ -16524,8 +16557,10 @@ function launchWhatsApp(num) {
         } else if (existing.src !== bannerUrl) {
           existing.src = bannerUrl;
         }
-      } else if (existing) {
-        existing.remove();
+      } else {
+        if (existing) existing.remove();
+        const icon = card.querySelector('.sec-pill-icon');
+        if (icon && _isJamSecV95) icon.style.display = '';
       }
     });
   }
@@ -17470,6 +17505,9 @@ function launchWhatsApp(num) {
       localStorage.removeItem('ad_cust_user_v1');
       localStorage.removeItem('ad_saved_user');
     } catch (e) {}
+    if (typeof window.clearAppCacheOnLogoutV95 === 'function') {
+      window.clearAppCacheOnLogoutV95('member');
+    }
     const authModal = document.getElementById('custAuthModal');
     if (authModal) authModal.classList.remove('open');
     const drawer = document.querySelector('.side-drawer, #sideDrawer, #appSideDrawer');
@@ -18884,16 +18922,44 @@ function launchWhatsApp(num) {
 
     <div class="v94-studio-grid">
       <div>
-        <label>نوع الخط</label>
+        <label>نوع الخط (عربي / إنجليزي)</label>
         <select id="v94InFont" onchange="window.updateOfferStudioPreviewV94()">
           <option value="inherit">الخط الافتراضي</option>
-          <option value="'Cairo', sans-serif">Cairo (عصري)</option>
-          <option value="'Tajawal', sans-serif">Tajawal (ناعم)</option>
-          <option value="'Almarai', sans-serif">Almarai (واضح)</option>
-          <option value="'Changa', sans-serif">Changa (عريض)</option>
-          <option value="Tahoma, Arial, sans-serif">Tahoma (كلاسيكي)</option>
+          <optgroup label="خطوط عربية">
+            <option value="'Cairo', sans-serif">Cairo (عصري أنيق)</option>
+            <option value="'Tajawal', sans-serif">Tajawal (ناعم مرتب)</option>
+            <option value="'Almarai', sans-serif">Almarai (واضح عريض)</option>
+            <option value="'Changa', sans-serif">Changa (دعائي قوي)</option>
+            <option value="'Reem Kufi', sans-serif">Reem Kufi (كوفي حديث)</option>
+            <option value="'Aref Ruqaa', serif">Aref Ruqaa (رقعة فني)</option>
+            <option value="'Amiri', serif">Amiri (نسخ فاخر)</option>
+            <option value="'Marhey', sans-serif">Marhey (مرح وجذاب)</option>
+          </optgroup>
+          <optgroup label="خطوط إنجليزية">
+            <option value="'Montserrat', sans-serif">Montserrat (Modern Bold)</option>
+            <option value="'Bebas Neue', sans-serif">Bebas Neue (Poster)</option>
+            <option value="'Oswald', sans-serif">Oswald (Strong)</option>
+            <option value="'Playfair Display', serif">Playfair Display (Luxury)</option>
+            <option value="'Pacifico', cursive">Pacifico (Script)</option>
+          </optgroup>
         </select>
       </div>
+      <div>
+        <label>الزخرفة والإطار</label>
+        <select id="v95InDecor" onchange="window.updateOfferStudioPreviewV94()">
+          <option value="none">بدون زخرفة</option>
+          <option value="shadow">ظل سينمائي ناعم</option>
+          <option value="neon">إطار نيون متوهج ✨</option>
+          <option value="gold">شريط ذهبي فاخر 👑</option>
+          <option value="glass">خلفية زجاجية شفافة</option>
+          <option value="outline">حد سميك بارز</option>
+          <option value="ribbon">كبسولة مائلة</option>
+          <option value="stars">زخرفة نجوم ✨</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="v94-studio-grid">
       <div>
         <label>حركة النص والشارة</label>
         <select id="v94InAnim" onchange="window.updateOfferStudioPreviewV94()">
@@ -18904,6 +18970,36 @@ function launchWhatsApp(num) {
           <option value="glow">وميض لامع (Glow)</option>
         </select>
       </div>
+      <div>
+        <label>مكان الشارة</label>
+        <select id="v95InTagPos" onchange="window.updateOfferStudioPreviewV94()">
+          <option value="top-right" selected>أعلى اليمين</option>
+          <option value="top-center">أعلى الوسط</option>
+          <option value="top-left">أعلى اليسار</option>
+          <option value="bottom-right">أسفل اليمين</option>
+          <option value="bottom-left">أسفل اليسار</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="v94-studio-grid">
+      <div>
+        <label>مكان العنوان والأسعار</label>
+        <select id="v95InCapPos" onchange="window.updateOfferStudioPreviewV94()">
+          <option value="bottom" selected>أسفل الصورة</option>
+          <option value="center">منتصف الصورة</option>
+          <option value="top">أعلى الصورة</option>
+        </select>
+      </div>
+      <div>
+        <label>إزاحة النص يمين/يسار (<span id="v95OffXVal">0</span>%)</label>
+        <input type="range" id="v95InOffX" min="-35" max="35" value="0" oninput="window.updateOfferStudioPreviewV94()" style="width:100%;">
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <label>إزاحة النص أعلى/أسفل (<span id="v95OffYVal">0</span>%)</label>
+      <input type="range" id="v95InOffY" min="-45" max="45" value="0" oninput="window.updateOfferStudioPreviewV94()" style="width:100%;">
     </div>
 
     <div class="v94-studio-grid">
@@ -18970,10 +19066,21 @@ function launchWhatsApp(num) {
     const newP = (document.getElementById('v94InNewPrice')?.value || '').trim();
     const font = document.getElementById('v94InFont')?.value || 'inherit';
     const anim = document.getElementById('v94InAnim')?.value || 'none';
+    const decor = document.getElementById('v95InDecor')?.value || 'none';
+    const tagPos = document.getElementById('v95InTagPos')?.value || 'top-right';
+    const capPos = document.getElementById('v95InCapPos')?.value || 'bottom';
+    const ox = parseInt(document.getElementById('v95InOffX')?.value || '0', 10) || 0;
+    const oy = parseInt(document.getElementById('v95InOffY')?.value || '0', 10) || 0;
     const tc = document.getElementById('v94InTextColor')?.value || '#ffffff';
     const bg = document.getElementById('v94InBadgeBg')?.value || '#e86343';
 
+    const oxLbl = document.getElementById('v95OffXVal');
+    const oyLbl = document.getElementById('v95OffYVal');
+    if (oxLbl) oxLbl.textContent = String(ox);
+    if (oyLbl) oyLbl.textContent = String(oy);
+
     const animCls = anim !== 'none' ? 'v94-anim-' + anim : '';
+    const decorCls = decor !== 'none' ? 'v95-decor-' + decor : '';
     const tagEl = document.getElementById('v94PrevTag');
     const ovEl = document.getElementById('v94PrevOverlay');
     const tEl = document.getElementById('v94PrevTitle');
@@ -18982,18 +19089,20 @@ function launchWhatsApp(num) {
 
     if (tagEl) {
       tagEl.textContent = tag || 'عرض خاص';
-      tagEl.className = 'slide-tag ' + animCls;
+      tagEl.className = 'slide-tag v95-tag-base v95-tpos-' + tagPos + ' ' + animCls + ' ' + decorCls;
       tagEl.style.background = bg;
       tagEl.style.color = tc;
       tagEl.style.fontFamily = font;
     }
     if (ovEl) {
-      ovEl.className = 'slide-caption v94-slide-overlay ' + animCls;
+      ovEl.className = 'slide-caption v94-slide-overlay v95-cap-base v95-cpos-' + capPos + ' ' + animCls + ' ' + decorCls;
       ovEl.style.fontFamily = font;
       ovEl.style.color = tc;
+      ovEl.style.transform = (ox || oy) ? `translate(${ox}%, ${oy}%)` : '';
       ovEl.style.display = (title || oldP || newP) ? 'flex' : 'none';
     }
-    if (tEl) { tEl.textContent = title; tEl.style.display = title ? 'block' : 'none'; }
+    const titleDisp = (title && decor === 'stars') ? ('✨ ' + title + ' ✨') : title;
+    if (tEl) { tEl.textContent = titleDisp; tEl.style.display = titleDisp ? 'block' : 'none'; }
     if (oEl) { oEl.textContent = oldP; oEl.style.display = oldP ? 'inline-block' : 'none'; }
     if (nEl) {
       nEl.textContent = newP;
@@ -19014,6 +19123,11 @@ function launchWhatsApp(num) {
       oldPrice: (document.getElementById('v94InOldPrice')?.value || '').trim(),
       newPrice: (document.getElementById('v94InNewPrice')?.value || '').trim(),
       fontFamily: document.getElementById('v94InFont')?.value || 'inherit',
+      decor: document.getElementById('v95InDecor')?.value || 'none',
+      tagPos: document.getElementById('v95InTagPos')?.value || 'top-right',
+      capPos: document.getElementById('v95InCapPos')?.value || 'bottom',
+      capOffsetX: parseInt(document.getElementById('v95InOffX')?.value || '0', 10) || 0,
+      capOffsetY: parseInt(document.getElementById('v95InOffY')?.value || '0', 10) || 0,
       anim: document.getElementById('v94InAnim')?.value || 'none',
       textColor: document.getElementById('v94InTextColor')?.value || '#ffffff',
       badgeBg: document.getElementById('v94InBadgeBg')?.value || '#e86343',
@@ -19068,6 +19182,17 @@ function launchWhatsApp(num) {
         <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px;">اختر الصورة المثبّتة</label>
         <select id="v94SliderPinSel" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;"></select>
       </div>
+      <div style="margin-bottom:8px;">
+        <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px;">تأثير وحركة انتقال الصور</label>
+        <select id="v96SliderTransSel" style="width:100%;padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
+          <option value="fade">تلاشي سينمائي ناعم (Fade)</option>
+          <option value="flash">وميض ضوئي (Flash)</option>
+          <option value="zoom">تكبير سينمائي (Zoom)</option>
+          <option value="blur">تلاشي ضبابي (Blur Fade)</option>
+          <option value="flip">قلب أنيق (Soft Flip)</option>
+          <option value="slide">انزلاق عادي (Slide)</option>
+        </select>
+      </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="v63-btn v63-btn-primary" onclick="window.saveV94SliderConfig()">💾 حفظ إعدادات العروض</button>
         <span id="v94SliderSaveMsg" style="font-size:11px;color:#059669;font-weight:700;"></span>
@@ -19095,6 +19220,8 @@ function launchWhatsApp(num) {
     const cfg = (typeof getSliderConfigV94 === 'function') ? getSliderConfigV94() : { mode: 'auto', intervalSec: 4, pinnedSlideId: '' };
     modeSel.value = cfg.mode;
     intSel.value = String(cfg.intervalSec);
+    const transSel = document.getElementById('v96SliderTransSel');
+    if (transSel) transSel.value = cfg.transition || 'fade';
     const slides = (typeof appData !== 'undefined' && Array.isArray(appData.slides)) ? appData.slides : [];
     pinSel.innerHTML = slides.length
       ? slides.map((s, i) => `<option value="${String(s.id)}">${(s.title || s.tag || ('عرض #' + (i + 1)))}</option>`).join('')
@@ -19107,7 +19234,8 @@ function launchWhatsApp(num) {
     const mode = document.getElementById('v94SliderModeSel')?.value || 'auto';
     const intervalSec = parseInt(document.getElementById('v94SliderIntervalSel')?.value || '4', 10) || 4;
     const pinnedSlideId = document.getElementById('v94SliderPinSel')?.value || '';
-    appData.sliderConfig = { mode, intervalSec, pinnedSlideId };
+    const transition = document.getElementById('v96SliderTransSel')?.value || 'fade';
+    appData.sliderConfig = { mode, intervalSec, pinnedSlideId, transition };
     if (typeof saveLocal === 'function') saveLocal();
     if (typeof renderSlider === 'function') renderSlider();
     if (typeof startSlider === 'function') startSlider();
@@ -19133,6 +19261,288 @@ function launchWhatsApp(num) {
   setTimeout(injectV94SliderCtrlCard, 2000);
 })();
 </script>
+
+
+<!-- V95: Remove جام pill image, Rename Sections, Clear Cache on Logout, Offer Studio Positioning/Fonts/Decorations -->
+<style id="v95-consolidated-style">
+  /* Badge positioning presets */
+  .v95-tag-base { position: absolute !important; z-index: 4; margin: 0 !important; }
+  .v95-tpos-top-right    { top: 10px !important; right: 10px !important; left: auto !important; bottom: auto !important; transform: none; }
+  .v95-tpos-top-center   { top: 10px !important; left: 50% !important; right: auto !important; bottom: auto !important; transform: translateX(-50%); }
+  .v95-tpos-top-left     { top: 10px !important; left: 10px !important; right: auto !important; bottom: auto !important; transform: none; }
+  .v95-tpos-bottom-right { bottom: 10px !important; right: 10px !important; left: auto !important; top: auto !important; transform: none; }
+  .v95-tpos-bottom-left  { bottom: 10px !important; left: 10px !important; right: auto !important; top: auto !important; transform: none; }
+
+  /* Caption/prices positioning presets */
+  .v95-cap-base { position: absolute !important; left: 0 !important; right: 0 !important; z-index: 3; }
+  .v95-cpos-bottom { bottom: 0 !important; top: auto !important; }
+  .v95-cpos-center { top: 36% !important; bottom: auto !important; background: rgba(2, 6, 23, 0.52) !important; border-radius: 12px; margin: 0 12px !important; left: 0 !important; right: 0 !important; }
+  .v95-cpos-top    { top: 36px !important; bottom: auto !important; background: linear-gradient(rgba(2, 6, 23, 0.78), transparent) !important; }
+
+  /* Text Decorations & Frames */
+  .v95-decor-shadow { text-shadow: 0 3px 12px rgba(0, 0, 0, 0.95) !important; }
+  .v95-decor-neon   { box-shadow: 0 0 10px rgba(56, 189, 248, 0.9), 0 0 22px rgba(56, 189, 248, 0.65) !important; border: 1.5px solid #7dd3fc !important; }
+  .v95-decor-gold   { border: 1.5px solid #fbbf24 !important; box-shadow: 0 0 14px rgba(245, 158, 11, 0.6) !important; background: linear-gradient(135deg, rgba(120, 53, 15, 0.85), rgba(15, 23, 42, 0.88)) !important; }
+  .v95-decor-glass  { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; background: rgba(15, 23, 42, 0.45) !important; border: 1px solid rgba(255, 255, 255, 0.35) !important; border-radius: 12px; }
+  .v95-decor-outline { -webkit-text-stroke: 0.6px #0f172a; text-shadow: 2px 2px 0 #0f172a, -1px -1px 0 #0f172a !important; }
+  .v95-decor-ribbon { transform: rotate(-2deg) !important; border-radius: 6px !important; box-shadow: 0 4px 14px rgba(0,0,0,0.4) !important; }
+
+  /* Rename Section Admin Card */
+  #v95RenameSectionCard {
+    margin: 12px 0;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    direction: rtl;
+    text-align: right;
+  }
+  #v95RenameSectionCard h4 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+</style>
+
+<script id="v95-consolidated-script">
+(function() {
+  // 1) Clear ALL Service Worker caches, sessionStorage & temporary local caches on logout
+  window.clearAppCacheOnLogoutV95 = async function(reason) {
+    try { sessionStorage.clear(); } catch (e) {}
+    try {
+      // Clear Service Worker caches
+      if ('caches' in window && caches.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k).catch(() => {})));
+      }
+    } catch (e) {}
+    try {
+      // Clear temporary/session keys from localStorage while keeping store data intact for admin-only reloads
+      const dropPrefixes = ['ad_sw_', 'ad_v84_guest', 'ad_last_prod_section'];
+      const dropExact = ['ad_cust_user_v1', 'ad_saved_user', 'ad_manager_session_v1', 'ad_v84_guest_entered'];
+      Object.keys(localStorage).forEach(k => {
+        if (dropExact.includes(k) || dropPrefixes.some(p => k.startsWith(p))) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch (e) {}
+    try {
+      if (typeof showSaveToast === 'function' && reason === 'member') {
+        showSaveToast('✅ تم تسجيل الخروج وتنظيف كاش التطبيق');
+      }
+    } catch (e) {}
+  };
+
+  // 2) Rename Section Card inside #tabSecs
+  function injectRenameSectionCardV95() {
+    const tabSecs = document.getElementById('tabSecs');
+    if (!tabSecs || document.getElementById('v95RenameSectionCard')) return;
+    const card = document.createElement('div');
+    card.id = 'v95RenameSectionCard';
+    card.innerHTML = `
+      <h4>✏️ تعديل اسم قسم</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <select id="v95RenameOldSel" style="width:100%;padding:8px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px;background:#fff;"></select>
+        <input type="text" id="v95RenameNewInp" placeholder="الاسم الجديد للقسم" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px;background:#fff;">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="v63-btn v63-btn-primary" onclick="window.renameSectionV95()">💾 حفظ الاسم الجديد</button>
+        <span id="v95RenameStatus" style="font-size:11.5px;font-weight:700;color:#059669;"></span>
+      </div>
+    `;
+    tabSecs.insertBefore(card, tabSecs.firstChild);
+    window.refreshRenameSectionDropdownV95();
+  }
+
+  window.refreshRenameSectionDropdownV95 = function() {
+    const sel = document.getElementById('v95RenameOldSel');
+    if (!sel || typeof appData === 'undefined' || !Array.isArray(appData.sections)) return;
+    const prev = sel.value;
+    sel.innerHTML = appData.sections.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+    if (prev && appData.sections.includes(prev)) sel.value = prev;
+  };
+
+  window.renameSectionV95 = async function() {
+    if (typeof isAdmin !== 'undefined' && !isAdmin) return;
+    const oldName = (document.getElementById('v95RenameOldSel')?.value || '').trim();
+    const newName = (document.getElementById('v95RenameNewInp')?.value || '').trim();
+    const st = document.getElementById('v95RenameStatus');
+    if (!oldName || !newName) {
+      alert('اختر القسم واكتب الاسم الجديد.');
+      return;
+    }
+    if (oldName === newName) {
+      alert('الاسم الجديد مطابق للاسم الحالي.');
+      return;
+    }
+    if (appData.sections.includes(newName)) {
+      alert('يوجد قسم آخر بنفس هذا الاسم.');
+      return;
+    }
+
+    // 1. Update sections array
+    appData.sections = appData.sections.map(s => s === oldName ? newName : s);
+
+    // 2. Update all products belonging to oldName
+    const affectedProducts = [];
+    (appData.products || []).forEach(p => {
+      if (p && p.section === oldName) {
+        p.section = newName;
+        affectedProducts.push(p);
+      }
+    });
+
+    // 3. Migrate per-section metadata maps
+    ['sectionStyles', 'sectionPricing', 'sectionBanners', 'fields'].forEach(mapKey => {
+      if (appData[mapKey] && Object.prototype.hasOwnProperty.call(appData[mapKey], oldName)) {
+        appData[mapKey][newName] = appData[mapKey][oldName];
+        delete appData[mapKey][oldName];
+      }
+    });
+    if (Array.isArray(appData.jam3dSections)) {
+      appData.jam3dSections = appData.jam3dSections.map(s => s === oldName ? newName : s);
+    }
+    if (typeof currentSection !== 'undefined' && currentSection === oldName) {
+      currentSection = newName;
+    }
+
+    document.getElementById('v95RenameNewInp').value = '';
+    if (typeof saveLocal === 'function') saveLocal();
+    if (typeof renderAll === 'function') renderAll();
+    window.refreshRenameSectionDropdownV95();
+
+    if (st) st.textContent = '⏳ جاري تحديث الاسم في السحابة...';
+    try {
+      if (typeof firebase !== 'undefined' && firebase.firestore && firebase.apps && firebase.apps.length) {
+        const db = firebase.firestore();
+        await db.collection('store_meta').doc('config').set({
+          sections: appData.sections,
+          sectionStyles: appData.sectionStyles || {},
+          sectionPricing: appData.sectionPricing || {},
+          sectionBanners: appData.sectionBanners || {},
+          jam3dSections: appData.jam3dSections || [],
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        // Update matching product docs in batches
+        for (let i = 0; i < affectedProducts.length; i += 40) {
+          const batch = db.batch();
+          affectedProducts.slice(i, i + 40).forEach(prod => {
+            const safeId = String(prod.id).replace(/[\/\\#?%]+/g, '_').slice(0, 120);
+            batch.set(db.collection('store_products').doc(safeId), { data: prod, updatedAt: Date.now() }, { merge: true });
+          });
+          await batch.commit().catch(() => {});
+        }
+      }
+      if (st) st.textContent = `✅ تم تغيير الاسم إلى «${newName}» (${affectedProducts.length} منتج)`;
+      if (typeof showSaveToast === 'function') showSaveToast(`✅ تم تعديل اسم القسم إلى «${newName}»`);
+    } catch (e) {
+      if (st) st.textContent = '✅ تم التعديل محلياً';
+    }
+    setTimeout(() => { if (st) st.textContent = ''; }, 4000);
+  };
+
+  // Refresh rename dropdown whenever sections grid re-renders
+  const _origRSG95 = window.renderSectionsGrid;
+  if (typeof _origRSG95 === 'function' && !_origRSG95._v95Wrapped) {
+    const w = function() {
+      const r = _origRSG95.apply(this, arguments);
+      setTimeout(window.refreshRenameSectionDropdownV95, 20);
+      return r;
+    };
+    w._v95Wrapped = true;
+    window.renderSectionsGrid = w;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectRenameSectionCardV95);
+  else injectRenameSectionCardV95();
+  setTimeout(injectRenameSectionCardV95, 800);
+  setTimeout(injectRenameSectionCardV95, 2000);
+})();
+</script>
+
+
+<style id="v96-slider-transitions-style">
+  /* Shared stacked layout for non-slide transitions */
+  .slider-box.v96-tr-fade .slides-track,
+  .slider-box.v96-tr-flash .slides-track,
+  .slider-box.v96-tr-zoom .slides-track,
+  .slider-box.v96-tr-blur .slides-track,
+  .slider-box.v96-tr-flip .slides-track {
+    position: relative;
+    display: block !important;
+    height: 100%;
+    transform: none !important;
+  }
+  .slider-box.v96-tr-fade .slide,
+  .slider-box.v96-tr-flash .slide,
+  .slider-box.v96-tr-zoom .slide,
+  .slider-box.v96-tr-blur .slide,
+  .slider-box.v96-tr-flip .slide {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .slider-box.v96-tr-fade .slide.v96-active-slide,
+  .slider-box.v96-tr-flash .slide.v96-active-slide,
+  .slider-box.v96-tr-zoom .slide.v96-active-slide,
+  .slider-box.v96-tr-blur .slide.v96-active-slide,
+  .slider-box.v96-tr-flip .slide.v96-active-slide {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  /* 1) Cinematic Crossfade */
+  .slider-box.v96-tr-fade .slide { transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* 2) Soft Flash / Glow */
+  @keyframes v96FlashIn {
+    0%   { opacity: 0; filter: brightness(2.2) contrast(1.05); }
+    40%  { opacity: 1; filter: brightness(1.45); }
+    100% { opacity: 1; filter: brightness(1); }
+  }
+  .slider-box.v96-tr-flash .slide.v96-active-slide {
+    animation: v96FlashIn 0.85s ease-out both;
+  }
+
+  /* 3) Cinematic Ken Burns Zoom */
+  @keyframes v96ZoomIn {
+    0%   { opacity: 0; transform: scale(1.12); }
+    18%  { opacity: 1; }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .slider-box.v96-tr-zoom .slide.v96-active-slide {
+    animation: v96ZoomIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* 4) Blur Fade */
+  .slider-box.v96-tr-blur .slide {
+    transition: opacity 0.75s ease, filter 0.75s ease, transform 0.75s ease;
+    filter: blur(10px);
+    transform: scale(1.04);
+  }
+  .slider-box.v96-tr-blur .slide.v96-active-slide {
+    filter: blur(0);
+    transform: scale(1);
+  }
+
+  /* 5) Soft 3D Flip */
+  .slider-box.v96-tr-flip { perspective: 900px; }
+  .slider-box.v96-tr-flip .slide {
+    transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: rotateY(-18deg) scale(0.95);
+    backface-visibility: hidden;
+  }
+  .slider-box.v96-tr-flip .slide.v96-active-slide {
+    transform: rotateY(0deg) scale(1);
+  }
+</style>
 
 </body>
 </html>
